@@ -1,0 +1,101 @@
+# PRD: cap'S,hit Beta Site ("Hit or Shit Catcher")
+
+**Owner:** Fady · **Status:** Built and tested, ready to deploy · **Ship date:** 13 Dec 2026 (festival Day 1)
+**Event:** Winter festival stand, 13–15 Dec 2026 · **Instagram:** @cap.s.hit
+
+---
+
+## 1. Why this exists
+cap'S,hit is a Gen Z cap brand (Rebel x Jester). At the festival stand we want to:
+1. **Collect pre-order leads** for the next wave (name, phone/WhatsApp, IG).
+2. **Make the stand memorable**: a 90-second game people play on their own phone after scanning a QR code.
+3. **Create urgency**: only **200** winners get a unique pre-order discount code, redeemed **in person at the stand**.
+
+The discount is the bait. The lead list is the asset.
+
+## 2. Success metrics (festival weekend)
+| Metric | Target |
+|---|---|
+| Codes claimed (leads) | 100+ of 200 |
+| Claimed → redeemed at stand | 40%+ |
+| Players who win (tune with `TARGET`) | ~30–50% |
+| Site errors / double-issued codes | 0 |
+
+## 3. Users and flows
+**Player (on their phone, from the booth QR):**
+Landing → PLAY → 3-2-1 countdown → 90 sec game →
+- **Win** (score ≥ 35 when time runs out) → form (name, phone, IG optional) → unique code `HIT-XXXXX` → screenshot it → show it at the stand.
+- **Lose** (3 junk hits, or under 35 when time runs out) → "THAT'S SHIT." → Again / Dare a friend (share).
+- **Codes gone** → "ALL CODES SNATCHED." → play for fun.
+- A device that already has a code sees it again ("Still yours") instead of a new form.
+
+**Staff (Fady, at the stand):** `/staff` → PIN → type in the code → ✅ valid (shows name/phone/IG) / ⛔ already used / ❌ fake → "Mark as used" → live stats (claimed / redeemed / left).
+
+## 4. Game spec
+- **Controls:** drag anywhere (touch or mouse), or arrow keys / A, D.
+- **Falling items:** caps = +1, golden cap = +3 (6% of spawns), corporate junk = lose a life. Junk is ties, briefcases, alarm clocks, emails, charts, and stickers saying MONDAY, 9 TO 5, PER MY LAST EMAIL, DRESS CODE, KPIs, CIRCLE BACK, BE PROFESSIONAL.
+- **Difficulty:** spawns speed up from every 0.70 s to every 0.30 s. Fall speed goes from 30% to 62% of the screen height per second. The share of junk rises from 30% to 42%.
+- **Lives:** 3 (shown as 🧢). **Length:** 90 s. **Win:** score ≥ `TARGET` (35) at the end.
+- **Feedback:** "HIT" / "SHIT!" pop-ups, screen shake, vibration on junk (Android), Web Audio sound effects, mute toggle.
+
+## 5. Brand
+- **Colors:** French Blue `#23427D` (base), Canary Yellow `#FCFC62` (accent and headlines), Light Blue `#A6CFD5`, Black `#070707`.
+- **Type:** Archivo Black for headlines (heavy, tilted, shouted), Inter for body text.
+- **Look:** sticker-slap cards with hard black shadows, the glitched "S" in the logo, blue and yellow blocks.
+- **Voice:** bold, cheeky, loud. Short lines and wordplay, with zero corporate polish.
+- **Taglines** (rotate under the logo and appear as a sticker wall on the landing page; also used on screens):
+  - Head's Up. Standards Down. *(default hero line, share text)*
+  - Wear Your Bad Influence. *(win screen)*
+  - Sorry, We Don't Do Serious. *(lose screen)*
+  - Make Bad Choices Look Good. *(code screen)*
+  - Zero Fucks Given. Full Caps Worn. *(rotation only; hidden when `CLEAN_MODE: true`)*
+  - Mind Your Head, Not Your Business. *(game countdown)*
+- **Manifesto:** "Short time. Good times. We're here for a short time, not for a long time. Let your hair down and start having life."
+
+## 6. Architecture
+```
+Static site (Vercel)                 Supabase (Postgres)
+├─ index.html   game + flow   ──RPC──▶ codes_left()          public
+├─ staff.html   redeem tool   ──RPC──▶ claim_code(...)       public
+├─ config.js    keys + tuning          check_code(code,pin)  PIN
+├─ vercel.json  headers/cleanUrls      redeem_code(code,pin) PIN
+└─ robots.txt                          staff_stats(pin)      PIN
+```
+- **No framework and no build step.** It's plain HTML, CSS and JS with a canvas game. It loads fast on festival 4G.
+- **Data:** one table, `promo_codes`, holds 200 pre-seeded codes. The same row also stores the lead's details once the code is claimed. Settings live in `app_settings` (`staff_pin`, `min_score`).
+- **Security:** RLS is on with no policies, so the public key can't read the tables. Everything goes through `SECURITY DEFINER` functions.
+- **No double-issuing:** `claim_code` uses `FOR UPDATE SKIP LOCKED`, so two people winning at the same moment can't get the same code.
+- **Anti-abuse:** one code per phone number (Egyptian `+20`, `0020` and `0` prefixes count as the same number). The server rejects a score below `min_score` or above 400, and a play time under 85 s. Codes are only worth anything in person at the stand.
+- **Known limit:** someone technical can fake a win by calling the RPC directly. We accept that because of the one-per-phone rule, in-person redemption and the 200 cap.
+- **Demo mode:** when `config.js` has no Supabase keys, the site uses fake codes and saves nothing. A "DEMO" tag shows in the corner.
+
+## 7. Config (`config.js`)
+| Key | Default | Notes |
+|---|---|---|
+| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | empty | The anon key is public by design. Keep it in the file, not in env vars (a static site can't read those). |
+| `TOTAL_CODES` | 200 | Must match the seed count in `supabase.sql`. |
+| `GAME_SECONDS` | 90 | |
+| `TARGET` | 35 | Must match `min_score` in `app_settings`. |
+| `LIVES` | 3 | |
+| `DISCOUNT_LABEL` | "pre-order discount" | e.g. "15% OFF your pre-order" |
+| `TAGLINES` | 6 lines | |
+| `CLEAN_MODE` | false | true hides the F-word line. |
+
+## 8. Out of scope for the beta
+Online checkout or payments, a product catalog, user accounts, a leaderboard, a Google Sheets sync (n8n can come after the festival), email/SMS sending, and an Arabic version.
+
+## 9. Launch checklist
+1. Supabase: run `supabase.sql` and change `staff_pin`.
+2. Paste the keys into `config.js` and set `DISCOUNT_LABEL`.
+3. Deploy to Vercel. Connect the GitHub repo so it auto-deploys on push.
+4. Phone test: win, claim, then check and redeem on `/staff`. Then reset the test rows (SQL in SETUP.md).
+5. Print the QR code for the production URL: "PLAY 90 SEC → WIN A PRE-ORDER DISCOUNT".
+
+## 10. Tuning during the festival
+- Almost nobody wins → lower `TARGET` and `min_score` together.
+- Everyone wins → raise both.
+- Family-heavy crowd → `CLEAN_MODE: true`.
+- More codes → add rows by re-running the seed loop with a higher count, and update `TOTAL_CODES`.
+
+## 11. After the festival
+Export the leads to CSV and follow up on WhatsApp with anyone who claimed but didn't redeem. Then grow the beta into the full drop site with real pre-orders.
