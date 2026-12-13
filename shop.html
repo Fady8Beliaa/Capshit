@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070707">
+<title>cap'S,hit — Shop (coming soon)</title>
+<meta name="description" content="The cap'S,hit shop is coming soon. Caps for people who'd rather have a good time than behave. Win a pre-order code now.">
+<meta property="og:title" content="cap'S,hit — Shop coming soon">
+<meta property="og:description" content="Caps for people who'd rather have a good time than behave. Drop 01 is coming.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="nav.js" defer></script>
+<style>
+  :root{--blue:#23427D;--light:#A6CFD5;--yellow:#FCFC62;--black:#070707;--white:#fff;
+    --head:'Archivo Black','Arial Black',Impact,sans-serif;--body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--blue);color:var(--white);font-family:var(--body)}
+  body{overflow-x:hidden;min-height:100dvh}
+  .wrap{max-width:520px;margin:0 auto;padding:22px 18px calc(40px + env(safe-area-inset-bottom))}
+  .eyebrow{font:800 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--light)}
+
+  /* ---------- the poster ---------- */
+  .poster{position:relative;margin:16px 0 28px;background:var(--yellow);color:var(--black);border:4px solid var(--black);
+    border-radius:22px;box-shadow:10px 10px 0 var(--black);overflow:hidden;aspect-ratio:3/4;padding:24px 20px}
+  .poster .blob{position:absolute;right:-70px;bottom:-70px;width:260px;height:260px;border-radius:50%;background:var(--blue)}
+  .poster .blob2{position:absolute;left:-40px;top:38%;width:90px;height:90px;border-radius:50%;background:var(--light);border:4px solid var(--black)}
+  .poster .top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;font:800 11px/1.3 var(--body);letter-spacing:.14em;text-transform:uppercase}
+  .poster h1{position:relative;font-family:var(--head);font-size:clamp(46px,15vw,80px);line-height:.86;letter-spacing:-.02em;
+    margin-top:30px;transform:rotate(-6deg);transform-origin:left}
+  .poster h1 .s{display:inline-block;color:var(--blue);text-shadow:3px 0 0 var(--light),-3px 0 0 var(--black);animation:glitch 2.4s infinite steps(1)}
+  @keyframes glitch{0%,86%,100%{transform:none}88%{transform:translate(3px,-2px) skewX(-12deg)}92%{transform:translate(-3px,1px)}95%{transform:translate(2px,2px) skewX(8deg)}}
+  .poster .cap{position:absolute;right:14px;bottom:56px;width:58%;height:auto;aspect-ratio:76/48;transform:rotate(-10deg);filter:drop-shadow(6px 6px 0 var(--black))}
+  .poster .stamp{position:absolute;left:18px;bottom:22px;background:var(--black);color:var(--yellow);font-family:var(--head);
+    font-size:clamp(15px,4.6vw,20px);padding:10px 14px;border-radius:12px;transform:rotate(-3deg)}
+  .poster .sticker{position:absolute;background:#fff;border:3px solid var(--black);border-radius:10px;padding:6px 9px;
+    font:800 12px/1.1 var(--body);box-shadow:3px 3px 0 var(--black)}
+  .poster .st1{right:18px;top:44%;transform:rotate(7deg);background:var(--light)}
+  .poster .st2{left:20px;top:58%;transform:rotate(-5deg)}
+  .tape{position:absolute;top:-6px;left:50%;width:120px;height:28px;margin-left:-60px;background:rgba(166,207,213,.85);transform:rotate(-3deg);border:2px dashed rgba(7,7,7,.25)}
+
+  /* ---------- teaser products ---------- */
+  h2{font-family:var(--head);color:var(--yellow);font-size:30px;line-height:1;transform:rotate(-2deg);margin:8px 0 6px}
+  .sub{color:var(--light);font-size:15px;line-height:1.45;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:28px}
+  .card{background:var(--black);border-radius:16px;padding:14px;border:2px solid #1c1c1c;position:relative;overflow:hidden}
+  .card .img{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;margin-bottom:10px;position:relative}
+  .card .img svg{width:78%;height:auto;aspect-ratio:76/48;filter:brightness(0) opacity(.85)}
+  .card .img::after{content:"?";position:absolute;font-family:var(--head);font-size:44px;color:var(--yellow);text-shadow:3px 3px 0 var(--black)}
+  .card b{display:block;font-family:var(--head);font-size:15px;letter-spacing:.01em}
+  .card span{display:block;color:var(--light);font-size:13px;margin-top:3px}
+  .card .tag{position:absolute;z-index:2;top:10px;right:10px;background:var(--yellow);color:var(--black);font:800 10px/1 var(--body);letter-spacing:.1em;padding:5px 7px;border-radius:99px;border:2px solid var(--black);transform:rotate(6deg)}
+
+  .btn{display:block;text-align:center;text-decoration:none;border:3px solid var(--black);background:var(--yellow);color:var(--black);
+    font-family:var(--head);font-size:22px;padding:17px 18px;border-radius:14px;box-shadow:6px 6px 0 var(--black);transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--black)}
+  .btn.ghost{background:transparent;color:#fff;border-color:#fff;box-shadow:none;font-size:17px;padding:14px;margin-top:12px}
+  .fine{color:var(--light);font-size:13px;text-align:center;margin-top:22px;line-height:1.5}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cap" viewBox="-36 -30 76 48">
+    <ellipse cx="12" cy="10" rx="28" ry="7" fill="currentColor" stroke="#070707" stroke-width="3"/>
+    <path d="M-30 11 C-30 -28 20 -28 20 11 Z" fill="currentColor" stroke="#070707" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-5 -18 Q-8 -4 -5 10" fill="none" stroke="#070707" stroke-width="3"/>
+    <circle cx="-5" cy="-18" r="3.5" fill="#FCFC62" stroke="#070707" stroke-width="3"/>
+    <text x="-11" y="5" font-family="Archivo Black, Arial Black, sans-serif" font-size="20" text-anchor="middle" fill="#A6CFD5">S</text>
+    <text x="-13" y="4" font-family="Archivo Black, Arial Black, sans-serif" font-size="20" text-anchor="middle" fill="#FCFC62">S</text>
+  </symbol>
+</svg>
+
+<div class="wrap">
+  <div class="eyebrow">The shop · Drop 01</div>
+
+  <div class="poster" role="img" aria-label="Poster: Shop coming soon. Drop 01 from cap'S,hit.">
+    <div class="tape"></div>
+    <div class="blob"></div><div class="blob2"></div>
+    <div class="top"><span>cap'S,hit<br>Drop 01</span><span style="text-align:right">Winter<br>2026</span></div>
+    <h1>COMING<br><span class="s">S</span>OON.</h1>
+    <span class="sticker st1">No dress code</span>
+    <span class="sticker st2">Standards: down</span>
+    <svg class="cap" style="color:#23427D"><use href="#cap" width="100%" height="100%"/></svg>
+    <div class="stamp">Short time. Good times.</div>
+  </div>
+
+  <h2>What's dropping</h2>
+  <p class="sub">We're keeping it under the cap for now. Here's a sneak peek. Full lineup drops soon.</p>
+  <div class="grid">
+    <div class="card"><i class="tag">SOON</i><div class="img" style="background:#23427D"><svg><use href="#cap" width="100%" height="100%"/></svg></div><b>The Rebel</b><span>Classic cap · ???</span></div>
+    <div class="card"><i class="tag">SOON</i><div class="img" style="background:#FCFC62"><svg><use href="#cap" width="100%" height="100%"/></svg></div><b>The Jester</b><span>Yellow loud one · ???</span></div>
+    <div class="card"><i class="tag">SOON</i><div class="img" style="background:#A6CFD5"><svg><use href="#cap" width="100%" height="100%"/></svg></div><b>Monday Killer</b><span>Anti 9-to-5 · ???</span></div>
+    <div class="card"><i class="tag">SOON</i><div class="img" style="background:#ffffff"><svg><use href="#cap" width="100%" height="100%"/></svg></div><b>Bad Influence</b><span>Limited · ???</span></div>
+  </div>
+
+  <a class="btn" href="./">PLAY &amp; WIN A PRE‑ORDER CODE ▶</a>
+  <a class="btn ghost" id="igBtn" href="https://www.instagram.com/cap.s.hit/" target="_blank" rel="noopener">📸 Follow <span id="igHandle">@cap.s.hit</span> for the drop date</a>
+  <p class="fine">Pre-orders happen at the stand for now. Caps for people who'd rather have a good time than behave.</p>
+</div>
+
+<script>
+  (() => {
+    const C = window.CAPSHIT_CONFIG || {};
+    if (C.IG_URL) document.getElementById('igBtn').href = C.IG_URL;
+    if (C.IG_HANDLE) document.getElementById('igHandle').textContent = C.IG_HANDLE;
+  })();
+</script>
+</body>
+</html>

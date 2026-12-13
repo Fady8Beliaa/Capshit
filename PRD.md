@@ -33,6 +33,9 @@ Landing → PLAY → 3-2-1 countdown → 90 sec game →
 
 **Staff (Fady, at the stand):** `/staff` → PIN → type in the code → ✅ valid (shows name/phone/IG) / ⛔ already used / ❌ fake → "Mark as used" → live stats (claimed / redeemed / left).
 
+**Navbar (all public pages):** Home · Shop (with a SOON badge) · Insta. It hides when scrolling down, comes back on scroll up, and disappears during the game and on the win form.
+**Shop (`/shop`):** a "COMING SOON" poster for Drop 01 plus four mystery product teasers. No prices and no checkout yet. CTAs: play the game, follow on Instagram.
+
 ## 4. Game spec
 - **Controls:** drag anywhere (touch or mouse), or arrow keys / A, D.
 - **Falling items:** caps = +1, golden cap = +3 (6% of spawns), corporate junk = lose a life. Junk is ties, briefcases, alarm clocks, emails, charts, and stickers saying MONDAY, 9 TO 5, PER MY LAST EMAIL, DRESS CODE, KPIs, CIRCLE BACK, BE PROFESSIONAL.

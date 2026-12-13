@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
+<script src="nav.js" defer></script>
 <style>
   :root{
     --blue:#23427D; --light:#A6CFD5; --yellow:#FCFC62; --black:#070707; --white:#fff;
@@ -249,9 +250,12 @@
 
   function show(id){
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+    document.body.classList.toggle('focus', id === 'game' || id === 'win');   // navbar hides here
     if (!LIVE) $('demoTag').style.display = id === 'game' ? 'none' : 'block';
     window.scrollTo(0,0);
   }
+
+  window.capshitShow = show;   // used by the navbar's Home button
 
   // ---------- Supabase RPC ----------
   async function rpc(fn, body){
