@@ -1,0 +1,13 @@
+{
+  "name": "cap'S,hit",
+  "short_name": "cap'S,hit",
+  "description": "Catch the HITs. Dodge the SHIT. Win a pre-order code.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#23427D",
+  "theme_color": "#23427D",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

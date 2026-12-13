@@ -52,6 +52,7 @@ Landing → PLAY → 3-2-1 countdown → 90 sec game →
 ## 5. Brand
 - **Colors:** French Blue `#23427D` (base), Canary Yellow `#FCFC62` (accent and headlines), Light Blue `#A6CFD5`, Black `#070707`.
 - **Type:** Archivo Black for headlines (heavy, tilted, shouted), Inter for body text.
+- **Logo + icons:** the logo mark (`logo.png`, navbar copy `logo-96.png`) sits on a white round sticker in the navbar, with the wordmark beside it on wide screens. Browser tab: `favicon.ico` / `favicon-16.png` / `favicon-32.png`; home screen: `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` via `site.webmanifest`. On every page.
 - **Look:** sticker-slap cards with hard black shadows, the glitched "S" in the logo, blue and yellow blocks.
 - **Mess layer (`mess.js`, public pages only):** every visit is a little different. Random tilts on stickers, buttons and cards; wobbly logo letters; hand-drawn edges; rule rows in random sticker colors; marker scribbles; print grain; doodles in the margins (only peeking in from the edges on phones). Staff and dashboard stay clean.
 - **Voice:** bold, cheeky, loud. Short lines and wordplay, with zero corporate polish.

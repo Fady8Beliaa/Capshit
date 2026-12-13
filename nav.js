@@ -15,9 +15,15 @@
   body.focus .cnav{display:none}
   body.focus .cnav-space{display:none}
   .cnav-in{max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .cnav-logo{font-family:'Archivo Black','Arial Black',sans-serif;color:#FCFC62;font-size:20px;text-decoration:none;
+  .cnav-logo{display:inline-flex;align-items:center;gap:9px;text-decoration:none;flex:0 0 auto}
+  .cnav-logo .badge{width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid #FCFC62;
+    box-shadow:3px 3px 0 #A6CFD5;display:grid;place-items:center;transform:rotate(-8deg);transition:transform .15s}
+  .cnav-logo:hover .badge,.cnav-logo:focus-visible .badge{transform:rotate(6deg) scale(1.06)}
+  .cnav-logo .badge img{width:30px;height:30px;display:block}
+  .cnav-logo .wm{font-family:'Archivo Black','Arial Black',sans-serif;color:#FCFC62;font-size:20px;
     transform:rotate(-4deg);white-space:nowrap;letter-spacing:-.01em}
-  .cnav-logo span{display:inline-block;text-shadow:2px 0 0 #A6CFD5,-2px 0 0 #000}
+  .cnav-logo .wm .s{display:inline-block;text-shadow:2px 0 0 #A6CFD5,-2px 0 0 #000}
+  @media (max-width:520px){.cnav-logo .wm{display:none}}
   .cnav-links{display:flex;gap:6px}
   .cnav a.b{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:#fff;background:#151515;
     border:2px solid #2a2a2a;border-radius:999px;padding:7px 11px;font:800 13px/1 'Inter',system-ui,sans-serif;
@@ -46,7 +52,7 @@
   const nav = document.createElement('nav');
   nav.className = 'cnav'; nav.setAttribute('aria-label', 'Main');
   nav.innerHTML = `<div class="cnav-in">
-    <a class="cnav-logo" href="./" aria-label="cap'S,hit home">cap'<span>S</span>,hit</a>
+    <a class="cnav-logo" href="./" aria-label="cap'S,hit home"><span class="badge"><img src="logo-96.png" alt="" width="30" height="30"></span><span class="wm">cap'<span class="s">S</span>,hit</span></a>
     <div class="cnav-links">
       <a class="b${onShop ? '' : ' on'}" href="./"${onShop ? '' : ' aria-current="page"'}>🏠<span class="t">Home</span></a>
       <a class="b${onShop ? ' on' : ''}" href="shop.html"${onShop ? ' aria-current="page"' : ''}>🧢<span class="t">Shop</span><i class="soon">SOON</i></a>
