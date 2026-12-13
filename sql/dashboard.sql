@@ -7,7 +7,7 @@ insert into app_settings (key, value)
 select 'dashboard_key', replace(gen_random_uuid()::text, '-', '')
 where not exists (select 1 from app_settings where key = 'dashboard_key');
 
--- 2) Read-only dashboard data. Only answers when the secret key matches.
+-- 2) Read-only dashboard data. Only answers to the dashboard key or the staff PIN.
 create or replace function staff_dashboard(p_key text)
 returns json
 language plpgsql
@@ -15,10 +15,13 @@ security definer
 set search_path = public
 as $$
 declare
-  k text;
+  k   text;
+  pin text;
 begin
-  select value into k from app_settings where key = 'dashboard_key';
-  if k is null or p_key is null or p_key <> k then
+  select value into k   from app_settings where key = 'dashboard_key';
+  select value into pin from app_settings where key = 'staff_pin';
+  -- opens with the dashboard link key OR the staff PIN (used by the /staff list)
+  if coalesce(p_key, '') = '' or not (coalesce(p_key = k, false) or coalesce(p_key = pin, false)) then
     return json_build_object('status', 'bad_key');
   end if;
 

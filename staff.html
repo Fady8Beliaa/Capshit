@@ -30,6 +30,23 @@
   .card p{font-size:17px;line-height:1.5}
   .muted{color:var(--light);font-size:14px;margin-top:20px;line-height:1.5}
   #pinView,#mainView{display:none}
+  h3{font-family:var(--head);color:var(--yellow);font-size:22px;margin:34px 0 12px;display:flex;align-items:center;gap:10px}
+  h3 .n{background:var(--blue);color:#fff;border-radius:99px;padding:2px 12px;font-size:15px}
+  .filters{display:flex;gap:8px;margin-bottom:10px}
+  .filters button{flex:1;border:2px solid #333;background:#151515;color:#fff;font:800 13px var(--body);padding:9px 6px;border-radius:10px;cursor:pointer}
+  .filters button.on{background:var(--light);color:#000;border-color:var(--light)}
+  input.find{font:600 16px var(--body);letter-spacing:0;text-transform:none;padding:11px 12px;border-width:2px;margin-bottom:10px}
+  .lead{display:block;width:100%;text-align:left;background:#151515;border:2px solid #2a2a2a;border-radius:12px;padding:12px 14px;margin-bottom:8px;color:#fff;font-family:var(--body);cursor:pointer}
+  .lead:active{border-color:var(--yellow)}
+  .lead .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .lead .nm{font-weight:800;font-size:17px}
+  .lead .cd{font-family:var(--head);color:var(--yellow);letter-spacing:.04em;white-space:nowrap}
+  .lead .meta{color:var(--light);font-size:13px;margin-top:4px;line-height:1.45}
+  .lead .st{display:inline-block;border-radius:99px;padding:2px 9px;font-weight:800;font-size:12px;margin-top:6px}
+  .lead .st.ok{background:#1f6b3a;color:#bff5cc}
+  .lead .st.wait{background:#5a4b00;color:var(--yellow)}
+  .lead.used{opacity:.6}
+  .none{color:var(--light);text-align:center;padding:18px;font-size:14px}
 </style>
 </head>
 <body>
@@ -61,6 +78,15 @@
     </div>
 
     <p class="muted">Check the name matches the person. Tap "Mark as used" only when the pre-order is actually placed, because each code works once.</p>
+
+    <h3>Who submitted <span class="n" id="lCount">0</span></h3>
+    <div class="filters">
+      <button class="on" data-f="all">All</button>
+      <button data-f="wait">Not at stand yet</button>
+      <button data-f="used">Used ✅</button>
+    </div>
+    <input class="find" id="find" placeholder="Filter by name, phone, IG or code…" autocomplete="off">
+    <div id="leads"><p class="none">Loading…</p></div>
     <button class="btn blue" id="logoutBtn" style="margin-top:30px;font-size:16px;padding:10px">Lock</button>
   </div>
 </div>
@@ -90,9 +116,41 @@
     }catch(e){ return null; }
   }
 
+  // ---------- who submitted ----------
+  let LEADS = null, FILTER = 'all';
+  async function leads(){
+    try{
+      const d = await rpc('staff_dashboard', { p_key: PIN });
+      if (d.status !== 'ok'){ $('leads').innerHTML = '<p class="none">List not set up yet: run <b>sql/staff-list.sql</b> in Supabase.</p>'; return; }
+      LEADS = d.leads; renderLeads();
+    }catch(e){ if (!LEADS) $('leads').innerHTML = '<p class="none">Couldn\'t load the list. It retries every 30 s.</p>'; }
+  }
+  function renderLeads(){
+    if (!LEADS) return;
+    const q = $('find').value.trim().toLowerCase();
+    const list = LEADS.filter(l =>
+      (FILTER === 'all' || (FILTER === 'used') === !!l.redeemed_at) &&
+      (!q || [l.name, l.phone, l.instagram, l.code].some(v => String(v || '').toLowerCase().includes(q))));
+    const waiting = LEADS.filter(l => !l.redeemed_at).length;
+    $('lCount').textContent = LEADS.length + ' · ' + waiting + ' waiting';
+    $('leads').innerHTML = list.length ? list.map(l => `<button class="lead${l.redeemed_at ? ' used' : ''}" data-code="${esc(l.code)}">
+      <div class="top"><span class="nm">${esc(l.name)}</span><span class="cd">${esc(l.code)}</span></div>
+      <div class="meta">📞 ${esc(l.phone)}${l.instagram ? ' · ' + esc(l.instagram) : ''} · score ${esc(l.score)}<br>Won ${when(l.claimed_at)}</div>
+      ${l.redeemed_at ? `<span class="st ok">✅ Used ${when(l.redeemed_at)}</span>` : '<span class="st wait">Not at stand yet · tap to check</span>'}
+    </button>`).join('') : `<p class="none">${LEADS.length ? 'No one matches.' : 'No one has claimed a code yet.'}</p>`;
+  }
+  $('leads').addEventListener('click', e => {
+    const b = e.target.closest('.lead'); if (!b) return;
+    $('code').value = b.dataset.code; window.scrollTo({ top: 0, behavior: 'smooth' }); check();
+  });
+  $('find').addEventListener('input', renderLeads);
+  document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {
+    FILTER = b.dataset.f; document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b)); renderLeads();
+  });
+
   async function enter(){
     const ok = await stats();
-    if (ok === true){ $('pinView').style.display='none'; $('mainView').style.display='block'; $('code').focus(); }
+    if (ok === true){ $('pinView').style.display='none'; $('mainView').style.display='block'; $('code').focus(); leads(); }
     else {
       $('pinView').style.display='block'; $('mainView').style.display='none';
       $('pinErr').textContent = ok === false ? 'Wrong PIN.' : (C.SUPABASE_URL ? 'Can\'t reach the server. Check your connection.' : 'Add your Supabase keys to config.js first.');
@@ -134,13 +192,13 @@
     $('redeemBtn').disabled = true;
     try{
       const r = await rpc('redeem_code', { p_code: current, p_pin: PIN });
-      if (r.status === 'redeemed'){ card('valid', '🎉 DONE', `<b>${esc(current)}</b> marked as used. Give them the discount.`, false); $('code').value = ''; stats(); }
+      if (r.status === 'redeemed'){ card('valid', '🎉 DONE', `<b>${esc(current)}</b> marked as used. Give them the discount.`, false); $('code').value = ''; stats(); leads(); }
       else card('redeemed', '⛔ NOT REDEEMABLE', 'Already used, or not a valid code.', false);
     }catch(e){ card('bad', '⚠️ NO CONNECTION', 'Try again.', false); }
     $('redeemBtn').disabled = false;
   };
 
-  setInterval(() => { if (PIN) stats(); }, 30000);
+  setInterval(() => { if (PIN){ stats(); leads(); } }, 30000);
   if (PIN) enter(); else $('pinView').style.display = 'block';
 })();
 </script>

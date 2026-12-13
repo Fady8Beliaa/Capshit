@@ -42,6 +42,8 @@ In the SQL Editor, run these two files from the `sql/` folder, each in its own n
    `https://<site>/dashboard#<your_dashboard_key>`
    Anyone with that link can see every lead (names, phones, IG) and the unused codes, but can't change anything. Share it only with your team.
 
+3. `sql/staff-list.sql`: lets the staff PIN open the **Who submitted** list on `/staff` (everyone who won, with filters for "not at stand yet" / "used", and tap a person to check their code).
+
 To change the link later (e.g. someone left the team), run:
 ```sql
 update app_settings set value = replace(gen_random_uuid()::text, '-', '') where key = 'dashboard_key';
