@@ -2,8 +2,8 @@
 // Paste your Supabase project URL + anon/publishable key here.
 // Leave them empty to run in DEMO MODE (fake codes, nothing saved).
 window.CAPSHIT_CONFIG = {
-  SUPABASE_URL: "",          // e.g. "https://abcd1234.supabase.co"
-  SUPABASE_ANON_KEY: "",     // Project Settings → API → anon / publishable key
+  SUPABASE_URL: "https://yztqwcczsqmwnxvdmzcs.supabase.co",        // e.g. "https://abcd1234.supabase.co"
+  SUPABASE_ANON_KEY: "sb_publishable_DyjllVapBDC11C7pJUf8OA_K9OR9WYu",    // Project Settings → API → anon / publishable key
 
   TOTAL_CODES: 200,          // must match the number seeded in supabase.sql
   GAME_SECONDS: 90,          // round length
