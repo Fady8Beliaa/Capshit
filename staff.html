@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#070707">
+<title>cap'S,hit — Stand</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+  :root{--blue:#23427D;--light:#A6CFD5;--yellow:#FCFC62;--black:#070707;--head:'Archivo Black','Arial Black',sans-serif;--body:'Inter',system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--black);color:#fff;font-family:var(--body);min-height:100dvh}
+  .wrap{max-width:480px;margin:0 auto;padding:24px 18px 60px}
+  h1{font-family:var(--head);color:var(--yellow);font-size:34px;transform:rotate(-3deg);margin:8px 0 20px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+  .stat{background:var(--blue);border-radius:12px;padding:12px;text-align:center}
+  .stat b{display:block;font-family:var(--head);font-size:26px;color:var(--yellow)}
+  .stat span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--light)}
+  label{display:block;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--light);margin-bottom:8px}
+  input{width:100%;font:800 26px var(--head);letter-spacing:.05em;text-transform:uppercase;padding:14px;border-radius:12px;border:3px solid var(--yellow);background:#fff;color:var(--black);outline:none}
+  .btn{display:block;width:100%;margin-top:12px;border:3px solid #000;background:var(--yellow);color:#000;font:24px var(--head);padding:16px;border-radius:12px;cursor:pointer}
+  .btn.blue{background:var(--light)}
+  .btn[disabled]{opacity:.5}
+  .card{margin-top:20px;border-radius:16px;padding:20px;border:4px solid #fff;display:none}
+  .card.valid{background:#1f6b3a;border-color:#7CFC9A}
+  .card.redeemed,.card.not_found,.card.bad{background:#6b1f1f;border-color:#ff8a8a}
+  .card h2{font-family:var(--head);font-size:30px;margin-bottom:10px}
+  .card p{font-size:17px;line-height:1.5}
+  .muted{color:var(--light);font-size:14px;margin-top:20px;line-height:1.5}
+  #pinView,#mainView{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>cap'S,hit · STAND</h1>
+
+  <div id="pinView">
+    <label for="pin">Staff PIN</label>
+    <input id="pin" type="password" autocomplete="off" style="text-transform:none">
+    <button class="btn" id="pinBtn">ENTER</button>
+    <p class="muted" id="pinErr"></p>
+  </div>
+
+  <div id="mainView">
+    <div class="stats">
+      <div class="stat"><b id="sClaimed">–</b><span>Claimed</span></div>
+      <div class="stat"><b id="sRedeemed">–</b><span>Redeemed</span></div>
+      <div class="stat"><b id="sLeft">–</b><span>Left</span></div>
+    </div>
+
+    <label for="code">Customer's code</label>
+    <input id="code" placeholder="HIT-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button class="btn" id="checkBtn">CHECK</button>
+
+    <div class="card" id="card">
+      <h2 id="cTitle"></h2>
+      <p id="cBody"></p>
+      <button class="btn" id="redeemBtn" style="display:none">✅ MARK AS USED</button>
+    </div>
+
+    <p class="muted">Check the name matches the person. Tap "Mark as used" only when the pre-order is actually placed, because each code works once.</p>
+    <button class="btn blue" id="logoutBtn" style="margin-top:30px;font-size:16px;padding:10px">Lock</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const C = window.CAPSHIT_CONFIG || {};
+  const $ = id => document.getElementById(id);
+  const ss = { get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}, del:k=>{try{sessionStorage.removeItem(k)}catch(e){}} };
+  let PIN = ss.get('capshit_pin');
+
+  async function rpc(fn, body){
+    if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) throw new Error('nokeys');
+    const headers = { 'Content-Type':'application/json', apikey:C.SUPABASE_ANON_KEY };
+    if (!C.SUPABASE_ANON_KEY.startsWith('sb_')) headers.Authorization = 'Bearer ' + C.SUPABASE_ANON_KEY;
+    const r = await fetch(C.SUPABASE_URL.replace(/\/$/,'') + '/rest/v1/rpc/' + fn, { method:'POST', headers, body:JSON.stringify(body) });
+    if (!r.ok) throw new Error('rpc ' + r.status);
+    return r.json();
+  }
+
+  async function stats(){
+    try{
+      const s = await rpc('staff_stats', { p_pin: PIN });
+      if (s.status !== 'ok') return false;
+      $('sClaimed').textContent = s.claimed; $('sRedeemed').textContent = s.redeemed; $('sLeft').textContent = s.left;
+      return true;
+    }catch(e){ return null; }
+  }
+
+  async function enter(){
+    const ok = await stats();
+    if (ok === true){ $('pinView').style.display='none'; $('mainView').style.display='block'; $('code').focus(); }
+    else {
+      $('pinView').style.display='block'; $('mainView').style.display='none';
+      $('pinErr').textContent = ok === false ? 'Wrong PIN.' : (C.SUPABASE_URL ? 'Can\'t reach the server. Check your connection.' : 'Add your Supabase keys to config.js first.');
+      ss.del('capshit_pin'); PIN = null;
+    }
+  }
+
+  $('pinBtn').onclick = () => { PIN = $('pin').value.trim(); ss.set('capshit_pin', PIN); enter(); };
+  $('pin').onkeydown = e => { if (e.key === 'Enter') $('pinBtn').click(); };
+  $('logoutBtn').onclick = () => { ss.del('capshit_pin'); location.reload(); };
+
+  function card(kind, title, body, canRedeem){
+    const c = $('card'); c.className = 'card ' + kind; c.style.display = 'block';
+    $('cTitle').textContent = title; $('cBody').innerHTML = body;
+    $('redeemBtn').style.display = canRedeem ? 'block' : 'none';
+  }
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+  const when = t => t ? new Date(t).toLocaleString([], { weekday:'short', hour:'2-digit', minute:'2-digit' }) : '';
+
+  let current = null;
+  async function check(){
+    const code = $('code').value.trim(); if (!code) return;
+    $('checkBtn').disabled = true;
+    try{
+      const r = await rpc('check_code', { p_code: code, p_pin: PIN });
+      current = r.code;
+      if (r.status === 'valid') card('valid', '✅ VALID', `<b>${esc(r.code)}</b><br>Name: <b>${esc(r.name)}</b><br>Phone: ${esc(r.phone)}${r.instagram ? '<br>IG: ' + esc(r.instagram) : ''}<br>Score: ${esc(r.score)} · won ${when(r.claimed_at)}`, true);
+      else if (r.status === 'redeemed') card('redeemed', '⛔ ALREADY USED', `<b>${esc(r.code)}</b> was used ${when(r.redeemed_at)}.<br>Name on it: ${esc(r.name)}`, false);
+      else if (r.status === 'bad_pin') { enter(); }
+      else card('not_found', '❌ NOT A REAL CODE', `<b>${esc(r.code)}</b> doesn't exist or was never won.`, false);
+    }catch(e){ card('bad', '⚠️ NO CONNECTION', 'Couldn\'t reach the server. Try again.', false); }
+    $('checkBtn').disabled = false;
+  }
+  $('checkBtn').onclick = check;
+  $('code').onkeydown = e => { if (e.key === 'Enter') check(); };
+
+  $('redeemBtn').onclick = async () => {
+    if (!current) return;
+    $('redeemBtn').disabled = true;
+    try{
+      const r = await rpc('redeem_code', { p_code: current, p_pin: PIN });
+      if (r.status === 'redeemed'){ card('valid', '🎉 DONE', `<b>${esc(current)}</b> marked as used. Give them the discount.`, false); $('code').value = ''; stats(); }
+      else card('redeemed', '⛔ NOT REDEEMABLE', 'Already used, or not a valid code.', false);
+    }catch(e){ card('bad', '⚠️ NO CONNECTION', 'Try again.', false); }
+    $('redeemBtn').disabled = false;
+  };
+
+  setInterval(() => { if (PIN) stats(); }, 30000);
+  if (PIN) enter(); else $('pinView').style.display = 'block';
+})();
+</script>
+</body>
+</html>

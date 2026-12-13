@@ -1,0 +1,27 @@
+// ===== cap'S,hit — site config =====
+// Paste your Supabase project URL + anon/publishable key here.
+// Leave them empty to run in DEMO MODE (fake codes, nothing saved).
+window.CAPSHIT_CONFIG = {
+  SUPABASE_URL: "",          // e.g. "https://abcd1234.supabase.co"
+  SUPABASE_ANON_KEY: "",     // Project Settings → API → anon / publishable key
+
+  TOTAL_CODES: 200,          // must match the number seeded in supabase.sql
+  GAME_SECONDS: 90,          // round length
+  TARGET: 35,                // score needed to win (must match min_score in supabase.sql)
+  LIVES: 3,                  // corporate junk hits before you're out
+
+  DISCOUNT_LABEL: "pre-order discount", // e.g. "15% OFF your pre-order"
+  IG_URL: "https://www.instagram.com/cap.s.hit/",
+  IG_HANDLE: "@cap.s.hit",
+
+  // Brand lines — rotate under the logo + sticker wall on the landing page
+  TAGLINES: [
+    "Head's Up. Standards Down.",
+    "Wear Your Bad Influence.",
+    "Sorry, We Don't Do Serious.",
+    "Make Bad Choices Look Good.",
+    "Zero Fucks Given. Full Caps Worn.",
+    "Mind Your Head, Not Your Business.",
+  ],
+  CLEAN_MODE: false,         // true = hide the line with the F-word (e.g. family-heavy crowd)
+};

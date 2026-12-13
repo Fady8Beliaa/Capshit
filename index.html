@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#23427D">
+<title>cap'S,hit — Catch the HITs. Dodge the SHIT.</title>
+<meta name="claude:search" content="A 90-second arcade catcher game site for a cap brand. Players drag a cartoon head to catch falling caps and dodge corporate junk like ties and briefcases, and winners claim a unique pre-order promo code. Bold blue and yellow sticker-style look, mobile-first.">
+<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+<meta name="description" content="Play 90 seconds. Catch the HITs, dodge the corporate SHIT. Win a pre-order code for the next cap'S,hit drop.">
+<meta property="og:title" content="cap'S,hit — Hit or Shit?">
+<meta property="og:description" content="Catch the HITs. Dodge the SHIT. Win a pre-order code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+  :root{
+    --blue:#23427D; --light:#A6CFD5; --yellow:#FCFC62; --black:#070707; --white:#fff;
+    --head:'Archivo Black', 'Arial Black', Impact, sans-serif;
+    --body:'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--blue);color:var(--white);font-family:var(--body);overscroll-behavior:none}
+  body{overflow-x:hidden}
+  .screen{display:none;min-height:100dvh;position:relative}
+  .screen.on{display:block}
+  .wrap{max-width:520px;margin:0 auto;padding:28px 22px calc(40px + env(safe-area-inset-bottom))}
+
+  /* type */
+  .eyebrow{font:800 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--light)}
+  .logo{font-family:var(--head);color:var(--yellow);font-size:clamp(54px,17vw,104px);line-height:.9;transform:rotate(-7deg);transform-origin:left;margin:46px 0 34px;letter-spacing:-.02em;white-space:nowrap}
+  .logo .s{display:inline-block;position:relative;text-shadow:3px 0 0 var(--light),-3px 0 0 #000;animation:glitch 2.4s infinite steps(1)}
+  @keyframes glitch{0%,86%,100%{transform:none}88%{transform:translate(3px,-2px) skewX(-12deg)}92%{transform:translate(-3px,1px)}95%{transform:translate(2px,2px) skewX(8deg)}}
+  h1,h2{font-family:var(--head);line-height:.95;letter-spacing:-.01em}
+  h2.shout{font-size:clamp(44px,13vw,68px);color:var(--yellow);transform:rotate(-4deg);margin:18px 0 18px}
+  p.lead{font-size:18px;line-height:1.4;margin-bottom:18px}
+  .muted{color:var(--light)}
+
+  /* yellow blob like the moodboard */
+  .wrap{position:relative}
+  .dot{position:absolute;right:22px;bottom:-10px;width:120px;height:120px;border-radius:50%;background:var(--yellow);pointer-events:none}
+
+  /* stickers */
+  .sticker{display:inline-block;background:var(--white);color:var(--black);border:3px solid var(--black);border-radius:10px;padding:6px 10px;font:800 14px/1.1 var(--body);transform:rotate(-3deg);box-shadow:4px 4px 0 var(--black)}
+  .sticker.y{background:var(--yellow)}
+  .sticker.b{background:var(--light)}
+
+  .rules{list-style:none;margin:6px 0 22px;display:grid;gap:10px}
+  .rules li{background:var(--black);border-radius:12px;padding:12px 14px;font-weight:600;display:flex;gap:12px;align-items:center}
+  .rules li b{color:var(--yellow)}
+  .rules .ico{font-size:24px;width:30px;text-align:center}
+
+  .btn{appearance:none;border:3px solid var(--black);background:var(--yellow);color:var(--black);font-family:var(--head);font-size:26px;letter-spacing:.02em;padding:18px 22px;border-radius:14px;width:100%;box-shadow:6px 6px 0 var(--black);cursor:pointer;transition:transform .08s, box-shadow .08s}
+  .btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--black)}
+  .btn.ghost{background:transparent;color:var(--white);border-color:var(--white);box-shadow:none;font-size:18px;padding:14px}
+  .btn[disabled]{opacity:.6}
+  .row{display:flex;gap:12px}
+  .row .btn{flex:1}
+
+  .counter{margin:16px 0 0;text-align:center;font-weight:800}
+  .counter .n{color:var(--yellow);font-family:var(--head);font-size:22px}
+
+  .manifesto{margin-top:46px;border-top:2px dashed rgba(166,207,213,.4);padding-top:26px}
+  .manifesto h3{font-family:var(--head);font-size:30px;line-height:1;color:var(--yellow);transform:rotate(-2deg);margin-bottom:12px}
+  .manifesto p{font-size:17px;line-height:1.45;margin-bottom:12px}
+  a{color:var(--yellow)}
+  .ig{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-weight:800;text-decoration:none;font-size:18px}
+
+  .tag{font-family:var(--head);font-size:clamp(20px,6vw,28px);line-height:1.05;color:var(--white);margin:-8px 0 22px;min-height:2.2em;transition:opacity .25s}
+  .tag.fade{opacity:0}
+  .taglist{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}
+  .taglist .sticker:nth-child(2n){transform:rotate(2deg)}
+  .taglist .sticker:nth-child(3n){background:var(--yellow)}
+  .havecode{margin-top:14px;background:var(--black);border-radius:12px;padding:12px 14px;font-weight:600;display:none}
+  .havecode b{font-family:var(--head);color:var(--yellow);letter-spacing:.04em}
+
+  /* game */
+  #game{position:fixed;inset:0;min-height:auto;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;z-index:2}
+  .pill{background:var(--black);border-radius:999px;padding:8px 14px;font-family:var(--head);font-size:18px;white-space:nowrap}
+  .pill .y{color:var(--yellow)}
+  .bar{position:absolute;left:14px;right:14px;top:calc(56px + env(safe-area-inset-top));height:8px;background:rgba(7,7,7,.55);border-radius:99px;overflow:hidden;z-index:2;pointer-events:none}
+  .bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .15s}
+  .mute{pointer-events:auto;background:var(--black);border:0;color:#fff;border-radius:999px;width:40px;height:40px;font-size:18px;cursor:pointer}
+
+  /* forms */
+  form{display:grid;gap:14px;margin-top:8px}
+  label{font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--light);display:grid;gap:6px}
+  input{font:600 18px var(--body);padding:15px 14px;border-radius:12px;border:3px solid var(--black);background:var(--white);color:var(--black);width:100%;outline:none}
+  input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px var(--black)}
+  .err{color:var(--yellow);font-weight:800;min-height:20px}
+  .fine{font-size:13px;color:var(--light);line-height:1.4}
+
+  .codebox{margin:22px 0;background:var(--yellow);color:var(--black);border:4px solid var(--black);border-radius:18px;padding:26px 16px;text-align:center;box-shadow:8px 8px 0 var(--black);transform:rotate(-2deg)}
+  .codebox small{display:block;font:800 12px var(--body);letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+  .codebox .code{font-family:var(--head);white-space:nowrap;font-size:clamp(32px,10.5vw,56px);letter-spacing:.04em;line-height:1}
+  .codebox .who{margin-top:10px;font-weight:800}
+  .bigscore{font-family:var(--head);font-size:22px;margin-bottom:6px}
+  .bigscore b{color:var(--yellow);font-size:34px}
+  .demo{position:fixed;top:8px;right:8px;background:var(--black);color:var(--yellow);font:800 11px var(--body);letter-spacing:.12em;padding:6px 10px;border-radius:99px;z-index:9;display:none}
+</style>
+</head>
+<body>
+
+<!-- ============ LANDING ============ -->
+<section class="screen on" id="landing">
+    <div class="wrap">
+    <div class="eyebrow">Winter Festival · Beta</div>
+    <div class="logo">cap'<span class="s">S</span>,hit</div>
+    <p class="tag" id="tagline">Head's Up. Standards Down.</p>
+    <p class="lead"><b>Hit or shit?</b> Play 90 seconds. Catch the HITs, dodge the corporate SHIT. Win and you get a code for the next drop.</p>
+
+    <ul class="rules">
+      <li><span class="ico">🧢</span><span>Catch caps = <b>+1</b></span></li>
+      <li><span class="ico">⭐</span><span>Golden cap = <b>+3</b></span></li>
+      <li><span class="ico">💼</span><span>Corporate junk = <b>lose a life</b> (you've got 3)</span></li>
+      <li><span class="ico">🏆</span><span>Hit <b id="targetTxt">35</b> before time's up = <b id="prizeTxt">pre-order code</b></span></li>
+    </ul>
+
+    <button class="btn" id="playBtn">PLAY ▶</button>
+    <div class="counter" id="counter" hidden>🔥 <span class="n" id="left">—</span> / <span id="total">200</span> codes left</div>
+    <div class="havecode" id="haveCode">You already locked one in: <b id="haveCodeTxt"></b>. Show it at the stand.</div>
+
+    <div class="manifesto">
+      <h3>Short time.<br>Good times.</h3>
+      <p>We're here for a short time, not for a long time. Let your hair down and start having life.</p>
+      <div class="taglist" id="taglist"></div>
+      <p class="muted">Caps for people who'd rather have a good time than behave. Next wave drops soon. Pre-order at the stand.</p>
+      <div class="dot" aria-hidden="true"></div>
+      <a class="ig" id="igLink" href="#" target="_blank" rel="noopener">📸 <span id="igHandle">@cap.s.hit</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GAME ============ -->
+<section class="screen" id="game">
+  <canvas id="cv"></canvas>
+  <div class="hud">
+    <div class="pill"><span class="y" id="hudScore">0</span> / <span id="hudTarget">35</span></div>
+    <div class="pill" id="hudTime">1:30</div>
+    <div class="pill" id="hudLives">🧢🧢🧢</div>
+    <button class="mute" id="muteBtn" aria-label="Toggle sound">🔊</button>
+  </div>
+  <div class="bar"><i id="hudBar"></i></div>
+</section>
+
+<!-- ============ WIN (form) ============ -->
+<section class="screen" id="win">
+    <div class="wrap">
+    <div class="eyebrow">Wear your bad influence</div>
+    <h2 class="shout">THAT'S<br>A HIT.</h2>
+    <div class="bigscore">You scored <b id="winScore">0</b></div>
+    <p class="lead">Drop your details to lock in your <span class="prizeLabel">pre-order discount</span>. Only <b class="totalCodes">200</b> codes exist.</p>
+    <form id="claimForm" novalidate>
+      <label>Name<input name="name" autocomplete="name" required maxlength="80" placeholder="What do we call you?"></label>
+      <label>Phone / WhatsApp<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="01x xxxx xxxx"></label>
+      <label>Instagram (optional)<input name="instagram" autocomplete="off" maxlength="60" placeholder="@yourhandle"></label>
+      <div class="err" id="formErr"></div>
+      <button class="btn" type="submit" id="claimBtn">GET MY CODE</button>
+      <p class="fine">One code per person. We'll only use this to hit you up about your pre-order and the next drop.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ CODE ============ -->
+<section class="screen" id="codeScreen">
+    <div class="wrap">
+    <div class="eyebrow" id="codeEyebrow">You're in</div>
+    <h2 class="shout" id="codeTitle">LOCKED<br>IN.</h2>
+    <div class="codebox">
+      <small>Your code</small>
+      <div class="code" id="codeTxt">HIT-XXXXX</div>
+      <div class="who" id="codeWho"></div>
+    </div>
+    <p class="lead" style="font-family:var(--head);color:var(--yellow);transform:rotate(-2deg)">Make Bad Choices Look Good.</p>
+    <p class="lead">📸 <b>Screenshot this.</b> Show it at the cap'S,hit stand to claim your <span class="prizeLabel">pre-order discount</span>.</p>
+    <div class="row">
+      <button class="btn ghost" id="againBtn2">Play again</button>
+      <a class="btn ghost" id="igBtn2" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Follow us</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOSE ============ -->
+<section class="screen" id="lose">
+    <div class="wrap">
+    <div class="eyebrow">Sorry, we don't do serious</div>
+    <h2 class="shout">THAT'S<br>SHIT.</h2>
+    <div class="bigscore">You scored <b id="loseScore">0</b> / <span id="loseTarget">35</span></div>
+    <p class="lead" id="loseMsg">So close.</p>
+    <button class="btn" id="againBtn">AGAIN ▶</button>
+    <div style="height:12px"></div>
+    <button class="btn ghost" id="shareBtn">Dare a friend</button>
+  </div>
+</section>
+
+<!-- ============ SOLD OUT ============ -->
+<section class="screen" id="soldout">
+    <div class="wrap">
+    <div class="eyebrow">Too late</div>
+    <h2 class="shout">ALL CODES<br>SNATCHED.</h2>
+    <p class="lead">You won, but all <b class="totalCodes">200</b> codes are gone. Come say hi at the stand anyway. Next drop's soon.</p>
+    <button class="btn" id="againBtn3">PLAY FOR FUN</button>
+  </div>
+</section>
+
+<div class="demo" id="demoTag">DEMO · not saved</div>
+
+<script>
+(() => {
+  const C = Object.assign({
+    SUPABASE_URL:"", SUPABASE_ANON_KEY:"", TOTAL_CODES:200, GAME_SECONDS:90, TARGET:35, LIVES:3,
+    DISCOUNT_LABEL:"pre-order discount", IG_URL:"https://www.instagram.com/cap.s.hit/", IG_HANDLE:"@cap.s.hit", CLEAN_MODE:false,
+    TAGLINES:["Head's Up. Standards Down.","Wear Your Bad Influence.","Sorry, We Don't Do Serious.","Make Bad Choices Look Good.","Zero Fucks Given. Full Caps Worn.","Mind Your Head, Not Your Business."]
+  }, window.CAPSHIT_CONFIG || {});
+  const TAGS = C.TAGLINES.filter(t => !(C.CLEAN_MODE && /fuck/i.test(t)));
+  const LIVE = !!(C.SUPABASE_URL && C.SUPABASE_ANON_KEY);
+  const $ = id => document.getElementById(id);
+
+  // ---------- safe storage ----------
+  const store = {
+    get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+    set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
+  };
+
+  // ---------- static text ----------
+  $('targetTxt').textContent = C.TARGET;
+  $('hudTarget').textContent = C.TARGET;
+  $('loseTarget').textContent = C.TARGET;
+  $('total').textContent = C.TOTAL_CODES;
+  document.querySelectorAll('.totalCodes').forEach(e => e.textContent = C.TOTAL_CODES);
+  document.querySelectorAll('.prizeLabel').forEach(e => e.textContent = C.DISCOUNT_LABEL);
+  $('prizeTxt').textContent = C.DISCOUNT_LABEL.includes('%') ? C.DISCOUNT_LABEL : 'pre-order code';
+  $('igLink').href = C.IG_URL; $('igBtn2').href = C.IG_URL; $('igHandle').textContent = C.IG_HANDLE;
+  if (!LIVE) $('demoTag').style.display = 'block';
+
+  // ---------- taglines ----------
+  $('taglist').innerHTML = TAGS.map(t => '<span class="sticker"></span>').join('');
+  $('taglist').querySelectorAll('.sticker').forEach((el, i) => el.textContent = TAGS[i]);
+  let tagI = 0;
+  if (TAGS.length){ $('tagline').textContent = TAGS[0]; }
+  setInterval(() => {
+    if (!$('landing').classList.contains('on') || TAGS.length < 2) return;
+    const el = $('tagline'); el.classList.add('fade');
+    setTimeout(() => { tagI = (tagI + 1) % TAGS.length; el.textContent = TAGS[tagI]; el.classList.remove('fade'); }, 260);
+  }, 2600);
+
+  function show(id){
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+    if (!LIVE) $('demoTag').style.display = id === 'game' ? 'none' : 'block';
+    window.scrollTo(0,0);
+  }
+
+  // ---------- Supabase RPC ----------
+  async function rpc(fn, body){
+    const headers = { 'Content-Type':'application/json', apikey:C.SUPABASE_ANON_KEY };
+    if (!C.SUPABASE_ANON_KEY.startsWith('sb_')) headers.Authorization = 'Bearer ' + C.SUPABASE_ANON_KEY;
+    const r = await fetch(C.SUPABASE_URL.replace(/\/$/,'') + '/rest/v1/rpc/' + fn, {
+      method:'POST', headers, body: JSON.stringify(body || {})
+    });
+    if (!r.ok) throw new Error('rpc ' + fn + ' ' + r.status);
+    return r.json();
+  }
+
+  async function refreshCounter(){
+    try{
+      let left;
+      if (LIVE) left = await rpc('codes_left');
+      else left = C.TOTAL_CODES - Number(store.get('capshit_demo_claimed') || 0);
+      $('left').textContent = Math.max(0, left);
+      $('counter').hidden = false;
+      return left;
+    }catch(e){ $('counter').hidden = true; return null; }
+  }
+
+  function showHaveCode(){
+    const code = store.get('capshit_code');
+    if (code){ $('haveCodeTxt').textContent = code; $('haveCode').style.display = 'block'; }
+  }
+  refreshCounter(); showHaveCode();
+  setInterval(() => { if ($('landing').classList.contains('on')) refreshCounter(); }, 20000);
+
+  // ---------- sound ----------
+  let AC = null, muted = store.get('capshit_muted') === '1';
+  $('muteBtn').textContent = muted ? '🔇' : '🔊';
+  function initAudio(){ if (!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} } if (AC && AC.state === 'suspended') AC.resume(); }
+  function beep(freq, dur, type, vol, slide, delay){
+    if (muted || !AC) return;
+    const t0 = AC.currentTime + (delay || 0);
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(freq, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t0 + dur);
+    g.gain.setValueAtTime(vol || 0.06, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  const sfx = {
+    hit(){ beep(660, .09, 'square', .05, 1.6) },
+    gold(){ beep(784, .08, 'square', .05, 1.3); beep(1175, .12, 'square', .05, 1.3, .08) },
+    junk(){ beep(160, .28, 'sawtooth', .08, .5) },
+    tick(){ beep(1000, .05, 'sine', .05) },
+    go(){ beep(1400, .14, 'square', .06) },
+    win(){ [523,659,784,1047].forEach((f,i) => beep(f, .16, 'square', .06, 1, i*.11)) },
+    lose(){ [392,330,262].forEach((f,i) => beep(f, .22, 'sawtooth', .06, .9, i*.16)) }
+  };
+  $('muteBtn').addEventListener('click', e => {
+    e.stopPropagation(); muted = !muted; store.set('capshit_muted', muted ? '1' : '0');
+    $('muteBtn').textContent = muted ? '🔇' : '🔊';
+  });
+
+  // ---------- canvas ----------
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, S = 1, DPR = 1, player = null, G = null, last = 0, raf = 0;
+  const HEAD = "'Archivo Black','Arial Black',Impact,sans-serif";
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth || window.innerWidth; H = cv.clientHeight || window.innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    S = Math.max(0.75, Math.min(1.25, Math.min(W, 560) / 400));
+    if (player){ player.y = H - 92 * S - (parseInt(getComputedStyle(document.body).getPropertyValue('--sab')) || 0); player.w = 104 * S; }
+  }
+  window.addEventListener('resize', resize);
+
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[(Math.random() * a.length) | 0];
+
+  const JUNK_EMOJI = ['👔','💼','⏰','📊','📧','🗂️','☕'];
+  const JUNK_TEXT  = ['MONDAY','9 TO 5','PER MY LAST EMAIL','DRESS CODE','KPIs','CIRCLE BACK','BE PROFESSIONAL'];
+  const CAP_COLORS = [['#23427D','#FCFC62'],['#070707','#FCFC62'],['#A6CFD5','#23427D'],['#FFFFFF','#23427D']];
+
+  function spawn(p){
+    const r = Math.random();
+    const goldP = 0.06, junkP = lerp(0.30, 0.42, p);
+    const speed = lerp(0.30, 0.62, p) * H * rand(0.85, 1.2);
+    const it = { y: -50 * S, vy: speed, rot: rand(-.4, .4), vr: rand(-2, 2), vx: rand(-20, 20) * S, done:false };
+    if (r < goldP){ it.type = 'gold'; it.w = 66 * S; it.h = 46 * S; it.vy *= 1.15; }
+    else if (r < goldP + junkP){
+      it.type = 'junk';
+      if (Math.random() < 0.55){ it.kind = 'emoji'; it.label = pick(JUNK_EMOJI); it.w = it.h = 60 * S; }
+      else {
+        it.kind = 'text'; it.label = pick(JUNK_TEXT);
+        ctx.font = `${15 * S}px ${HEAD}`;
+        it.w = ctx.measureText(it.label).width + 26 * S; it.h = 36 * S; it.vr *= .4;
+      }
+    } else { it.type = 'cap'; it.w = 64 * S; it.h = 44 * S; it.col = pick(CAP_COLORS); }
+    it.x = rand(it.w / 2 + 6, W - it.w / 2 - 6);
+    G.items.push(it);
+  }
+
+  function fx(text, x, y, color){ G.fx.push({ text, x, y, life: 0.8, color }); }
+
+  function startGame(){
+    initAudio();
+    show('game'); resize();
+    player = { x: W / 2, tx: W / 2, y: 0, w: 104 * S, bounce: 0, hurt: 0 };
+    resize();
+    G = { t: 0, count: 3, lastCount: 4, score: 0, lives: C.LIVES, items: [], fx: [], spawnT: 0, shake: 0, over: false, startedAt: 0, keys: 0 };
+    updateHud();
+    last = performance.now();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+
+  function updateHud(){
+    $('hudScore').textContent = G.score;
+    const left = Math.max(0, Math.ceil(C.GAME_SECONDS - G.t));
+    $('hudTime').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    $('hudLives').textContent = G.lives > 0 ? '🧢'.repeat(G.lives) : '💀';
+    $('hudBar').style.width = Math.min(100, G.score / C.TARGET * 100) + '%';
+  }
+
+  function loop(now){
+    if (!G || G.over) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    update(dt); draw();
+    if (!G.over) raf = requestAnimationFrame(loop);
+  }
+
+  function update(dt){
+    // controls
+    if (G.keys) player.tx = clamp(player.tx + G.keys * 620 * S * dt, player.w / 2, W - player.w / 2);
+    player.x += (player.tx - player.x) * Math.min(1, dt * 20);
+    player.x = clamp(player.x, player.w / 2, W - player.w / 2);
+    player.bounce = Math.max(0, player.bounce - dt * 5);
+    player.hurt = Math.max(0, player.hurt - dt * 2.5);
+    G.shake = Math.max(0, G.shake - dt * 30);
+
+    // countdown
+    if (G.count > 0){
+      G.count -= dt;
+      const c = Math.ceil(G.count);
+      if (c !== G.lastCount){ G.lastCount = c; c > 0 ? sfx.tick() : sfx.go(); }
+      if (G.count <= 0){ G.startedAt = performance.now(); }
+      updateFx(dt); return;
+    }
+
+    G.t += dt;
+    const p = clamp(G.t / C.GAME_SECONDS, 0, 1);
+    G.spawnT -= dt;
+    if (G.spawnT <= 0){ spawn(p); G.spawnT = lerp(0.70, 0.30, p) * rand(0.75, 1.25); }
+
+    const top = player.y - 40 * S;
+    for (const it of G.items){
+      it.y += it.vy * dt; it.x += it.vx * dt; it.rot += it.vr * dt;
+      if (it.x < it.w / 2 || it.x > W - it.w / 2) it.vx *= -1;
+      if (it.done) continue;
+      const hitX = Math.abs(it.x - player.x) < player.w * 0.5 + it.w * 0.3;
+      const hitY = it.y + it.h * 0.4 > top && it.y - it.h * 0.4 < top + 34 * S;
+      if (hitX && hitY){
+        it.done = true;
+        if (it.type === 'junk'){
+          G.lives--; G.shake = 14; player.hurt = 1; sfx.junk();
+          if (navigator.vibrate) try{ navigator.vibrate(120) }catch(e){}
+          fx('SHIT!', it.x, top - 10, '#070707');
+        } else {
+          const pts = it.type === 'gold' ? 3 : 1;
+          G.score += pts; player.bounce = 1;
+          it.type === 'gold' ? sfx.gold() : sfx.hit();
+          fx(pts === 3 ? 'HIT +3' : 'HIT', it.x, top - 10, '#FCFC62');
+        }
+        updateHud();
+      }
+    }
+    G.items = G.items.filter(it => !it.done && it.y < H + 80);
+    updateFx(dt);
+
+    if (Math.ceil(C.GAME_SECONDS - G.t) !== Math.ceil(C.GAME_SECONDS - G.t + dt)) updateHud();
+    if (G.lives <= 0) return endGame('lives');
+    if (G.t >= C.GAME_SECONDS) return endGame('time');
+  }
+
+  function updateFx(dt){
+    for (const f of G.fx){ f.life -= dt; f.y -= 70 * S * dt; }
+    G.fx = G.fx.filter(f => f.life > 0);
+  }
+
+  // ---------- drawing ----------
+  function drawBg(){
+    ctx.fillStyle = '#23427D'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#FCFC62';
+    ctx.beginPath(); ctx.arc(W + 40 * S, H * 0.28, 150 * S, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.55); ctx.rotate(-0.12);
+    ctx.fillStyle = 'rgba(166,207,213,0.10)';
+    ctx.font = `${Math.min(W * 0.24, 140)}px ${HEAD}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText("cap'S,hit", 0, 0);
+    ctx.restore();
+    // ground
+    ctx.fillStyle = 'rgba(7,7,7,.35)';
+    ctx.fillRect(0, player.y + 46 * S, W, H);
+  }
+
+  function drawCap(x, y, s, rot, dome, accent, glow){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+    ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = '#070707';
+    if (glow){ ctx.shadowColor = '#FCFC62'; ctx.shadowBlur = 22; }
+    // brim
+    ctx.fillStyle = dome;
+    ctx.beginPath(); ctx.ellipse(12, 10, 28, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; ctx.stroke();
+    // dome
+    ctx.beginPath(); ctx.moveTo(-30, 11); ctx.bezierCurveTo(-30, -28, 20, -28, 20, 11); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // seam + button
+    ctx.beginPath(); ctx.moveTo(-5, -18); ctx.quadraticCurveTo(-8, -4, -5, 10); ctx.stroke();
+    ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(-5, -18, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // glitched S
+    ctx.font = `20px ${HEAD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#A6CFD5'; ctx.fillText('S', -11, -1);
+    ctx.fillStyle = accent;    ctx.fillText('S', -13, -2);
+    ctx.restore();
+  }
+
+  function roundRect(x, y, w, h, r){
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function drawJunk(it){
+    ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot);
+    ctx.lineWidth = 3 * S; ctx.strokeStyle = '#070707';
+    // hard sticker shadow
+    ctx.fillStyle = '#070707';
+    if (it.kind === 'emoji'){
+      ctx.beginPath(); ctx.arc(3 * S, 3 * S, it.w / 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, it.w / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = `${32 * S}px system-ui, 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.label, 0, 2 * S);
+      // red-ish "no" slash in black to keep palette
+      ctx.beginPath(); ctx.moveTo(-it.w * .32, -it.w * .32); ctx.lineTo(it.w * .32, it.w * .32); ctx.lineWidth = 4 * S; ctx.stroke();
+    } else {
+      roundRect(-it.w / 2 + 3 * S, -it.h / 2 + 3 * S, it.w, it.h, 8 * S); ctx.fill();
+      ctx.fillStyle = '#fff'; roundRect(-it.w / 2, -it.h / 2, it.w, it.h, 8 * S); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#070707'; ctx.font = `${15 * S}px ${HEAD}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.label, 0, 1 * S);
+    }
+    ctx.restore();
+  }
+
+  function drawPlayer(){
+    const x = player.x, y = player.y, s = S * (1 + player.bounce * 0.08);
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    if (player.hurt > 0) ctx.rotate(Math.sin(player.hurt * 30) * 0.12 * player.hurt);
+    ctx.lineWidth = 4; ctx.strokeStyle = '#070707';
+    // shadow
+    ctx.fillStyle = 'rgba(7,7,7,.35)'; ctx.beginPath(); ctx.ellipse(0, 50, 46, 8, 0, 0, Math.PI * 2); ctx.fill();
+    // head
+    ctx.fillStyle = player.hurt > 0.3 ? '#A6CFD5' : '#FCFC62';
+    ctx.beginPath(); ctx.arc(0, 4, 42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // eyes
+    ctx.fillStyle = '#070707';
+    if (player.hurt > 0.3){
+      ctx.lineWidth = 3;
+      [[-15, 2], [15, 2]].forEach(([ex, ey]) => { ctx.beginPath(); ctx.moveTo(ex - 6, ey - 6); ctx.lineTo(ex + 6, ey + 6); ctx.moveTo(ex + 6, ey - 6); ctx.lineTo(ex - 6, ey + 6); ctx.stroke(); });
+      ctx.beginPath(); ctx.arc(0, 26, 8, Math.PI, 0); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(-15, 2, 5, 0, Math.PI * 2); ctx.arc(15, 2, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 14, 16, 0.15 * Math.PI, 0.85 * Math.PI); ctx.lineWidth = 4; ctx.stroke();
+      // tongue out = jester
+      ctx.fillStyle = '#23427D'; ctx.beginPath(); ctx.ellipse(6, 31, 6, 7, 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    // cap on head (backwards-ish)
+    drawCap(x - 2 * S, y - 36 * S * (1 + player.bounce * 0.08), S * 1.25, -0.08, '#23427D', '#FCFC62');
+  }
+
+  function draw(){
+    ctx.save();
+    if (G.shake > 0) ctx.translate(rand(-G.shake, G.shake), rand(-G.shake, G.shake));
+    drawBg();
+    for (const it of G.items){
+      if (it.type === 'junk') drawJunk(it);
+      else if (it.type === 'gold') drawCap(it.x, it.y, S * 1.05, it.rot, '#FCFC62', '#23427D', true);
+      else drawCap(it.x, it.y, S, it.rot, it.col[0], it.col[1]);
+    }
+    drawPlayer();
+    for (const f of G.fx){
+      ctx.globalAlpha = clamp(f.life / 0.8, 0, 1);
+      ctx.font = `${26 * S}px ${HEAD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 5 * S; ctx.strokeStyle = f.color === '#070707' ? '#FCFC62' : '#070707';
+      ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+      ctx.globalAlpha = 1;
+    }
+    if (G.count > 0){
+      const c = Math.ceil(G.count);
+      ctx.fillStyle = 'rgba(7,7,7,.45)'; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.translate(W / 2, H * 0.42); ctx.rotate(-0.08);
+      ctx.font = `${130 * S}px ${HEAD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 8 * S; ctx.strokeStyle = '#070707'; ctx.strokeText(c, 0, 0);
+      ctx.fillStyle = '#FCFC62'; ctx.fillText(c, 0, 0);
+      ctx.font = `${20 * S}px ${HEAD}`; ctx.fillStyle = '#fff';
+      ctx.fillText('DRAG TO MOVE', 0, 100 * S);
+      ctx.font = `${13 * S}px ${HEAD}`; ctx.fillStyle = '#A6CFD5';
+      ctx.fillText('MIND YOUR HEAD, NOT YOUR BUSINESS', 0, 130 * S);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // ---------- input ----------
+  function pointer(e){ if (!G || !player) return; player.tx = clamp(e.clientX, player.w / 2, W - player.w / 2); }
+  cv.addEventListener('pointerdown', e => { pointer(e); try{ cv.setPointerCapture(e.pointerId) }catch(_){} });
+  cv.addEventListener('pointermove', pointer);
+  window.addEventListener('keydown', e => {
+    if (!G || G.over) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a') G.keys = -1;
+    if (e.key === 'ArrowRight' || e.key === 'd') G.keys = 1;
+  });
+  window.addEventListener('keyup', e => {
+    if (!G) return;
+    if ((e.key === 'ArrowLeft' || e.key === 'a') && G.keys < 0) G.keys = 0;
+    if ((e.key === 'ArrowRight' || e.key === 'd') && G.keys > 0) G.keys = 0;
+  });
+
+  // ---------- end / results ----------
+  let lastRun = null;
+  function endGame(reason){
+    G.over = true; cancelAnimationFrame(raf);
+    const won = reason === 'time' && G.score >= C.TARGET;
+    lastRun = { score: G.score, ms: Math.round(performance.now() - G.startedAt), won };
+    setTimeout(() => {
+      if (won){
+        sfx.win();
+        const existing = store.get('capshit_code');
+        if (existing){ showCode(existing, store.get('capshit_name') || '', true); return; }
+        $('winScore').textContent = G.score; $('formErr').textContent = '';
+        show('win');
+      } else {
+        sfx.lose();
+        $('loseScore').textContent = G.score;
+        $('loseMsg').textContent = reason === 'lives'
+          ? 'Corporate got you. Dodge the ties next time.'
+          : (C.TARGET - G.score <= 5 ? `SO close. ${C.TARGET - G.score} short.` : `You needed ${C.TARGET}. Try again?`);
+        show('lose');
+      }
+    }, 350);
+  }
+
+  function showCode(code, name, already){
+    $('codeTxt').textContent = code;
+    $('codeWho').textContent = name ? 'for ' + name : '';
+    $('codeEyebrow').textContent = already ? 'Already got one' : 'Full caps worn';
+    $('codeTitle').innerHTML = already ? 'STILL<br>YOURS.' : 'LOCKED<br>IN.';
+    show('codeScreen');
+  }
+
+  function randCode(){
+    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = 'HIT-';
+    for (let i = 0; i < 5; i++) s += A[(Math.random() * A.length) | 0];
+    return s;
+  }
+
+  $('claimForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, err = $('formErr'), btn = $('claimBtn');
+    const name = f.name.value.trim(), phone = f.phone.value.trim(), instagram = f.instagram.value.trim().replace(/^@?/, '@').replace(/^@$/, '');
+    const digits = phone.replace(/\D/g, '');
+    if (name.length < 2){ err.textContent = 'Need your name.'; return; }
+    if (digits.length < 10 || digits.length > 15){ err.textContent = "That phone number doesn't look right."; return; }
+    if (!lastRun || !lastRun.won){ err.textContent = 'Win a round first 😏'; return; }
+    err.textContent = ''; btn.disabled = true; btn.textContent = 'LOCKING IT IN…';
+    try{
+      let res;
+      if (LIVE){
+        res = await rpc('claim_code', { p_name: name, p_phone: phone, p_instagram: instagram, p_score: lastRun.score, p_play_ms: lastRun.ms });
+      } else {
+        await new Promise(r => setTimeout(r, 500));
+        const n = Number(store.get('capshit_demo_claimed') || 0);
+        res = n >= C.TOTAL_CODES ? { status: 'sold_out' } : { status: 'ok', code: randCode() };
+        if (res.status === 'ok') store.set('capshit_demo_claimed', String(n + 1));
+      }
+      if (res.status === 'ok' || res.status === 'exists'){
+        store.set('capshit_code', res.code); store.set('capshit_name', name);
+        showHaveCode(); showCode(res.code, name, res.status === 'exists');
+      } else if (res.status === 'sold_out'){
+        show('soldout');
+      } else {
+        err.textContent = "Something's off with that. Check your details.";
+      }
+    }catch(ex){
+      err.textContent = "Network's being shit. Tap again.";
+    }finally{
+      btn.disabled = false; btn.textContent = 'GET MY CODE';
+    }
+  });
+
+  $('playBtn').addEventListener('click', startGame);
+  $('againBtn').addEventListener('click', startGame);
+  $('againBtn2').addEventListener('click', startGame);
+  $('againBtn3').addEventListener('click', startGame);
+  $('shareBtn').addEventListener('click', async () => {
+    const text = `I scored ${lastRun ? lastRun.score : 0} on cap'S,hit. Head's up, standards down. Beat me 👇`;
+    const url = location.href.split('#')[0];
+    try{
+      if (navigator.share) await navigator.share({ title: "cap'S,hit", text, url });
+      else { await navigator.clipboard.writeText(text + ' ' + url); $('shareBtn').textContent = 'Link copied ✓'; }
+    }catch(e){}
+  });
+
+  // ?test=win jumps straight to the form — demo mode only (for testing the flow)
+  if (!LIVE && /[?&]test=win\b/.test(location.search)){
+    lastRun = { score: C.TARGET, ms: C.GAME_SECONDS * 1000, won: true };
+    $('winScore').textContent = C.TARGET; show('win');
+  }
+})();
+</script>
+</body>
+</html>
