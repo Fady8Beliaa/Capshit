@@ -28,6 +28,11 @@
   .item.out{opacity:.65}
   .item .row1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
   .item .nm{font-family:var(--head);font-size:19px}
+  .capico{display:inline-block;vertical-align:middle;flex:0 0 auto;filter:drop-shadow(2px 2px 0 #000)}
+  .item .who{display:inline-flex;align-items:center;gap:10px}
+  .colors{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+  .colors input[type=color]{height:46px;padding:3px;cursor:pointer}
+  .swatch{background:#1c1c1c;border-radius:12px;padding:6px 10px}
   .item .edit{background:none;border:0;color:var(--light);font:800 13px var(--body);cursor:pointer;margin-left:6px}
   .item .left{font-family:var(--head);font-size:30px;color:var(--yellow);white-space:nowrap}
   .item .left small{font-size:15px;color:#888}
@@ -132,6 +137,10 @@
     <label for="eName">Cap name</label><input id="eName" maxlength="60">
     <label for="ePrice">Default price (EGP)</label><input id="ePrice" type="number" inputmode="numeric" min="0">
     <label for="eStock">Starting stock (pieces)</label><input id="eStock" type="number" inputmode="numeric" min="0">
+    <div class="colors">
+      <div><label for="eColor">Cap color</label><input id="eColor" type="color"></div>
+      <div class="swatch" id="ePreview"></div>
+    </div>
   </div>
   <div class="err" id="shErr"></div>
   <div class="btns" style="margin-top:8px"><button class="btn ghost" id="shCancel">Cancel</button><button class="btn" id="shOk">SAVE</button></div>
@@ -156,6 +165,17 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   const egp = n => Number(n || 0).toLocaleString('en-US');
   const when = t => new Date(t).toLocaleString([], { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+
+  // ---------- cap icon in the cap's color ----------
+  const hex = (c, d) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : d;
+  function capIcon(color, w){
+    const c = hex(color, '#23427D');
+    return `<svg class="capico" width="${w}" height="${Math.round(w * 0.66)}" viewBox="-36 -30 76 50" aria-hidden="true">
+      <ellipse cx="12" cy="11" rx="28" ry="7" fill="${c}" stroke="#070707" stroke-width="3"/>
+      <path d="M-30 12 C-30 -28 20 -28 20 12 Z" fill="${c}" stroke="#070707" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M-5 -18 Q-8 -4 -5 11" fill="none" stroke="#070707" stroke-width="2.5"/>
+      <circle cx="-5" cy="-18" r="3.5" fill="${c}" stroke="#070707" stroke-width="2.5"/></svg>`;
+  }
 
   // ---------- load ----------
   async function load(){
@@ -183,7 +203,7 @@
       const l = it.start_qty - it.sold - it.kept; left += l; sold += it.sold; kept += it.kept; rev += it.revenue;
       const pct = n => it.start_qty ? (n / it.start_qty * 100) : 0;
       return `<div class="item${l <= 0 ? ' out' : ''}">
-        <div class="row1"><span><span class="nm">${esc(it.name)}</span><button class="edit" data-edit="${it.id}">✎ edit</button></span>
+        <div class="row1"><span class="who">${capIcon(it.color, 46)}<span><span class="nm">${esc(it.name)}</span><button class="edit" data-edit="${it.id}">✎ edit</button></span></span>
           <span class="left">${l <= 0 ? 'SOLD OUT' : l + ' <small>/ ' + it.start_qty + ' left</small>'}</span></div>
         <div class="meter"><i class="s" style="width:${pct(it.sold)}%"></i><i class="k" style="width:${pct(it.kept)}%"></i></div>
         <div class="meta">Sold <b>${it.sold}</b> · Kept <b>${it.kept}</b> · <b>${egp(it.revenue)}</b> EGP · ${egp(it.price)} EGP each</div>
@@ -201,7 +221,7 @@
     const list = filtered();
     $('logCount').textContent = list.length === S.moves.length ? S.moves.length + ' entries' : list.length + ' / ' + S.moves.length;
     $('log').innerHTML = list.length ? list.map(m => `<div class="mv">
-        <div class="what"><span class="tag ${m.kind}">${m.kind === 'sold' ? 'SOLD' : 'KEPT'}</span>${m.qty} × ${esc(m.item)}</div>
+        <div class="what"><span class="tag ${m.kind}">${m.kind === 'sold' ? 'SOLD' : 'KEPT'}</span>${capIcon(m.color, 24)} ${m.qty} × ${esc(m.item)}</div>
         <div class="money">${m.kind === 'sold' ? egp(m.qty * m.price) + ' EGP' : '—'}</div>
         ${m.note ? `<div class="note">${esc(m.note)}</div>` : ''}
         <div class="when">${when(m.created_at)}${m.kind === 'sold' && m.qty > 1 ? ' · ' + egp(m.price) + ' each' : ''}</div>
@@ -220,9 +240,10 @@
     if (kind === 'edit'){
       $('shTitle').textContent = 'Edit · ' + it.name;
       $('eName').value = it.name; $('ePrice').value = it.price; $('eStock').value = it.start_qty;
+      $('eColor').value = hex(it.color, '#23427D').toLowerCase(); preview();
       $('shOk').textContent = 'SAVE';
     } else {
-      $('shTitle').textContent = (kind === 'sold' ? '💸 Sell · ' : '🎁 Keep · ') + it.name;
+      $('shTitle').innerHTML = (kind === 'sold' ? '💸 Sell · ' : '🎁 Keep · ') + capIcon(it.color, 34) + ' ' + esc(it.name);
       $('qty').value = 1; $('qty').max = leftOf(it); $('qMax').textContent = 'of ' + leftOf(it) + ' left';
       $('priceBox').style.display = kind === 'sold' ? 'block' : 'none';
       $('price').value = it.price; $('note').value = '';
@@ -241,6 +262,8 @@
     const it = item(SHEET.id), max = leftOf(it);
     $('qty').value = Math.max(1, Math.min(max, (parseInt($('qty').value) || 1) + d)); updTotal();
   }
+  function preview(){ $('ePreview').innerHTML = capIcon($('eColor').value, 58); }
+  $('eColor').oninput = preview;
   $('qMinus').onclick = () => clampQty(-1); $('qPlus').onclick = () => clampQty(1);
   $('qty').oninput = updTotal; $('price').oninput = updTotal;
   $('shCancel').onclick = closeSheet; $('shade').onclick = closeSheet;
@@ -255,7 +278,7 @@
       if (!name) return err.textContent = 'Give it a name.';
       if (!(price >= 0)) return err.textContent = 'Price must be 0 or more.';
       if (!(stock >= 0)) return err.textContent = 'Stock must be 0 or more.';
-      fn = 'inv_update_item'; body = { p_pin: PIN, p_item: it.id, p_name: name, p_price: price, p_start_qty: stock };
+      fn = 'inv_update_item'; body = { p_pin: PIN, p_item: it.id, p_name: name, p_price: price, p_start_qty: stock, p_color: $('eColor').value };
     } else {
       const qty = parseInt($('qty').value), price = parseInt($('price').value);
       if (!(qty >= 1)) return err.textContent = 'At least 1.';
@@ -309,8 +332,8 @@
         return [d.toLocaleDateString('en-CA'), d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }), m.item, m.kind,
                 m.qty, m.kind === 'sold' ? m.price : '', m.kind === 'sold' ? m.qty * m.price : '', m.note || '']; })));
   $('csvStock').onclick = () => S && download('capshit-stock-' + day() + '.csv',
-    [['cap', 'starting_stock', 'sold', 'kept', 'left', 'default_price_egp', 'revenue_egp']].concat(
-      S.items.map(i => [i.name, i.start_qty, i.sold, i.kept, leftOf(i), i.price, i.revenue])));
+    [['cap', 'color', 'starting_stock', 'sold', 'kept', 'left', 'default_price_egp', 'revenue_egp']].concat(
+      S.items.map(i => [i.name, i.color, i.start_qty, i.sold, i.kept, leftOf(i), i.price, i.revenue])));
 
   // ---------- PIN ----------
   $('pinBtn').onclick = () => { PIN = $('pin').value.trim(); if (!PIN) return; ss.set('capshit_pin', PIN); load(); };
