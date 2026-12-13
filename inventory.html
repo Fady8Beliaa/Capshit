@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#070707">
+<title>cap'S,hit — Inventory</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="staff-nav.js" defer></script>
+<style>
+  :root{--blue:#23427D;--light:#A6CFD5;--yellow:#FCFC62;--black:#070707;--head:'Archivo Black','Arial Black',sans-serif;--body:'Inter',system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--black);color:#fff;font-family:var(--body);min-height:100dvh}
+  .wrap{max-width:640px;margin:0 auto;padding:20px 16px calc(80px + env(safe-area-inset-bottom))}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .top a,.top button{color:var(--light);font:800 14px var(--body);text-decoration:none;background:none;border:0;cursor:pointer}
+  h1{font-family:var(--head);color:var(--yellow);font-size:clamp(26px,7vw,34px);transform:rotate(-3deg);transform-origin:left;margin:14px 0 18px}
+  h2{font-family:var(--head);color:var(--yellow);font-size:22px;margin:30px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  @media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--blue);border-radius:12px;padding:12px 8px;text-align:center}
+  .stat b{display:block;font-family:var(--head);font-size:26px;color:var(--yellow);line-height:1.1}
+  .stat span{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--light)}
+  .items{display:grid;gap:10px}
+  .item{background:#141414;border:2px solid #262626;border-radius:14px;padding:14px}
+  .item.out{opacity:.65}
+  .item .row1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .item .nm{font-family:var(--head);font-size:19px}
+  .item .edit{background:none;border:0;color:var(--light);font:800 13px var(--body);cursor:pointer;margin-left:6px}
+  .item .left{font-family:var(--head);font-size:30px;color:var(--yellow);white-space:nowrap}
+  .item .left small{font-size:15px;color:#888}
+  .meter{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#2a2a2a;margin:10px 0 8px}
+  .meter i{display:block;height:100%}
+  .meter .s{background:var(--yellow)} .meter .k{background:var(--light)}
+  .item .meta{color:#bbb;font-size:13px;margin-bottom:12px}
+  .item .meta b{color:#fff}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{display:block;width:100%;border:3px solid #000;background:var(--yellow);color:#000;font:18px var(--head);padding:12px;border-radius:12px;cursor:pointer;text-align:center;text-decoration:none}
+  .btn.blue{background:var(--light)}
+  .btn.ghost{background:transparent;color:#fff;border-color:#444}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .tools .btn{width:auto;font-size:15px;padding:9px 12px}
+  .filters{display:flex;gap:6px;margin-bottom:10px}
+  .filters button{flex:1;border:2px solid #333;background:#151515;color:#fff;font:800 13px var(--body);padding:9px 6px;border-radius:10px;cursor:pointer}
+  .filters button.on{background:var(--light);color:#000;border-color:var(--light)}
+  input,textarea,select{width:100%;font:600 16px var(--body);padding:11px 12px;border-radius:10px;border:2px solid #333;background:#fff;color:#000;outline:none}
+  input:focus,textarea:focus{border-color:var(--yellow)}
+  .log{display:grid;gap:8px}
+  .mv{background:#141414;border:2px solid #222;border-radius:12px;padding:11px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+  .mv .what{font-weight:800}
+  .mv .tag{display:inline-block;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;letter-spacing:.06em;margin-right:6px;vertical-align:1px}
+  .mv .tag.sold{background:var(--yellow);color:#000} .mv .tag.kept{background:var(--light);color:#000}
+  .mv .money{font-family:var(--head);color:var(--yellow);text-align:right;white-space:nowrap}
+  .mv .note{grid-column:1/-1;color:#ddd;font-size:14px;background:#0c0c0c;border-left:3px solid var(--yellow);padding:6px 9px;border-radius:6px;white-space:pre-wrap;word-break:break-word}
+  .mv .when{color:#888;font-size:12px}
+  .mv .undo{background:none;border:0;color:#ff9a9a;font:800 12px var(--body);cursor:pointer;text-align:right}
+  .none{color:var(--light);text-align:center;padding:18px;font-size:14px}
+  .muted{color:var(--light);font-size:13px;line-height:1.5}
+  /* bottom sheet */
+  .shade{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:#111;border-top:4px solid var(--yellow);border-radius:18px 18px 0 0;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;transform:translateY(105%);
+    visibility:hidden;transition:transform .2s,visibility 0s .2s}
+  .sheet.on{transform:none;visibility:visible;transition:transform .2s} .shade.on{display:block}
+  .sheet h3{font-family:var(--head);font-size:22px;color:var(--yellow);margin-bottom:12px}
+  .sheet label{display:block;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--light);margin:10px 0 6px}
+  .qty{display:flex;align-items:center;gap:10px}
+  .qty button{width:48px;height:48px;border-radius:12px;border:3px solid #000;background:var(--light);font:24px var(--head);cursor:pointer}
+  .qty input{text-align:center;font:24px var(--head);width:90px}
+  .total{margin:12px 0 4px;font-weight:800;color:#ddd}
+  .total b{font-family:var(--head);color:var(--yellow);font-size:20px}
+  .err{color:#ff9a9a;font-weight:800;min-height:20px;margin-top:8px}
+  #pinView,#mainView{display:none}
+  @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top" style="justify-content:flex-end"><button id="lockBtn" hidden>Lock</button></div>
+  <h1>cap'S,hit · INVENTORY</h1>
+
+  <div id="pinView">
+    <label class="muted" for="pin" style="display:block;margin-bottom:8px">Staff PIN</label>
+    <input id="pin" type="password" autocomplete="off">
+    <button class="btn" id="pinBtn" style="margin-top:12px">ENTER</button>
+    <p class="muted" id="pinErr" style="margin-top:12px"></p>
+  </div>
+
+  <div id="mainView">
+    <div class="stats">
+      <div class="stat"><b id="tLeft">–</b><span>Left</span></div>
+      <div class="stat"><b id="tSold">–</b><span>Sold</span></div>
+      <div class="stat"><b id="tKept">–</b><span>Kept</span></div>
+      <div class="stat"><b id="tRev">–</b><span>EGP in</span></div>
+    </div>
+
+    <h2>Caps</h2>
+    <div class="items" id="items"></div>
+
+    <h2>History <span class="muted" id="logCount" style="font-family:var(--body)"></span></h2>
+    <div class="filters">
+      <button class="on" data-f="all">All</button><button data-f="sold">💸 Sold</button><button data-f="kept">🎁 Kept</button>
+    </div>
+    <div class="tools">
+      <input id="find" placeholder="Search cap or note…" autocomplete="off" style="flex:1;min-width:160px">
+      <button class="btn" id="csvBtn">⬇ CSV</button>
+      <button class="btn blue" id="csvStock">⬇ Stock CSV</button>
+    </div>
+    <div class="log" id="log"></div>
+    <p class="muted" style="margin-top:24px">"Kept" = pieces taken out of stock without selling (gifts, your own, samples). Made a mistake? Tap Undo on that line.</p>
+  </div>
+</div>
+
+<div class="shade" id="shade"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <h3 id="shTitle"></h3>
+  <div id="moveForm">
+    <label>How many</label>
+    <div class="qty"><button type="button" id="qMinus" aria-label="One less">−</button><input id="qty" type="number" inputmode="numeric" min="1" value="1"><button type="button" id="qPlus" aria-label="One more">+</button><span class="muted" id="qMax"></span></div>
+    <div id="priceBox">
+      <label for="price">Price per piece (EGP)</label>
+      <input id="price" type="number" inputmode="numeric" min="0">
+    </div>
+    <label for="note">Note</label>
+    <textarea id="note" rows="2" maxlength="500" placeholder="e.g. Sara · paid cash · used code HIT-7KQ2M"></textarea>
+    <div class="total" id="total"></div>
+  </div>
+  <div id="editForm">
+    <label for="eName">Cap name</label><input id="eName" maxlength="60">
+    <label for="ePrice">Default price (EGP)</label><input id="ePrice" type="number" inputmode="numeric" min="0">
+    <label for="eStock">Starting stock (pieces)</label><input id="eStock" type="number" inputmode="numeric" min="0">
+  </div>
+  <div class="err" id="shErr"></div>
+  <div class="btns" style="margin-top:8px"><button class="btn ghost" id="shCancel">Cancel</button><button class="btn" id="shOk">SAVE</button></div>
+</div>
+
+<script>
+(() => {
+  const C = window.CAPSHIT_CONFIG || {};
+  const $ = id => document.getElementById(id);
+  const ss = { get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}, del:k=>{try{sessionStorage.removeItem(k)}catch(e){}} };
+  let PIN = ss.get('capshit_pin');            // shared with /staff, so a logged-in tab opens straight in
+  let S = null, FILTER = 'all', SHEET = null;
+
+  async function rpc(fn, body){
+    if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) throw new Error('nokeys');
+    const headers = { 'Content-Type':'application/json', apikey:C.SUPABASE_ANON_KEY };
+    if (!C.SUPABASE_ANON_KEY.startsWith('sb_')) headers.Authorization = 'Bearer ' + C.SUPABASE_ANON_KEY;
+    const r = await fetch(C.SUPABASE_URL.replace(/\/$/,'') + '/rest/v1/rpc/' + fn, { method:'POST', headers, body:JSON.stringify(body) });
+    if (!r.ok) throw new Error('rpc ' + r.status);
+    return r.json();
+  }
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const egp = n => Number(n || 0).toLocaleString('en-US');
+  const when = t => new Date(t).toLocaleString([], { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+
+  // ---------- load ----------
+  async function load(){
+    try{
+      const d = await rpc('inv_state', { p_pin: PIN });
+      if (d.status === 'bad_pin') return locked('Wrong PIN.');
+      if (d.status !== 'ok') return locked('Inventory not set up yet: run sql/inventory.sql in Supabase.');
+      S = d; $('pinView').style.display = 'none'; $('mainView').style.display = 'block'; $('lockBtn').hidden = false;
+      render();
+    }catch(e){
+      if (!S) locked(String(e.message).includes('404') ? 'Inventory not set up yet: run sql/inventory.sql in Supabase.'
+                     : C.SUPABASE_URL ? "Can't reach the server. Check your connection." : 'Add your Supabase keys to config.js first.');
+    }
+  }
+  function locked(msg){
+    $('mainView').style.display = 'none'; $('pinView').style.display = 'block'; $('lockBtn').hidden = true;
+    $('pinErr').textContent = msg || '';
+    if (msg === 'Wrong PIN.'){ ss.del('capshit_pin'); PIN = null; }
+  }
+
+  // ---------- render ----------
+  function render(){
+    let left = 0, sold = 0, kept = 0, rev = 0;
+    $('items').innerHTML = S.items.map(it => {
+      const l = it.start_qty - it.sold - it.kept; left += l; sold += it.sold; kept += it.kept; rev += it.revenue;
+      const pct = n => it.start_qty ? (n / it.start_qty * 100) : 0;
+      return `<div class="item${l <= 0 ? ' out' : ''}">
+        <div class="row1"><span><span class="nm">${esc(it.name)}</span><button class="edit" data-edit="${it.id}">✎ edit</button></span>
+          <span class="left">${l <= 0 ? 'SOLD OUT' : l + ' <small>/ ' + it.start_qty + ' left</small>'}</span></div>
+        <div class="meter"><i class="s" style="width:${pct(it.sold)}%"></i><i class="k" style="width:${pct(it.kept)}%"></i></div>
+        <div class="meta">Sold <b>${it.sold}</b> · Kept <b>${it.kept}</b> · <b>${egp(it.revenue)}</b> EGP · ${egp(it.price)} EGP each</div>
+        <div class="btns"><button class="btn" data-sell="${it.id}"${l <= 0 ? ' disabled' : ''}>💸 SELL</button><button class="btn blue" data-keep="${it.id}"${l <= 0 ? ' disabled' : ''}>🎁 KEEP</button></div>
+      </div>`;
+    }).join('');
+    $('tLeft').textContent = left; $('tSold').textContent = sold; $('tKept').textContent = kept; $('tRev').textContent = egp(rev);
+    renderLog();
+  }
+  function filtered(){
+    const q = $('find').value.trim().toLowerCase();
+    return S.moves.filter(m => (FILTER === 'all' || m.kind === FILTER) && (!q || (m.item + ' ' + (m.note || '')).toLowerCase().includes(q)));
+  }
+  function renderLog(){
+    const list = filtered();
+    $('logCount').textContent = list.length === S.moves.length ? S.moves.length + ' entries' : list.length + ' / ' + S.moves.length;
+    $('log').innerHTML = list.length ? list.map(m => `<div class="mv">
+        <div class="what"><span class="tag ${m.kind}">${m.kind === 'sold' ? 'SOLD' : 'KEPT'}</span>${m.qty} × ${esc(m.item)}</div>
+        <div class="money">${m.kind === 'sold' ? egp(m.qty * m.price) + ' EGP' : '—'}</div>
+        ${m.note ? `<div class="note">${esc(m.note)}</div>` : ''}
+        <div class="when">${when(m.created_at)}${m.kind === 'sold' && m.qty > 1 ? ' · ' + egp(m.price) + ' each' : ''}</div>
+        <button class="undo" data-undo="${m.id}">Undo</button>
+      </div>`).join('') : `<p class="none">${S.moves.length ? 'Nothing matches.' : 'No sales yet. Tap SELL on a cap to log the first one.'}</p>`;
+  }
+
+  // ---------- sheet (sell / keep / edit) ----------
+  const item = id => S.items.find(i => i.id === id);
+  const leftOf = it => it.start_qty - it.sold - it.kept;
+  function openSheet(kind, id){
+    const it = item(id); SHEET = { kind, id };
+    $('shErr').textContent = '';
+    $('moveForm').style.display = kind === 'edit' ? 'none' : 'block';
+    $('editForm').style.display = kind === 'edit' ? 'block' : 'none';
+    if (kind === 'edit'){
+      $('shTitle').textContent = 'Edit · ' + it.name;
+      $('eName').value = it.name; $('ePrice').value = it.price; $('eStock').value = it.start_qty;
+      $('shOk').textContent = 'SAVE';
+    } else {
+      $('shTitle').textContent = (kind === 'sold' ? '💸 Sell · ' : '🎁 Keep · ') + it.name;
+      $('qty').value = 1; $('qty').max = leftOf(it); $('qMax').textContent = 'of ' + leftOf(it) + ' left';
+      $('priceBox').style.display = kind === 'sold' ? 'block' : 'none';
+      $('price').value = it.price; $('note').value = '';
+      $('shOk').textContent = kind === 'sold' ? 'SOLD ✓' : 'KEPT ✓';
+      updTotal();
+    }
+    $('shade').classList.add('on'); $('sheet').classList.add('on');
+    setTimeout(() => (kind === 'edit' ? $('eName') : $('note')).focus({ preventScroll: true }), 220);
+  }
+  function closeSheet(){ $('shade').classList.remove('on'); $('sheet').classList.remove('on'); SHEET = null; }
+  function updTotal(){
+    if (!SHEET || SHEET.kind !== 'sold'){ $('total').textContent = ''; return; }
+    $('total').innerHTML = `Total: <b>${egp((+$('qty').value || 0) * (+$('price').value || 0))} EGP</b>`;
+  }
+  function clampQty(d){
+    const it = item(SHEET.id), max = leftOf(it);
+    $('qty').value = Math.max(1, Math.min(max, (parseInt($('qty').value) || 1) + d)); updTotal();
+  }
+  $('qMinus').onclick = () => clampQty(-1); $('qPlus').onclick = () => clampQty(1);
+  $('qty').oninput = updTotal; $('price').oninput = updTotal;
+  $('shCancel').onclick = closeSheet; $('shade').onclick = closeSheet;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && SHEET) closeSheet(); });
+
+  $('shOk').onclick = async () => {
+    if (!SHEET) return;
+    const it = item(SHEET.id), btn = $('shOk'), err = $('shErr'); err.textContent = '';
+    let fn, body;
+    if (SHEET.kind === 'edit'){
+      const name = $('eName').value.trim(), price = parseInt($('ePrice').value), stock = parseInt($('eStock').value);
+      if (!name) return err.textContent = 'Give it a name.';
+      if (!(price >= 0)) return err.textContent = 'Price must be 0 or more.';
+      if (!(stock >= 0)) return err.textContent = 'Stock must be 0 or more.';
+      fn = 'inv_update_item'; body = { p_pin: PIN, p_item: it.id, p_name: name, p_price: price, p_start_qty: stock };
+    } else {
+      const qty = parseInt($('qty').value), price = parseInt($('price').value);
+      if (!(qty >= 1)) return err.textContent = 'At least 1.';
+      if (qty > leftOf(it)) return err.textContent = 'Only ' + leftOf(it) + ' left.';
+      if (SHEET.kind === 'sold' && !(price >= 0)) return err.textContent = 'Enter the price.';
+      fn = 'inv_add'; body = { p_pin: PIN, p_item: it.id, p_kind: SHEET.kind, p_qty: qty, p_price: SHEET.kind === 'sold' ? price : null, p_note: $('note').value };
+    }
+    btn.disabled = true;
+    try{
+      const r = await rpc(fn, body);
+      if (r.status === 'ok'){ closeSheet(); await load(); }
+      else if (r.status === 'not_enough') err.textContent = 'Only ' + r.left + ' left (someone else just logged one). ';
+      else if (r.status === 'below_used') err.textContent = r.used + ' are already sold/kept, so stock can\'t be lower than that.';
+      else if (r.status === 'bad_pin') locked('Wrong PIN.');
+      else err.textContent = 'Something\'s off with that. Check the numbers.';
+      if (r.status !== 'ok') load();
+    }catch(e){ err.textContent = 'No connection. Try again.'; }
+    btn.disabled = false;
+  };
+
+  // ---------- clicks ----------
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('[data-sell],[data-keep],[data-edit],[data-undo]'); if (!t || !S) return;
+    if (t.dataset.sell) return openSheet('sold', +t.dataset.sell);
+    if (t.dataset.keep) return openSheet('kept', +t.dataset.keep);
+    if (t.dataset.edit) return openSheet('edit', +t.dataset.edit);
+    if (t.dataset.undo){
+      const m = S.moves.find(x => x.id == t.dataset.undo);
+      if (!confirm(`Undo "${m.kind === 'sold' ? 'Sold' : 'Kept'} ${m.qty} × ${m.item}"? The pieces go back into stock.`)) return;
+      t.disabled = true;
+      try{ const r = await rpc('inv_delete', { p_pin: PIN, p_move: m.id }); if (r.status === 'bad_pin') return locked('Wrong PIN.'); }catch(_){ alert('No connection. Try again.'); }
+      load();
+    }
+  });
+  document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {
+    FILTER = b.dataset.f; document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b)); renderLog();
+  });
+  $('find').oninput = () => S && renderLog();
+
+  // ---------- CSV ----------
+  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  function download(name, rows){
+    const blob = new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type:'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const day = () => new Date().toISOString().slice(0, 10);
+  $('csvBtn').onclick = () => S && download('capshit-sales-' + day() + '.csv',
+    [['date', 'time', 'cap', 'type', 'qty', 'price_per_piece_egp', 'total_egp', 'note']].concat(
+      filtered().slice().reverse().map(m => { const d = new Date(m.created_at);
+        return [d.toLocaleDateString('en-CA'), d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }), m.item, m.kind,
+                m.qty, m.kind === 'sold' ? m.price : '', m.kind === 'sold' ? m.qty * m.price : '', m.note || '']; })));
+  $('csvStock').onclick = () => S && download('capshit-stock-' + day() + '.csv',
+    [['cap', 'starting_stock', 'sold', 'kept', 'left', 'default_price_egp', 'revenue_egp']].concat(
+      S.items.map(i => [i.name, i.start_qty, i.sold, i.kept, leftOf(i), i.price, i.revenue])));
+
+  // ---------- PIN ----------
+  $('pinBtn').onclick = () => { PIN = $('pin').value.trim(); if (!PIN) return; ss.set('capshit_pin', PIN); load(); };
+  $('pin').onkeydown = e => { if (e.key === 'Enter') $('pinBtn').click(); };
+  $('lockBtn').onclick = () => { ss.del('capshit_pin'); location.reload(); };
+
+  setInterval(() => { if (PIN && S && !SHEET) load(); }, 30000);   // stays in sync when two people sell at once
+  if (PIN) load(); else locked();
+})();
+</script>
+</body>
+</html>

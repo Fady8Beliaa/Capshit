@@ -29,6 +29,9 @@ Landing → PLAY → 3-2-1 countdown → 90 sec game →
 - **Codes gone** → "ALL CODES SNATCHED." → play for fun.
 - A device that already has a code sees it again ("Still yours") instead of a new form.
 
+**Inventory (staff PIN):** `/inventory` → 5 caps × 12 pieces (60), 400 EGP default. SELL (qty, price per piece, note) or KEEP (qty, note: gifts, samples, own use). Live stock per cap, totals (left / sold / kept / EGP in), history with search, filters and Undo, CSV of the sales log and of stock. Caps can be renamed and their price/starting stock changed. Data in `inventory_items` + `inventory_moves`, locked behind PIN-checked functions (`sql/inventory.sql`).
+**Staff top bar:** Home · Stand · Dashboard · Inventory on all three staff pages.
+
 **Team (anyone with the secret link):** `/dashboard#<key>` → live stats, the list of who submitted (tap a phone to WhatsApp them), search, CSV export, and the list of unused codes. View only.
 
 **Staff (Fady, at the stand):** `/staff` → PIN → type in the code → ✅ valid (shows name/phone/IG) / ⛔ already used / ❌ fake → "Mark as used" → live stats (claimed / redeemed / left).

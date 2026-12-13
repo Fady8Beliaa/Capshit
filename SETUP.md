@@ -44,6 +44,8 @@ In the SQL Editor, run these two files from the `sql/` folder, each in its own n
 
 3. `sql/staff-list.sql`: lets the staff PIN open the **Who submitted** list on `/staff` (everyone who won, with filters for "not at stand yet" / "used", and tap a person to check their code).
 
+4. `sql/inventory.sql`: creates the stand inventory (5 caps × 12 pieces, 400 EGP each). Open `/inventory` with the staff PIN (or tap 📦 INVENTORY on `/staff`): rename the caps with ✎ edit, then log every sale (💸 SELL: quantity, price, note) or piece you keep (🎁 KEEP). Undo fixes mistakes; ⬇ CSV downloads the sales log, ⬇ Stock CSV the stock per cap.
+
 To change the link later (e.g. someone left the team), run:
 ```sql
 update app_settings set value = replace(gen_random_uuid()::text, '-', '') where key = 'dashboard_key';

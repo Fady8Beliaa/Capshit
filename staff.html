@@ -8,6 +8,7 @@
 <title>cap'S,hit — Stand</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
+<script src="staff-nav.js" defer></script>
 <style>
   :root{--blue:#23427D;--light:#A6CFD5;--yellow:#FCFC62;--black:#070707;--head:'Archivo Black','Arial Black',sans-serif;--body:'Inter',system-ui,sans-serif}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -67,7 +68,10 @@
       <div class="stat"><b id="sLeft">–</b><span>Left</span></div>
     </div>
 
-    <a class="btn blue" href="dashboard.html" style="text-align:center;text-decoration:none;font-size:17px;padding:11px;margin:-8px 0 22px">📊 FULL DASHBOARD</a>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-8px 0 22px">
+      <a class="btn blue" href="dashboard.html" style="text-align:center;text-decoration:none;font-size:16px;padding:11px;margin:0">📊 DASHBOARD</a>
+      <a class="btn blue" href="inventory.html" style="text-align:center;text-decoration:none;font-size:16px;padding:11px;margin:0">📦 INVENTORY</a>
+    </div>
 
     <label for="code">Customer's code</label>
     <input id="code" placeholder="HIT-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
