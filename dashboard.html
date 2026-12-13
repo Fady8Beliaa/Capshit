@@ -30,6 +30,10 @@
   .btn{border:3px solid #000;background:var(--yellow);color:#000;font:16px var(--head);padding:10px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
   .btn.blue{background:var(--light)}
   .btn[disabled]{opacity:.5}
+  .filters{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .filters button{border:2px solid #333;background:#151515;color:#fff;font:800 14px var(--body);padding:9px 14px;border-radius:10px;cursor:pointer}
+  .filters button.on{background:var(--light);color:#000;border-color:var(--light)}
+  .filters b{font-family:var(--head);margin-left:4px}
   .tablewrap{overflow-x:auto;border-radius:12px;border:2px solid #222}
   table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
   th{position:sticky;top:0;background:var(--blue);text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--light);padding:10px}
@@ -54,7 +58,7 @@
 <body>
 <div class="wrap">
   <h1>cap'S,hit · DASHBOARD</h1>
-  <div class="sub" id="updated">Loading…</div>
+  <div class="sub"><span id="updated">Loading…</span> <a href="staff.html" id="backStaff" style="display:none;margin-left:10px">← Back to stand</a></div>
 
   <div id="locked" class="lock">
     <p class="muted" id="lockMsg">This link isn't valid. Ask Fady for the dashboard link, or paste the key below.</p>
@@ -71,7 +75,12 @@
     </div>
     <div class="bar"><i id="bar"></i></div>
 
-    <h2>Who submitted <span class="n" id="leadCount">0</span></h2>
+    <h2>Who claimed a code <span class="n" id="leadCount">0</span></h2>
+    <div class="filters">
+      <button class="on" data-f="all">All claimed <b id="fAll">0</b></button>
+      <button data-f="used">✅ Used at stand <b id="fUsed">0</b></button>
+      <button data-f="wait">⏳ Not at stand yet <b id="fWait">0</b></button>
+    </div>
     <div class="tools">
       <input class="search" id="search" placeholder="Search name, phone, IG or code…" autocomplete="off">
       <button class="btn" id="csvBtn">⬇ CSV</button>
@@ -101,8 +110,11 @@
   const ss = { get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}} };
 
   // The key lives in the link after "#", which browsers never send to any server.
-  let KEY = decodeURIComponent(location.hash.replace(/^#(k=)?/, '')) || ss.get('capshit_dash');
-  let DATA = null;
+  // Opened from /staff? Then the staff PIN (kept in this tab only) opens it too.
+  const STAFF_PIN = ss.get('capshit_pin');
+  let KEY = decodeURIComponent(location.hash.replace(/^#(k=)?/, '')) || ss.get('capshit_dash') || STAFF_PIN;
+  if (STAFF_PIN) $('backStaff').style.display = 'inline';
+  let DATA = null, FILTER = 'all';
 
   async function rpc(fn, body){
     if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) throw new Error('nokeys');
@@ -131,7 +143,7 @@
     try{
       const d = await rpc('staff_dashboard', { p_key: KEY });
       if (d.status !== 'ok') return lock("That key doesn't work. Ask Fady for the current dashboard link.");
-      ss.set('capshit_dash', KEY);
+      if (KEY !== STAFF_PIN) ss.set('capshit_dash', KEY);
       DATA = d; render();
       $('locked').style.display = 'none'; $('main').style.display = 'block';
       $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' });
@@ -153,8 +165,10 @@
 
   function renderRows(){
     const q = $('search').value.trim().toLowerCase();
-    const leads = DATA.leads.filter(l => !q || [l.name, l.phone, l.instagram, l.code].some(v => String(v || '').toLowerCase().includes(q)));
-    $('leadCount').textContent = q ? leads.length + ' / ' + DATA.leads.length : DATA.leads.length;
+    const used = DATA.leads.filter(l => l.redeemed_at).length;
+    $('fAll').textContent = DATA.leads.length; $('fUsed').textContent = used; $('fWait').textContent = DATA.leads.length - used;
+    const leads = DATA.leads.filter(l => (FILTER === 'all' || (FILTER === 'used') === !!l.redeemed_at)).filter(l => !q || [l.name, l.phone, l.instagram, l.code].some(v => String(v || '').toLowerCase().includes(q)));
+    $('leadCount').textContent = (q || FILTER !== 'all') ? leads.length + ' / ' + DATA.leads.length : DATA.leads.length;
     $('rows').innerHTML = leads.length ? leads.map((l, i) => `<tr>
       <td>${DATA.leads.length - DATA.leads.indexOf(l)}</td>
       <td><b>${esc(l.name)}</b></td>
@@ -179,6 +193,10 @@
   }
 
   $('search').addEventListener('input', () => DATA && renderRows());
+  document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {
+    FILTER = b.dataset.f; document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b));
+    if (DATA) renderRows();
+  });
   $('csvBtn').onclick = csv;
   $('refreshBtn').onclick = load;
   $('copyCodes').onclick = async () => {
