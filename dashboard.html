@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#070707">
+<title>cap'S,hit — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+  :root{--blue:#23427D;--light:#A6CFD5;--yellow:#FCFC62;--black:#070707;--head:'Archivo Black','Arial Black',sans-serif;--body:'Inter',system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--black);color:#fff;font-family:var(--body);min-height:100dvh}
+  .wrap{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-family:var(--head);color:var(--yellow);font-size:clamp(28px,7vw,40px);transform:rotate(-3deg);transform-origin:left;margin:8px 0 6px}
+  .sub{color:var(--light);font-size:13px;font-weight:600;margin-bottom:22px}
+  h2{font-family:var(--head);font-size:22px;color:var(--yellow);margin:30px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  h2 .n{background:var(--blue);color:#fff;border-radius:99px;padding:2px 12px;font-size:16px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--blue);border-radius:14px;padding:14px;text-align:center}
+  .stat b{display:block;font-family:var(--head);font-size:32px;color:var(--yellow);line-height:1.1}
+  .stat span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--light)}
+  .bar{height:10px;background:#222;border-radius:99px;overflow:hidden;margin-top:12px}
+  .bar i{display:block;height:100%;background:var(--yellow);width:0;transition:width .3s}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  input.search{flex:1;min-width:180px;font:600 16px var(--body);padding:11px 12px;border-radius:10px;border:3px solid var(--yellow);background:#fff;color:var(--black);outline:none}
+  .btn{border:3px solid #000;background:var(--yellow);color:#000;font:16px var(--head);padding:10px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
+  .btn.blue{background:var(--light)}
+  .btn[disabled]{opacity:.5}
+  .tablewrap{overflow-x:auto;border-radius:12px;border:2px solid #222}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+  th{position:sticky;top:0;background:var(--blue);text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--light);padding:10px}
+  td{padding:10px;border-top:1px solid #222;vertical-align:top}
+  tr:nth-child(even) td{background:#0f0f0f}
+  td.code{font-family:var(--head);color:var(--yellow);letter-spacing:.04em;white-space:nowrap}
+  td a{color:var(--light);font-weight:600}
+  .pill{display:inline-block;border-radius:99px;padding:3px 10px;font-weight:800;font-size:12px;white-space:nowrap}
+  .pill.ok{background:#1f6b3a;color:#bff5cc}
+  .pill.wait{background:#333;color:#ddd}
+  .empty{padding:24px;text-align:center;color:var(--light)}
+  .codes{display:flex;flex-wrap:wrap;gap:8px}
+  .codes span{font-family:var(--head);font-size:14px;letter-spacing:.04em;background:#151515;border:2px solid #2a2a2a;border-radius:8px;padding:6px 9px}
+  details summary{cursor:pointer;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  .muted{color:var(--light);font-size:13px;line-height:1.5}
+  .lock{margin-top:30px;max-width:420px}
+  .lock input{width:100%;font:600 16px var(--body);padding:12px;border-radius:10px;border:3px solid var(--yellow);margin:10px 0}
+  #main,#locked{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>cap'S,hit · DASHBOARD</h1>
+  <div class="sub" id="updated">Loading…</div>
+
+  <div id="locked" class="lock">
+    <p class="muted" id="lockMsg">This link isn't valid. Ask Fady for the dashboard link, or paste the key below.</p>
+    <input id="keyInput" type="password" placeholder="Dashboard key" autocomplete="off">
+    <button class="btn" id="keyBtn">OPEN</button>
+  </div>
+
+  <div id="main">
+    <div class="stats">
+      <div class="stat"><b id="sClaimed">–</b><span>Claimed</span></div>
+      <div class="stat"><b id="sRedeemed">–</b><span>Redeemed</span></div>
+      <div class="stat"><b id="sLeft">–</b><span>Codes left</span></div>
+      <div class="stat"><b id="sTotal">–</b><span>Total codes</span></div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+
+    <h2>Who submitted <span class="n" id="leadCount">0</span></h2>
+    <div class="tools">
+      <input class="search" id="search" placeholder="Search name, phone, IG or code…" autocomplete="off">
+      <button class="btn" id="csvBtn">⬇ CSV</button>
+      <button class="btn blue" id="refreshBtn">↻</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Instagram</th><th>Code</th><th>Score</th><th>Won</th><th>At stand</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <details id="availBox">
+      <summary><h2>Available codes <span class="n" id="availCount">0</span> <span class="muted" style="font-family:var(--body);font-size:13px">tap to show</span></h2></summary>
+      <div class="tools"><button class="btn blue" id="copyCodes">Copy all</button></div>
+      <div class="codes" id="codes"></div>
+    </details>
+
+    <p class="muted" style="margin-top:30px">View only. Refreshes every 30 s. Don't share this link: anyone with it can see everyone's phone numbers.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const C = window.CAPSHIT_CONFIG || {};
+  const $ = id => document.getElementById(id);
+  const ss = { get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}} };
+
+  // The key lives in the link after "#", which browsers never send to any server.
+  let KEY = decodeURIComponent(location.hash.replace(/^#(k=)?/, '')) || ss.get('capshit_dash');
+  let DATA = null;
+
+  async function rpc(fn, body){
+    if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) throw new Error('nokeys');
+    const headers = { 'Content-Type':'application/json', apikey:C.SUPABASE_ANON_KEY };
+    if (!C.SUPABASE_ANON_KEY.startsWith('sb_')) headers.Authorization = 'Bearer ' + C.SUPABASE_ANON_KEY;
+    const r = await fetch(C.SUPABASE_URL.replace(/\/$/,'') + '/rest/v1/rpc/' + fn, { method:'POST', headers, body:JSON.stringify(body) });
+    if (!r.ok) throw new Error('rpc ' + r.status);
+    return r.json();
+  }
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const when = t => t ? new Date(t).toLocaleString([], { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+  // Egyptian numbers → WhatsApp format (01x… → 201x…, 0020… → 20…)
+  const wa = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('0')) d = '20' + d.slice(1); return d; };
+  const igUrl = h => 'https://www.instagram.com/' + encodeURIComponent(String(h).replace(/^@/, '')) + '/';
+
+  function lock(msg){
+    $('main').style.display = 'none'; $('locked').style.display = 'block';
+    $('updated').textContent = '';
+    if (msg) $('lockMsg').textContent = msg;
+  }
+
+  async function load(){
+    if (!KEY) return lock();
+    $('refreshBtn').disabled = true;
+    try{
+      const d = await rpc('staff_dashboard', { p_key: KEY });
+      if (d.status !== 'ok') return lock("That key doesn't work. Ask Fady for the current dashboard link.");
+      ss.set('capshit_dash', KEY);
+      DATA = d; render();
+      $('locked').style.display = 'none'; $('main').style.display = 'block';
+      $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    }catch(e){
+      if (!DATA) lock(C.SUPABASE_URL ? "Can't reach the server. Check your connection and refresh." : 'Supabase keys are missing in config.js.');
+      else $('updated').textContent = "⚠️ Couldn't refresh. Showing the last data.";
+    }finally{ $('refreshBtn').disabled = false; }
+  }
+
+  function render(){
+    const d = DATA;
+    $('sClaimed').textContent = d.claimed; $('sRedeemed').textContent = d.redeemed;
+    $('sLeft').textContent = d.left; $('sTotal').textContent = d.total;
+    $('bar').style.width = (d.total ? d.claimed / d.total * 100 : 0) + '%';
+    $('availCount').textContent = d.available.length;
+    $('codes').innerHTML = d.available.map(c => '<span>' + esc(c) + '</span>').join('');
+    renderRows();
+  }
+
+  function renderRows(){
+    const q = $('search').value.trim().toLowerCase();
+    const leads = DATA.leads.filter(l => !q || [l.name, l.phone, l.instagram, l.code].some(v => String(v || '').toLowerCase().includes(q)));
+    $('leadCount').textContent = q ? leads.length + ' / ' + DATA.leads.length : DATA.leads.length;
+    $('rows').innerHTML = leads.length ? leads.map((l, i) => `<tr>
+      <td>${DATA.leads.length - DATA.leads.indexOf(l)}</td>
+      <td><b>${esc(l.name)}</b></td>
+      <td><a href="https://wa.me/${esc(wa(l.phone))}" target="_blank" rel="noopener noreferrer">${esc(l.phone)}</a></td>
+      <td>${l.instagram ? `<a href="${esc(igUrl(l.instagram))}" target="_blank" rel="noopener noreferrer">${esc(l.instagram)}</a>` : '—'}</td>
+      <td class="code">${esc(l.code)}</td>
+      <td>${esc(l.score)}</td>
+      <td>${esc(when(l.claimed_at))}</td>
+      <td>${l.redeemed_at ? `<span class="pill ok">✅ ${esc(when(l.redeemed_at))}</span>` : '<span class="pill wait">Not yet</span>'}</td>
+    </tr>`).join('') : `<tr><td colspan="8" class="empty">${q ? 'No match.' : 'No one has claimed a code yet.'}</td></tr>`;
+  }
+
+  function csv(){
+    if (!DATA) return;
+    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const rows = [['code','name','phone','instagram','score','claimed_at','redeemed_at']]
+      .concat(DATA.leads.map(l => [l.code, l.name, l.phone, l.instagram, l.score, l.claimed_at, l.redeemed_at]));
+    const blob = new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\n')], { type:'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'capshit-leads-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  $('search').addEventListener('input', () => DATA && renderRows());
+  $('csvBtn').onclick = csv;
+  $('refreshBtn').onclick = load;
+  $('copyCodes').onclick = async () => {
+    try{ await navigator.clipboard.writeText(DATA.available.join('\n')); $('copyCodes').textContent = 'Copied ✓'; }catch(e){}
+  };
+  $('keyBtn').onclick = () => { KEY = $('keyInput').value.trim(); load(); };
+  $('keyInput').onkeydown = e => { if (e.key === 'Enter') $('keyBtn').click(); };
+
+  setInterval(() => { if (KEY && DATA) load(); }, 30000);
+  load();
+})();
+</script>
+</body>
+</html>
