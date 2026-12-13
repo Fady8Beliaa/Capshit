@@ -24,10 +24,12 @@ The discount is the bait. The lead list is the asset.
 ## 3. Users and flows
 **Player (on their phone, from the booth QR):**
 Landing → PLAY → 3-2-1 countdown → 90 sec game →
-- **Win** (score ≥ 35 when time runs out) → form (name, phone, IG optional) → unique code `HIT-XXXXX` → screenshot it → show it at the stand.
+- **Win** (score hits 35, the game ends instantly) → form (name, phone, IG optional) → unique code `HIT-XXXXX` → screenshot it → show it at the stand.
 - **Lose** (3 junk hits, or under 35 when time runs out) → "THAT'S SHIT." → Again / Dare a friend (share).
 - **Codes gone** → "ALL CODES SNATCHED." → play for fun.
 - A device that already has a code sees it again ("Still yours") instead of a new form.
+
+**Team (anyone with the secret link):** `/dashboard#<key>` → live stats, the list of who submitted (tap a phone to WhatsApp them), search, CSV export, and the list of unused codes. View only.
 
 **Staff (Fady, at the stand):** `/staff` → PIN → type in the code → ✅ valid (shows name/phone/IG) / ⛔ already used / ❌ fake → "Mark as used" → live stats (claimed / redeemed / left).
 
@@ -35,7 +37,7 @@ Landing → PLAY → 3-2-1 countdown → 90 sec game →
 - **Controls:** drag anywhere (touch or mouse), or arrow keys / A, D.
 - **Falling items:** caps = +1, golden cap = +3 (6% of spawns), corporate junk = lose a life. Junk is ties, briefcases, alarm clocks, emails, charts, and stickers saying MONDAY, 9 TO 5, PER MY LAST EMAIL, DRESS CODE, KPIs, CIRCLE BACK, BE PROFESSIONAL.
 - **Difficulty:** spawns speed up from every 0.70 s to every 0.30 s. Fall speed goes from 30% to 62% of the screen height per second. The share of junk rises from 30% to 42%.
-- **Lives:** 3 (shown as 🧢). **Length:** 90 s. **Win:** score ≥ `TARGET` (35) at the end.
+- **Lives:** 3 (shown as 🧢). **Length:** 90 s. **Win:** the moment score reaches `TARGET` (35), the round ends and you win.
 - **Feedback:** "HIT" / "SHIT!" pop-ups, screen shake, vibration on junk (Android), Web Audio sound effects, mute toggle.
 
 ## 5. Brand
@@ -65,7 +67,7 @@ Static site (Vercel)                 Supabase (Postgres)
 - **Data:** one table, `promo_codes`, holds 200 pre-seeded codes. The same row also stores the lead's details once the code is claimed. Settings live in `app_settings` (`staff_pin`, `min_score`).
 - **Security:** RLS is on with no policies, so the public key can't read the tables. Everything goes through `SECURITY DEFINER` functions.
 - **No double-issuing:** `claim_code` uses `FOR UPDATE SKIP LOCKED`, so two people winning at the same moment can't get the same code.
-- **Anti-abuse:** one code per phone number (Egyptian `+20`, `0020` and `0` prefixes count as the same number). The server rejects a score below `min_score` or above 400, and a play time under 85 s. Codes are only worth anything in person at the stand.
+- **Anti-abuse:** one code per phone number (Egyptian `+20`, `0020` and `0` prefixes count as the same number). The server rejects a score below `min_score` or above 400, and a play time under 20 s (the fastest realistic win is ~30 s). Codes are only worth anything in person at the stand.
 - **Known limit:** someone technical can fake a win by calling the RPC directly. We accept that because of the one-per-phone rule, in-person redemption and the 200 cap.
 - **Demo mode:** when `config.js` has no Supabase keys, the site uses fake codes and saves nothing. A "DEMO" tag shows in the corner.
 

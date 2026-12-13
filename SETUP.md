@@ -35,6 +35,19 @@ select codes_left();                      -- should return 200
 select staff_stats('your-pin-here');      -- status ok, claimed 0
 ```
 
+### 6. Early wins + private dashboard (run once)
+In the SQL Editor, run these two files from the `sql/` folder, each in its own new query:
+1. `sql/early-win.sql`: lets players who reach the target early claim a code. **Run this before the new game goes live**, or early winners get "Something's off".
+2. `sql/dashboard.sql`: creates the dashboard. The last line prints `your_dashboard_key`. Your private link is:
+   `https://<site>/dashboard#<your_dashboard_key>`
+   Anyone with that link can see every lead (names, phones, IG) and the unused codes, but can't change anything. Share it only with your team.
+
+To change the link later (e.g. someone left the team), run:
+```sql
+update app_settings set value = replace(gen_random_uuid()::text, '-', '') where key = 'dashboard_key';
+select value from app_settings where key = 'dashboard_key';
+```
+
 ---
 
 ## Part 2: Deploy
@@ -43,6 +56,7 @@ Open this folder in Claude Code and paste the prompt from `CLAUDE_CODE_PROMPT.md
 You get two pages:
 - `https://<site>.vercel.app/`: **the game**. This is the link for the QR code.
 - `https://<site>.vercel.app/staff`: **your redeem page**. Keep it private.
+- `https://<site>.vercel.app/dashboard#<key>`: **the team dashboard** (who submitted, codes left, available codes). View only.
 
 ---
 

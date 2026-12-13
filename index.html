@@ -431,6 +431,7 @@
     updateFx(dt);
 
     if (Math.ceil(C.GAME_SECONDS - G.t) !== Math.ceil(C.GAME_SECONDS - G.t + dt)) updateHud();
+    if (G.score >= C.TARGET) return endGame('target');   // hit the target = instant win
     if (G.lives <= 0) return endGame('lives');
     if (G.t >= C.GAME_SECONDS) return endGame('time');
   }
@@ -582,7 +583,7 @@
   let lastRun = null;
   function endGame(reason){
     G.over = true; cancelAnimationFrame(raf);
-    const won = reason === 'time' && G.score >= C.TARGET;
+    const won = reason === 'target' && G.score >= C.TARGET;
     lastRun = { score: G.score, ms: Math.round(performance.now() - G.startedAt), won };
     setTimeout(() => {
       if (won){
