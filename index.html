@@ -15,6 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="nav.js" defer></script>
+<script src="mess.js" defer></script>
 <style>
   :root{
     --blue:#23427D; --light:#A6CFD5; --yellow:#FCFC62; --black:#070707; --white:#fff;
@@ -213,7 +214,7 @@
 (() => {
   const C = Object.assign({
     SUPABASE_URL:"", SUPABASE_ANON_KEY:"", TOTAL_CODES:200, GAME_SECONDS:90, TARGET:35, LIVES:3,
-    DISCOUNT_LABEL:"pre-order discount", IG_URL:"https://www.instagram.com/cap.s.hit/", IG_HANDLE:"@cap.s.hit", CLEAN_MODE:false,
+    DISCOUNT_LABEL:"pre-order discount", HARD_AFTER_SECONDS:30, HARD_BOOST:0.6, IG_URL:"https://www.instagram.com/cap.s.hit/", IG_HANDLE:"@cap.s.hit", CLEAN_MODE:false,
     TAGLINES:["Head's Up. Standards Down.","Wear Your Bad Influence.","Sorry, We Don't Do Serious.","Make Bad Choices Look Good.","Zero Fucks Given. Full Caps Worn.","Mind Your Head, Not Your Business."]
   }, window.CAPSHIT_CONFIG || {});
   const TAGS = C.TAGLINES.filter(t => !(C.CLEAN_MODE && /fuck/i.test(t)));
@@ -308,7 +309,15 @@
     tick(){ beep(1000, .05, 'sine', .05) },
     go(){ beep(1400, .14, 'square', .06) },
     win(){ [523,659,784,1047].forEach((f,i) => beep(f, .16, 'square', .06, 1, i*.11)) },
-    lose(){ [392,330,262].forEach((f,i) => beep(f, .22, 'sawtooth', .06, .9, i*.16)) }
+    // original retro "you died" jingle: pop up, wobbly tumble down, two thuds
+    lose(){
+      beep(523, .07, 'square', .06, 2.0, 0);
+      beep(1046, .08, 'square', .05, 1.5, .07);
+      [880,831,784,740,698,659,622,587,554,523].forEach((f,i) => beep(f, .07, 'square', .05, .97, .30 + i*.075));
+      beep(196, .16, 'triangle', .14, .6, 1.12);
+      beep(98, .32, 'triangle', .16, .5, 1.30);
+    },
+    speed(){ [440,554,659,880,1109].forEach((f,i) => beep(f, .07, 'square', .05, 1.02, i*.05)) }
   };
   $('muteBtn').addEventListener('click', e => {
     e.stopPropagation(); muted = !muted; store.set('capshit_muted', muted ? '1' : '0');
@@ -358,14 +367,20 @@
     G.items.push(it);
   }
 
-  function fx(text, x, y, color){ G.fx.push({ text, x, y, life: 0.8, color }); }
+  function fx(text, x, y, color, life){ G.fx.push({ text, x, y, life: life || 0.8, color }); }
+
+  // After HARD_AFTER_SECONDS everything ramps up to (1 + HARD_BOOST)x faster over the next 20 s
+  function boost(){
+    if (G.t <= C.HARD_AFTER_SECONDS) return 1;
+    return 1 + C.HARD_BOOST * clamp((G.t - C.HARD_AFTER_SECONDS) / 20, 0, 1);
+  }
 
   function startGame(){
     initAudio();
     show('game'); resize();
     player = { x: W / 2, tx: W / 2, y: 0, w: 104 * S, bounce: 0, hurt: 0 };
     resize();
-    G = { t: 0, count: 3, lastCount: 4, score: 0, lives: C.LIVES, items: [], fx: [], spawnT: 0, shake: 0, over: false, startedAt: 0, keys: 0 };
+    G = { t: 0, count: 3, lastCount: 4, score: 0, lives: C.LIVES, items: [], fx: [], spawnT: 0, shake: 0, over: false, hard: false, startedAt: 0, keys: 0 };
     updateHud();
     last = performance.now();
     cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
@@ -407,11 +422,17 @@
     G.t += dt;
     const p = clamp(G.t / C.GAME_SECONDS, 0, 1);
     G.spawnT -= dt;
-    if (G.spawnT <= 0){ spawn(p); G.spawnT = lerp(0.70, 0.30, p) * rand(0.75, 1.25); }
+    const B = boost();
+    if (!G.hard && G.t > C.HARD_AFTER_SECONDS){
+      G.hard = true; sfx.speed(); G.shake = 6;
+      fx('SPEED UP! 🔥', W / 2, H * 0.36, '#FCFC62', 1.6);
+      if (navigator.vibrate) try{ navigator.vibrate([60, 40, 60]) }catch(e){}
+    }
+    if (G.spawnT <= 0){ spawn(p); G.spawnT = lerp(0.70, 0.30, p) * rand(0.75, 1.25) / B; }
 
     const top = player.y - 40 * S;
     for (const it of G.items){
-      it.y += it.vy * dt; it.x += it.vx * dt; it.rot += it.vr * dt;
+      it.y += it.vy * B * dt; it.x += it.vx * dt; it.rot += it.vr * B * dt;
       if (it.x < it.w / 2 || it.x > W - it.w / 2) it.vx *= -1;
       if (it.done) continue;
       const hitX = Math.abs(it.x - player.x) < player.w * 0.5 + it.w * 0.3;

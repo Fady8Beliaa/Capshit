@@ -9,6 +9,8 @@ window.CAPSHIT_CONFIG = {
   GAME_SECONDS: 90,          // round length
   TARGET: 35,                // score needed to win (must match min_score in supabase.sql)
   LIVES: 3,                  // corporate junk hits before you're out
+  HARD_AFTER_SECONDS: 30,    // after this many seconds the game speeds up ("SPEED UP!")
+  HARD_BOOST: 0.6,           // how much faster: 0.6 = up to 60% faster (reached 20 s later)
 
   DISCOUNT_LABEL: "pre-order discount", // e.g. "15% OFF your pre-order"
   IG_URL: "https://www.instagram.com/cap.s.hit/",

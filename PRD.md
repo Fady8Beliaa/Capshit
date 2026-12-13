@@ -40,13 +40,15 @@ Landing → PLAY → 3-2-1 countdown → 90 sec game →
 - **Controls:** drag anywhere (touch or mouse), or arrow keys / A, D.
 - **Falling items:** caps = +1, golden cap = +3 (6% of spawns), corporate junk = lose a life. Junk is ties, briefcases, alarm clocks, emails, charts, and stickers saying MONDAY, 9 TO 5, PER MY LAST EMAIL, DRESS CODE, KPIs, CIRCLE BACK, BE PROFESSIONAL.
 - **Difficulty:** spawns speed up from every 0.70 s to every 0.30 s. Fall speed goes from 30% to 62% of the screen height per second. The share of junk rises from 30% to 42%.
+- **Speed-up:** after 30 s (`HARD_AFTER_SECONDS`) a "SPEED UP! 🔥" pops up and everything ramps to 60% faster (`HARD_BOOST`) over the next 20 s: items fall faster and spawn more often.
 - **Lives:** 3 (shown as 🧢). **Length:** 90 s. **Win:** the moment score reaches `TARGET` (35), the round ends and you win.
-- **Feedback:** "HIT" / "SHIT!" pop-ups, screen shake, vibration on junk (Android), Web Audio sound effects, mute toggle.
+- **Feedback:** "HIT" / "SHIT!" pop-ups, screen shake, vibration on junk (Android), Web Audio sound effects (incl. an original 8-bit "you died" jingle on losing), mute toggle.
 
 ## 5. Brand
 - **Colors:** French Blue `#23427D` (base), Canary Yellow `#FCFC62` (accent and headlines), Light Blue `#A6CFD5`, Black `#070707`.
 - **Type:** Archivo Black for headlines (heavy, tilted, shouted), Inter for body text.
 - **Look:** sticker-slap cards with hard black shadows, the glitched "S" in the logo, blue and yellow blocks.
+- **Mess layer (`mess.js`, public pages only):** every visit is a little different. Random tilts on stickers, buttons and cards; wobbly logo letters; hand-drawn edges; rule rows in random sticker colors; marker scribbles; print grain; doodles in the margins (only peeking in from the edges on phones). Staff and dashboard stay clean.
 - **Voice:** bold, cheeky, loud. Short lines and wordplay, with zero corporate polish.
 - **Taglines** (rotate under the logo and appear as a sticker wall on the landing page; also used on screens):
   - Head's Up. Standards Down. *(default hero line, share text)*
