@@ -79,6 +79,18 @@
 
   .counter{margin:16px 0 0;text-align:center;font-weight:800}
   .counter .n{color:var(--yellow);font-family:var(--head);font-size:22px}
+  .hype{display:grid;gap:8px;justify-items:center}
+  .hype-main{background:var(--black);color:var(--yellow);font-family:var(--head);font-size:20px;padding:9px 16px;border-radius:12px;box-shadow:4px 4px 0 var(--light)}
+  .hype-main.low{background:var(--yellow);color:var(--black);box-shadow:4px 4px 0 var(--black);animation:hype-pulse 1.4s ease-in-out infinite}
+  .hype-sub{font-weight:800;color:#fff}
+  .hype-sub b{color:var(--yellow);font-family:var(--head)}
+  @keyframes hype-pulse{50%{transform:scale(1.05)}}
+  .hype-toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:45;translate:-50% 140%;opacity:0;
+    background:var(--yellow);color:var(--black);border:3px solid var(--black);box-shadow:5px 5px 0 var(--black);border-radius:14px;
+    padding:12px 16px;font:800 16px var(--body);white-space:nowrap;transition:translate .3s cubic-bezier(.2,1.4,.4,1),opacity .3s;rotate:-2deg;pointer-events:none}
+  .hype-toast.on{translate:-50% 0;opacity:1}
+  body.focus .hype-toast{display:none}
+  @media (prefers-reduced-motion:reduce){.hype-main.low{animation:none}.hype-toast{transition:none}}
 
   .manifesto{margin-top:46px;border-top:2px dashed rgba(166,207,213,.4);padding-top:26px}
   .manifesto h3{font-family:var(--head);font-size:30px;line-height:1;color:var(--yellow);transform:rotate(-2deg);margin-bottom:12px}
@@ -140,7 +152,10 @@
 
     <div id="play" style="scroll-margin-top:220px"></div>
     <button class="btn" id="playBtn">PLAY ▶</button>
-    <div class="counter" id="counter" hidden>🔥 <span class="n" id="left">—</span> / <span id="total">200</span> codes left</div>
+    <div class="counter hype" id="counter" hidden>
+      <div class="hype-main" id="hypeMain">🔥 Codes are going fast</div>
+      <div class="hype-sub" id="hypeSub"></div>
+    </div>
     <div class="havecode" id="haveCode">You already locked one in: <b id="haveCodeTxt"></b>. Show it at the stand.</div>
 
     <div class="manifesto">
@@ -227,12 +242,13 @@
 </section>
 
 <div class="demo" id="demoTag">DEMO · not saved</div>
+<div class="hype-toast" id="hypeToast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
   const C = Object.assign({
     SUPABASE_URL:"", SUPABASE_ANON_KEY:"", TOTAL_CODES:200, GAME_SECONDS:90, TARGET:35, LIVES:3,
-    DISCOUNT_LABEL:"pre-order discount", HARD_AFTER_SECONDS:30, HARD_BOOST:0.6, IG_URL:"https://www.instagram.com/cap.s.hit/", IG_HANDLE:"@cap.s.hit", CLEAN_MODE:false,
+    DISCOUNT_LABEL:"pre-order discount", HARD_AFTER_SECONDS:30, HARD_BOOST:0.6, SHOW_LEFT_UNDER:25, HYPE_MIN_WINNERS:5, IG_URL:"https://www.instagram.com/cap.s.hit/", IG_HANDLE:"@cap.s.hit", CLEAN_MODE:false,
     TAGLINES:["Head's Up. Standards Down.","Wear Your Bad Influence.","Sorry, We Don't Do Serious.","Make Bad Choices Look Good.","Zero Fucks Given. Full Caps Worn.","Mind Your Head, Not Your Business."]
   }, window.CAPSHIT_CONFIG || {});
   const TAGS = C.TAGLINES.filter(t => !(C.CLEAN_MODE && /fuck/i.test(t)));
@@ -249,7 +265,6 @@
   $('targetTxt').textContent = C.TARGET;
   $('hudTarget').textContent = C.TARGET;
   $('loseTarget').textContent = C.TARGET;
-  $('total').textContent = C.TOTAL_CODES;
   document.querySelectorAll('.totalCodes').forEach(e => e.textContent = C.TOTAL_CODES);
   document.querySelectorAll('.prizeLabel').forEach(e => e.textContent = C.DISCOUNT_LABEL);
   $('prizeTxt').textContent = C.DISCOUNT_LABEL.includes('%') ? C.DISCOUNT_LABEL : 'pre-order code';
@@ -287,12 +302,33 @@
     return r.json();
   }
 
+  // ---------- hype (every number shown here is real) ----------
+  let prevLeft = null, toastT = 0;
+  function toast(msg){
+    const t = $('hypeToast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3800);
+  }
   async function refreshCounter(){
     try{
-      let left;
-      if (LIVE) left = await rpc('codes_left');
+      let left, won = null;
+      if (LIVE) [left, won] = await Promise.all([rpc('codes_left'), rpc('codes_won').catch(() => null)]);
       else left = C.TOTAL_CODES - Number(store.get('capshit_demo_claimed') || 0);
-      $('left').textContent = Math.max(0, left);
+      left = Math.max(0, Number(left));
+      won = Number.isFinite(Number(won)) && won !== null ? Number(won) : Math.max(0, C.TOTAL_CODES - left);   // real winners (codes_won from sql/drop.sql)
+      const main = $('hypeMain');
+      main.classList.toggle('low', left > 0 && left <= C.SHOW_LEFT_UNDER);
+      main.textContent = left <= 0 ? 'All codes snatched 😵'
+        : left <= C.SHOW_LEFT_UNDER ? `⚠️ Only ${left} code${left === 1 ? '' : 's'} left`   // only shown once it's really this low
+        : '🔥 Codes are going fast';
+      $('hypeSub').innerHTML = left <= 0 ? 'Play for fun anyway. Next drop soon.'
+        : won >= C.HYPE_MIN_WINNERS ? `🏆 <b>${won}</b> people already won one`
+        : '👀 Be one of the first winners';
+      // someone won while you were looking at the page → say so
+      if (prevLeft !== null && left < prevLeft && $('landing').classList.contains('on')){
+        const n = prevLeft - left;
+        toast(n === 1 ? '🎉 Someone just won a code!' : `🎉 ${n} people just won codes!`);
+      }
+      prevLeft = left;
       $('counter').hidden = false;
       return left;
     }catch(e){ $('counter').hidden = true; return null; }
@@ -303,7 +339,7 @@
     if (code){ $('haveCodeTxt').textContent = code; $('haveCode').style.display = 'block'; }
   }
   refreshCounter(); showHaveCode();
-  setInterval(() => { if ($('landing').classList.contains('on')) refreshCounter(); }, 20000);
+  setInterval(() => { if ($('landing').classList.contains('on')) refreshCounter(); }, 15000);
 
   // ---------- sound ----------
   let AC = null, muted = store.get('capshit_muted') === '1';

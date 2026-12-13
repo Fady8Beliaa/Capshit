@@ -110,3 +110,13 @@ end $$;
 ```
 
 **If you see "Network's being shit" on the site:** first check that the URL and key in `config.js` are right. In Supabase, also check that the project isn't paused (free projects pause after a week of no use).
+
+## Code drops (optional): only release some codes at a time
+
+Run `sql/drop.sql` in the SQL Editor. It leaves **13** unused codes live and parks the rest in a locked reserve, so the site truthfully shows **"⚠️ Only 13 codes left"**. People who already won are not touched.
+
+- Next drop: change `keep int := 13;` to the new number (e.g. `25`) and run it again.
+- Release everything: set it to `1000` and run it.
+- It checks itself: if the site's counter wouldn't show the real number, it stops and changes nothing.
+
+The home page shows "⚠️ Only N codes left" once the real count is at or below `SHOW_LEFT_UNDER` (config.js, default 25), and "🏆 X people already won one" once `HYPE_MIN_WINNERS` (default 5) have really won. When someone wins while a visitor is on the page, a "🎉 Someone just won a code!" toast pops up.
