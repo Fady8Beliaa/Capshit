@@ -27,6 +27,17 @@
   .cnav .soon{position:absolute;top:-9px;right:-6px;background:#A6CFD5;color:#070707;font:800 8px/1 'Inter',sans-serif;
     letter-spacing:.08em;padding:3px 5px;border-radius:99px;border:2px solid #070707;transform:rotate(8deg)}
   .cnav-space{height:calc(58px + env(safe-area-inset-top))}
+  .cnav.has-strip{padding-bottom:0}
+  .cnav-space.has-strip{height:calc(92px + env(safe-area-inset-top))}
+  .cnav-strip{display:block;margin:8px -12px 0;background:#FCFC62;color:#070707;border-top:3px solid #070707;
+    overflow:hidden;white-space:nowrap;text-decoration:none;position:relative}
+  .cnav-strip .track{display:inline-flex;animation:cnav-marquee var(--dur,28s) linear infinite;will-change:transform}
+  .cnav-strip:hover .track{animation-play-state:paused}
+  .cnav-strip span{font:15px/1 'Archivo Black','Arial Black',sans-serif;letter-spacing:.02em;padding:8px 0;display:inline-flex;align-items:center}
+  .cnav-strip i{font-style:normal;margin:0 14px;font-size:13px}
+  .cnav-strip span:nth-child(4n+3){color:#23427D}
+  @keyframes cnav-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){.cnav-strip .track{animation:none}}
   @media (max-width:370px){.cnav a.b .t{display:none}.cnav a.b{padding:8px 11px;font-size:16px}}
   @media (prefers-reduced-motion:reduce){.cnav{transition:none}}`;
 
@@ -41,7 +52,29 @@
       <a class="b${onShop ? ' on' : ''}" href="shop.html"${onShop ? ' aria-current="page"' : ''}>🧢<span class="t">Shop</span><i class="soon">SOON</i></a>
       <a class="b" href="${IG}" target="_blank" rel="noopener">📸<span class="t">Insta</span></a>
     </div></div>`;
-  const space = document.createElement('div'); space.className = 'cnav-space';
+
+  // ---------- scrolling strip under the navbar ----------
+  const lines = (C.STRIP && C.STRIP.length) ? C.STRIP : ['HIT OR SHIT?', 'PLAY 90 SEC', 'WIN A PRE‑ORDER PROMO CODE', 'ONLY ' + (C.TOTAL_CODES || 200) + ' CODES', 'WINTER FESTIVAL'];
+  if (C.STRIP !== false){
+    const strip = document.createElement('a');
+    strip.className = 'cnav-strip'; strip.href = onShop ? './#play' : '#play';
+    strip.setAttribute('aria-label', lines.join('. ') + '. Tap to play.');
+    const run = lines.map(t => `<span>${t.replace(/[&<>]/g, '')}</span><span><i>❄</i></span>`).join('');
+    // the same run twice → seamless loop at -50%
+    strip.innerHTML = `<div class="track" aria-hidden="true">${run.repeat(3)}${run.repeat(3)}</div>`;
+    nav.appendChild(strip); nav.classList.add('has-strip');
+    // on the game page: jump to the PLAY button and give it a shake instead of reloading
+    strip.addEventListener('click', e => {
+      const btn = document.getElementById('playBtn'); if (!btn) return;
+      e.preventDefault();
+      if (window.capshitShow && !document.getElementById('landing').classList.contains('on')) window.capshitShow('landing');
+      btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      btn.animate([{ rotate: '0deg' }, { rotate: '-4deg' }, { rotate: '4deg' }, { rotate: '-2deg' }, { rotate: '0deg' }], { duration: 500, delay: 350 });
+    });
+    // keep the scroll speed the same on any screen width (~45 px per second)
+    requestAnimationFrame(() => { const w = strip.querySelector('.track').scrollWidth / 2; strip.style.setProperty('--dur', Math.max(12, w / 45) + 's'); });
+  }
+  const space = document.createElement('div'); space.className = 'cnav-space' + (nav.classList.contains('has-strip') ? ' has-strip' : '');
   document.body.prepend(space); document.body.prepend(nav);
 
   // Home on the game page: go back to the landing screen without a reload if we're already here

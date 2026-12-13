@@ -34,6 +34,8 @@ Landing → PLAY → 3-2-1 countdown → 90 sec game →
 **Staff (Fady, at the stand):** `/staff` → PIN → type in the code → ✅ valid (shows name/phone/IG) / ⛔ already used / ❌ fake → "Mark as used" → live stats (claimed / redeemed / left).
 
 **Navbar (all public pages):** Home · Shop (with a SOON badge) · Insta. It hides when scrolling down, comes back on scroll up, and disappears during the game and on the win form.
+**Strip:** a yellow scrolling ticker under the navbar: HIT OR SHIT? ❄ PLAY 90 SEC ❄ WIN A PRE‑ORDER PROMO CODE ❄ … (text in `STRIP` in config.js). Tapping it jumps to the PLAY button (from the shop too).
+**Snow:** falling, swaying snow over the public pages (`snow.js`, `SNOW` in config.js). Off during the game and win form and for reduced-motion users.
 **Shop (`/shop`):** a "COMING SOON" poster for Drop 01 plus four mystery product teasers. No prices and no checkout yet. CTAs: play the game, follow on Instagram.
 
 ## 4. Game spec

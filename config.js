@@ -26,4 +26,8 @@ window.CAPSHIT_CONFIG = {
     "Mind Your Head, Not Your Business.",
   ],
   CLEAN_MODE: false,         // true = hide the line with the F-word (e.g. family-heavy crowd)
+
+  // Scrolling strip under the navbar (set STRIP: false to hide it)
+  STRIP: ["HIT OR SHIT?", "PLAY 90 SEC", "WIN A PRE‑ORDER PROMO CODE", "ONLY 200 CODES", "WINTER FESTIVAL · 13–15 DEC"],
+  SNOW: true,                // falling snow on the public pages (off during the game)
 };
