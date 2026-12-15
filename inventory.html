@@ -118,6 +118,7 @@
     <div class="items" id="items"></div>
 
     <h2>History <span class="muted" id="logCount" style="font-family:var(--body)"></span></h2>
+    <div class="capchips" id="dayChips" role="group" aria-label="Filter by day"></div>
     <div class="capchips" id="capChips" role="group" aria-label="Filter by cap"></div>
     <div class="filters">
       <button class="on" data-f="all">All</button><button data-f="sold">💸 Sold</button><button data-f="kept">🎁 Kept</button>
@@ -166,7 +167,8 @@
   const $ = id => document.getElementById(id);
   const ss = { get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}, del:k=>{try{sessionStorage.removeItem(k)}catch(e){}} };
   let PIN = ss.get('capshit_pin');            // shared with /staff, so a logged-in tab opens straight in
-  let S = null, FILTER = 'all', CAP = 'all', SHEET = null;
+  let S = null, FILTER = 'all', CAP = 'all', DAY = 'all', SHEET = null;
+  const dayKey = t => new Date(t).toLocaleDateString('en-CA');            // YYYY-MM-DD in the phone's time zone
 
   async function rpc(fn, body){
     if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) throw new Error('nokeys');
@@ -230,6 +232,7 @@
   function filtered(){
     const q = $('find').value.trim().toLowerCase();
     return S.moves.filter(m => (FILTER === 'all' || m.kind === FILTER) && (CAP === 'all' || m.item_id === CAP)
+      && (DAY === 'all' || dayKey(m.created_at) === DAY)
       && (!q || (m.item + ' ' + (m.note || '')).toLowerCase().includes(q)));
   }
   function renderChips(){
@@ -238,12 +241,22 @@
     $('capChips').innerHTML = `<button data-cap="all" class="${CAP === 'all' ? 'on' : ''}">🧢 All caps <small>${S.moves.length}</small></button>`
       + S.items.map(i => `<button data-cap="${i.id}" class="${CAP === i.id ? 'on' : ''}">${capIcon(i.color, 20)} ${esc(i.name)} <small>${n(i.id)}</small></button>`).join('');
   }
+  function renderDays(){
+    const counts = {}; S.moves.forEach(m => { const k = dayKey(m.created_at); counts[k] = (counts[k] || 0) + 1; });
+    const days = Object.keys(counts).sort().reverse(), today = dayKey(Date.now()), yest = dayKey(Date.now() - 864e5);
+    if (DAY !== 'all' && !counts[DAY]) DAY = 'all';                        // day has no entries any more
+    const label = k => { const d = new Date(k + 'T12:00:00');
+      const nice = d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+      return k === today ? 'Today · ' + nice : k === yest ? 'Yesterday · ' + nice : nice; };
+    $('dayChips').innerHTML = `<button data-day="all" class="${DAY === 'all' ? 'on' : ''}">📅 All days <small>${S.moves.length}</small></button>`
+      + days.map(k => `<button data-day="${k}" class="${DAY === k ? 'on' : ''}">${label(k)} <small>${counts[k]}</small></button>`).join('');
+  }
   function renderLog(){
-    renderChips();
+    renderDays(); renderChips();
     const list = filtered();
     const sold = list.filter(m => m.kind === 'sold'), pcs = a => a.reduce((t, m) => t + m.qty, 0);
     const kept = list.filter(m => m.kind === 'kept');
-    $('logSum').textContent = list.length && (CAP !== 'all' || FILTER !== 'all' || $('find').value.trim())
+    $('logSum').textContent = list.length && (CAP !== 'all' || DAY !== 'all' || FILTER !== 'all' || $('find').value.trim())
       ? `Showing: ${pcs(sold)} sold · ${egp(sold.reduce((t, m) => t + m.qty * m.price, 0))} EGP${kept.length ? ' · ' + pcs(kept) + ' kept' : ''}`
       : '';
     $('logCount').textContent = list.length === S.moves.length ? S.moves.length + ' entries' : list.length + ' / ' + S.moves.length;
@@ -344,6 +357,10 @@
     FILTER = b.dataset.f; document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b)); renderLog();
   });
   $('find').oninput = () => S && renderLog();
+  $('dayChips').onclick = e => {
+    const b = e.target.closest('[data-day]'); if (!b || !S) return;
+    DAY = b.dataset.day; renderLog();
+  };
   $('capChips').onclick = e => {
     const b = e.target.closest('[data-cap]'); if (!b || !S) return;
     CAP = b.dataset.cap === 'all' ? 'all' : Number(b.dataset.cap); renderLog();
