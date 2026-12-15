@@ -56,6 +56,13 @@
   .filters{display:flex;gap:6px;margin-bottom:10px}
   .filters button{flex:1;border:2px solid #333;background:#151515;color:#fff;font:800 13px var(--body);padding:9px 6px;border-radius:10px;cursor:pointer}
   .filters button.on{background:var(--light);color:#000;border-color:var(--light)}
+  .capchips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .capchips::-webkit-scrollbar{display:none}
+  .capchips button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:2px solid #333;background:#151515;color:#fff;font:800 13px var(--body);padding:6px 11px 6px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .capchips button.on{background:var(--yellow);color:#000;border-color:var(--yellow)}
+  .capchips button small{opacity:.6;font-weight:700}
+  .logsum{font-weight:800;margin:0 0 10px;color:var(--light)}
+  .logsum:empty{display:none}
   input,textarea,select{width:100%;font:600 16px var(--body);padding:11px 12px;border-radius:10px;border:2px solid #333;background:#fff;color:#000;outline:none}
   input:focus,textarea:focus{border-color:var(--yellow)}
   .log{display:grid;gap:8px}
@@ -111,14 +118,16 @@
     <div class="items" id="items"></div>
 
     <h2>History <span class="muted" id="logCount" style="font-family:var(--body)"></span></h2>
+    <div class="capchips" id="capChips" role="group" aria-label="Filter by cap"></div>
     <div class="filters">
       <button class="on" data-f="all">All</button><button data-f="sold">💸 Sold</button><button data-f="kept">🎁 Kept</button>
     </div>
     <div class="tools">
       <input id="find" placeholder="Search cap or note…" autocomplete="off" style="flex:1;min-width:160px">
-      <button class="btn" id="csvBtn">⬇ CSV</button>
+      <button class="btn" id="csvBtn" title="Downloads what the filters show">⬇ CSV</button>
       <button class="btn blue" id="csvStock">⬇ Stock CSV</button>
     </div>
+    <div class="logsum" id="logSum"></div>
     <div class="log" id="log"></div>
     <p class="muted" style="margin-top:24px">"Kept" = pieces taken out of stock without selling (gifts, your own, samples). Made a mistake? Tap Undo on that line.</p>
   </div>
@@ -157,7 +166,7 @@
   const $ = id => document.getElementById(id);
   const ss = { get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}, del:k=>{try{sessionStorage.removeItem(k)}catch(e){}} };
   let PIN = ss.get('capshit_pin');            // shared with /staff, so a logged-in tab opens straight in
-  let S = null, FILTER = 'all', SHEET = null;
+  let S = null, FILTER = 'all', CAP = 'all', SHEET = null;
 
   async function rpc(fn, body){
     if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY) throw new Error('nokeys');
@@ -220,10 +229,23 @@
   }
   function filtered(){
     const q = $('find').value.trim().toLowerCase();
-    return S.moves.filter(m => (FILTER === 'all' || m.kind === FILTER) && (!q || (m.item + ' ' + (m.note || '')).toLowerCase().includes(q)));
+    return S.moves.filter(m => (FILTER === 'all' || m.kind === FILTER) && (CAP === 'all' || m.item_id === CAP)
+      && (!q || (m.item + ' ' + (m.note || '')).toLowerCase().includes(q)));
+  }
+  function renderChips(){
+    if (CAP !== 'all' && !S.items.some(i => i.id === CAP)) CAP = 'all';   // cap was removed
+    const n = id => S.moves.filter(m => m.item_id === id).length;
+    $('capChips').innerHTML = `<button data-cap="all" class="${CAP === 'all' ? 'on' : ''}">🧢 All caps <small>${S.moves.length}</small></button>`
+      + S.items.map(i => `<button data-cap="${i.id}" class="${CAP === i.id ? 'on' : ''}">${capIcon(i.color, 20)} ${esc(i.name)} <small>${n(i.id)}</small></button>`).join('');
   }
   function renderLog(){
+    renderChips();
     const list = filtered();
+    const sold = list.filter(m => m.kind === 'sold'), pcs = a => a.reduce((t, m) => t + m.qty, 0);
+    const kept = list.filter(m => m.kind === 'kept');
+    $('logSum').textContent = list.length && (CAP !== 'all' || FILTER !== 'all' || $('find').value.trim())
+      ? `Showing: ${pcs(sold)} sold · ${egp(sold.reduce((t, m) => t + m.qty * m.price, 0))} EGP${kept.length ? ' · ' + pcs(kept) + ' kept' : ''}`
+      : '';
     $('logCount').textContent = list.length === S.moves.length ? S.moves.length + ' entries' : list.length + ' / ' + S.moves.length;
     $('log').innerHTML = list.length ? list.map(m => `<div class="mv">
         <div class="what"><span class="tag ${m.kind}">${m.kind === 'sold' ? 'SOLD' : 'KEPT'}</span>${capIcon(m.color, 24)} ${m.qty} × ${esc(m.item)}</div>
@@ -322,6 +344,10 @@
     FILTER = b.dataset.f; document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b)); renderLog();
   });
   $('find').oninput = () => S && renderLog();
+  $('capChips').onclick = e => {
+    const b = e.target.closest('[data-cap]'); if (!b || !S) return;
+    CAP = b.dataset.cap === 'all' ? 'all' : Number(b.dataset.cap); renderLog();
+  };
 
   // ---------- CSV ----------
   const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
