@@ -120,3 +120,8 @@ Run `sql/drop.sql` in the SQL Editor. It leaves **13** unused codes live and par
 - It checks itself: if the site's counter wouldn't show the real number, it stops and changes nothing.
 
 The home page shows "⚠️ Only N codes left" once the real count is at or below `SHOW_LEFT_UNDER` (config.js, default 25), and "🏆 X people already won one" once `HYPE_MIN_WINNERS` (default 5) have really won. When someone wins while a visitor is on the page, a "🎉 Someone just won a code!" toast pops up.
+
+## Restocks
+
+- **15 Dec: +12 Green (new cap), +24 Grey.** Run `sql/restock-2026-12-15.sql` once. Running it again changes nothing.
+- Small top-ups later: on `/inventory` tap **✎ edit** on the cap and raise **Starting stock** (e.g. 36 → 48). Sales history stays.
