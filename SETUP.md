@@ -124,4 +124,5 @@ The home page shows "⚠️ Only N codes left" once the real count is at or belo
 ## Restocks
 
 - **15 Dec: +12 Green (new cap), +24 Grey.** Run `sql/restock-2026-12-15.sql` once. Running it again changes nothing.
+  - **Correction:** the 12 "Green" are Marlboro Olive. Run `sql/fix-green-olive.sql` once: it removes the Green card, adds its 12 to Marlboro Olive and moves any Green sales over (notes kept).
 - Small top-ups later: on `/inventory` tap **✎ edit** on the cap and raise **Starting stock** (e.g. 36 → 48). Sales history stays.
