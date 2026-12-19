@@ -1,0 +1,36 @@
+# Run on LIVE: the exact order
+
+Tested on a copy shaped like the real live database (19 Dec): pre-check all OK, numbers and fingerprint identical after every step, safe to run twice.
+
+**Before you start**
+- Back up: Supabase → Table Editor → **Export → CSV** for `app_settings`, `promo_codes`, `inventory_items`, `inventory_moves`. (`promo_codes_reserve` doesn't exist on live: skip it.)
+- Authentication → Sign In / Providers → turn **off** "Allow new users to sign up".
+
+**SQL Editor, one file at a time (New query → paste → Run):**
+
+| # | File | What you should see |
+|---|---|---|
+| 1 | `01-precheck-live.sql` | Every row **OK**, and "no (good, first install)". Anything else: stop and send it to Claude. |
+| 2 | `90-verify-numbers.sql` | Two tables. **Screenshot them.** |
+| 3 | `10-hq-install.sql` | `HQ installed · 5 · 4 · 7 · 0` |
+| 4 | `11-hq-storage.sql` | `receipts · false · 5242880` |
+| 5 | `14-hq-fixes.sql` | `fixes applied` |
+| 6 | `90-verify-numbers.sql` | **Exactly the same** as the screenshot from step 2. |
+| 7 | Authentication → Users → **Add user → Create new user** (tick Auto Confirm) for `fady@hq.capshit.local`, `youssef@hq.capshit.local`, `ibrahim@hq.capshit.local` | Three users listed |
+| 8 | `12-hq-admins.sql` | Fady, Ibrahim, Youssef as **admin**, active |
+| 9 | Optional: `13-hq-label-old-sales.sql`, the PREVIEW part first, then APPLY | "Labelled N old entries" |
+
+**Never run on live:** `00-baseline-current.sql`, `00b-after-import.sql`, `capshit-database-FULL.sql` (they describe what live already is), or `hq/supabase/001_hq_foundation.sql` (replaced by this kit).
+
+## What `14-hq-fixes.sql` changes in the kit
+
+1. **New logins start inactive.** The kit made every new login an active staff member. If public sign-ups were ever on, a stranger could sign up and use the Cashier. Now `12` activates the admins, and admins activate everyone else in Members.
+2. **Costs don't stick at 0.** Sales logged before a cap has a cost were stamped 0 EGP forever, which overstates profit. Setting the opening cost now fixes them too.
+3. **Restock needs the opening cost first.** Otherwise the average cost mixed in 0 EGP for the caps already in stock.
+4. **`codes_won()`** added. Live never had it; the site's "🏆 X people already won" line uses it.
+
+## Notes on the kit's README
+
+- Live has **no** `promo_codes_reserve` table and no `codes_won` (`drop.sql` never applied). The real reason: live's `promo_codes.id` is "generated always". `sql/drop.sql` is now fixed for that.
+- After `13`, the old `/inventory` page can't undo the entries it labelled. Undo them in HQ instead.
+- Cap costs and payment-method opening balances are set in HQ by an admin (they need a signed-in admin, so the SQL Editor can't do it).

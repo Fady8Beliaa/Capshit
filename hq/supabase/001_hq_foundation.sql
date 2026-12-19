@@ -1,3 +1,6 @@
+-- ⛔ DON'T RUN THIS FILE. It is replaced by hq/supabase/kit/10-hq-install.sql (+ 14-hq-fixes.sql).
+-- Running both creates the same tables in two different shapes.
+
 -- =====================================================================================
 -- cap'S,hit HQ: migration 001, foundation + Cashier v2 (PRD phases 1–2)
 -- Run in Supabase → SQL Editor: on the STAGING project first, then on the live one.

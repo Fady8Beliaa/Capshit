@@ -14,7 +14,7 @@ declare
   live int; got int;
 begin
   -- put every reserved code back, then set aside all but `keep` unused ones (random pick)
-  insert into promo_codes select * from promo_codes_reserve on conflict do nothing;
+  insert into promo_codes overriding system value select * from promo_codes_reserve on conflict do nothing;
   delete from promo_codes_reserve;
   select count(*) into live from promo_codes where claimed_at is null;
   if live > keep then
