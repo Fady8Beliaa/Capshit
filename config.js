@@ -34,4 +34,7 @@ window.CAPSHIT_CONFIG = {
   // Hype under the PLAY button (all real numbers, nothing faked)
   SHOW_LEFT_UNDER: 25,       // "⚠️ Only N codes left" appears once the REAL count drops to this
   HYPE_MIN_WINNERS: 5,       // show "🏆 X people already won one" once at least this many really won
+
+  // Staff app (HQ). Paste its Vercel address to show an "Open HQ" button on /staff, /dashboard and /inventory.
+  HQ_URL: "",                // e.g. "https://capshit-hq.vercel.app"
 };

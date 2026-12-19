@@ -62,5 +62,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/hq",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/hq/:path*",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }
