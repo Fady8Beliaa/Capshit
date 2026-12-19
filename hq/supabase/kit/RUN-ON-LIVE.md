@@ -20,7 +20,7 @@ Tested on a copy shaped like the real live database (19 Dec): pre-check all OK, 
 | 8 | `12-hq-admins.sql` | Fady, Ibrahim, Youssef as **admin**, active |
 | 9 | Optional: `13-hq-label-old-sales.sql`, the PREVIEW part first, then APPLY | "Labelled N old entries" |
 
-**Never run on live:** `00-baseline-current.sql`, `00b-after-import.sql`, `capshit-database-FULL.sql` (they describe what live already is), or `hq/supabase/001_hq_foundation.sql` (replaced by this kit).
+**Never run on live:** `00-baseline-current.sql`, `00b-after-import.sql`, `capshit-database-FULL.sql` (they describe what live already is).
 
 ## What `14-hq-fixes.sql` changes in the kit
 

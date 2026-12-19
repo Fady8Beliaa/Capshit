@@ -11,7 +11,7 @@ export async function getMe(): Promise<Me | null> {
   if (!uid) return null;
   const { data: p } = await supabase
     .from("profiles")
-    .select("id, username, display_name, role, titles, active, must_change_password")
+    .select("id, username, display_name, role, titles, is_partner, active, must_change_password")
     .eq("id", uid)
     .maybeSingle();
   if (!p || !p.active) return null;
@@ -21,6 +21,7 @@ export async function getMe(): Promise<Me | null> {
     display_name: p.display_name,
     role: p.role,
     titles: p.titles ?? [],
+    is_partner: !!p.is_partner,
     must_change_password: p.must_change_password,
   };
 }

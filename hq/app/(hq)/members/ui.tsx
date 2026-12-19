@@ -35,7 +35,7 @@ export function AddMember({ titles }: { titles: string[] }) {
       <form action={action}>
         <h2 className="font-head text-xl">➕ New member</h2>
         <div className="grid gap-x-3 sm:grid-cols-2">
-          <div><Label htmlFor="nu">Username</Label><Input id="nu" name="username" key={"u" + k} defaultValue={v.username as string} placeholder="e.g. sami" autoCapitalize="none" required /></div>
+          <div><Label htmlFor="nu">Username</Label><Input id="nu" name="username" key={"u" + k} defaultValue={v.username as string} placeholder="e.g. sami" autoCapitalize="none" minLength={3} required /></div>
           <div><Label htmlFor="nd">Display name</Label><Input id="nd" name="display_name" key={"d" + k} defaultValue={v.display_name as string} placeholder="Sami" required /></div>
           <div><Label htmlFor="nr">Role</Label><Select id="nr" name="role" key={"r" + k} defaultValue={(v.role as string) ?? "staff"}><option value="staff">Staff: Cashier + small dashboard</option><option value="admin">Admin: everything</option></Select></div>
           <div><Label htmlFor="np">Temporary password (8+)</Label><Input id="np" name="password" type="text" minLength={8} autoComplete="off" required /></div>

@@ -9,7 +9,7 @@ export const metadata = { title: "Members · cap'S,hit HQ" };
 export default async function MembersPage() {
   const me = await requireAdmin();
   const sb = await createClient();
-  const { data: members } = await sb.from("profiles").select("id, username, display_name, role, titles, active, must_change_password, created_at").order("active", { ascending: false }).order("role").order("display_name");
+  const { data: members } = await sb.from("profiles").select("id, username, display_name, role, titles, is_partner, active, must_change_password, created_at").order("active", { ascending: false }).order("role").order("display_name");
   return (
     <>
       <PageTitle sub="Admins see and do everything. Staff see the Cashier and a small dashboard. Members are deactivated, never deleted.">Members</PageTitle>

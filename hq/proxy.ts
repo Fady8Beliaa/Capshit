@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PUBLIC_PATHS = ["/login", "/setup"];
+const PUBLIC_PATHS = ["/login"];
 
 /** Keeps the sign-in fresh on every request and sends signed-out visitors to /login. */
 export async function proxy(request: NextRequest) {

@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL } from "@/lib/env";
 
 /**
- * Secret-key client. Server only: creating and resetting members, sign-in lockouts, sign-in logging.
+ * Secret-key client. Server only: creating logins, password resets, sign-in lockout checks.
  * The key comes from the SUPABASE_SECRET_KEY environment variable and never reaches the browser.
  */
 export function createAdminClient() {
@@ -18,4 +18,4 @@ export const emailFor = (username: string) =>
 export const normalizeUsername = (u: unknown) =>
   String(u ?? "").trim().toLowerCase();
 
-export const USERNAME_RE = /^[a-z0-9._-]{2,30}$/;
+export const USERNAME_RE = /^[a-z0-9._-]{3,30}$/;
