@@ -107,7 +107,7 @@ nav{position:sticky;top:0;z-index:30;background:var(--blue);border-bottom:3px so
 .stage .st{position:absolute;width:28%;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35))}
 @keyframes float{50%{translate:0 -12px}}
 @media (max-width:860px){.hero .wrap{grid-template-columns:1fr;text-align:left;padding-top:28px}.stage{max-width:380px}}
-.snow{position:absolute;inset:0;pointer-events:none;z-index:1}
+.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35}
 
 /* ---------- sections ---------- */
 section{padding:90px 0;position:relative}
@@ -294,8 +294,8 @@ section{padding:90px 0;position:relative}
 </nav>
 
 <!-- ======================= HERO ======================= -->
+<canvas class="snow" id="snowAll" aria-hidden="true"></canvas>
 <header class="hero" id="top">
-  <canvas class="snow" id="snow1"></canvas>
   <div class="wrap">
     <div>
       <span class="pill" id="statusPill"><i class="dot"></i> pre-orders open · 50% off</span>
@@ -331,7 +331,6 @@ section{padding:90px 0;position:relative}
 
 <!-- ======================= XMAS ======================= -->
 <section id="xmas">
-  <canvas class="snow" id="snow2"></canvas>
   <div class="wrap">
     <div>
       <span class="tag" style="color:var(--yellow)">❄ limited drop</span>
@@ -713,18 +712,20 @@ $('#tGo').onclick = async () => {
 };
 
 /* ---------------- snow ---------------- */
-function snow(id, n){
-  const cv = document.getElementById(id); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const ctx = cv.getContext('2d'); let W, H, flakes = [];
-  const size = () => { const r = cv.getBoundingClientRect(); W = cv.width = r.width * devicePixelRatio; H = cv.height = r.height * devicePixelRatio;
-    flakes = Array.from({ length:n }, () => ({ x:Math.random() * W, y:Math.random() * H, r:(Math.random() * 2.2 + .8) * devicePixelRatio, s:Math.random() * .6 + .3, w:Math.random() * 6 })) };
-  size(); addEventListener('resize', size);
-  let vis = true; new IntersectionObserver(([e]) => vis = e.isIntersecting).observe(cv);
-  (function loop(){ if (vis){ ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(255,255,255,.85)';
-    for (const f of flakes){ f.y += f.s * devicePixelRatio; f.w += .02; f.x += Math.sin(f.w) * .4; if (f.y > H){ f.y = -5; f.x = Math.random() * W }
+function snow(id){
+  // one snowfall over the whole site; it stays put while the page scrolls under it
+  const cv = document.getElementById(id); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) { cv && cv.remove(); return; }
+  const ctx = cv.getContext('2d'); let W, H, d, flakes = [];
+  const size = () => { d = Math.min(2, devicePixelRatio || 1); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d;
+    const n = Math.round(Math.min(140, Math.max(45, innerWidth * innerHeight / 9000)));
+    flakes = Array.from({ length:n }, () => ({ x:Math.random() * W, y:Math.random() * H, r:(Math.random() * 2.2 + .8) * d, s:Math.random() * .6 + .3, w:Math.random() * 6 })) };
+  size(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(size, 150) });
+  (function loop(){ if (!document.hidden){ ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.shadowColor = 'rgba(35,66,125,.45)'; ctx.shadowBlur = 3 * d;
+    for (const f of flakes){ f.y += f.s * d; f.w += .02; f.x += Math.sin(f.w) * .4; if (f.y > H){ f.y = -5; f.x = Math.random() * W }
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill() } } requestAnimationFrame(loop) })();
 }
-snow('snow1', 60); snow('snow2', 90);
+snow('snowAll');
 
 /* ---------------- santa hat on the hero mark ---------------- */
 addEventListener('DOMContentLoaded', () => {
