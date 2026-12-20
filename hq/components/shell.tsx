@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { Bell } from "@/components/bell";
+import { InstallApp } from "@/components/install-app";
 import { signOut } from "@/app/login/actions";
 import { cn } from "@/lib/utils";
 import type { Me } from "@/lib/types";
@@ -55,6 +56,7 @@ export function Shell({ me, siteUrl, children }: { me: Me; siteUrl: string; chil
 
   const footer = (
     <div className="mt-auto space-y-1 border-t-2 border-line pt-3">
+      <InstallApp />
       {siteUrl && (
         <a href={siteUrl + "/staff"} className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-bold text-light hover:bg-white/5">
           <Store size={17} /> Stand portal (/staff)

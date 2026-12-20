@@ -47,3 +47,13 @@ Then, as an admin:
 - Staff see the Cashier and a small dashboard, only their own sales, and can undo only their own sales from today. No costs, profit, members, activity or settings.
 - Nothing is ever deleted: undo = void with a reason, lists are archived. Every change is in the activity log, which nobody can edit.
 - Promo discounts aren't automatic: HQ checks the code when you save (won, not used) and marks it used; staff type the discounted price.
+
+## Install HQ on a phone
+
+HQ can be installed like an app (its own icon, opens full screen, no browser bars):
+
+- **iPhone (Safari):** open HQ → Share → **Add to Home Screen** → Add. HQ also shows these steps under **Install HQ app** on the sign-in page and in the menu.
+- **Android (Chrome):** open HQ → tap **Install HQ app** in the menu (or Chrome's ⋮ → **Install app**).
+- **Laptop (Chrome/Edge):** the install icon in the address bar, or **Install HQ app** in the sidebar.
+
+The button disappears once HQ is installed. Signing in works the same; the app always shows the live data.
