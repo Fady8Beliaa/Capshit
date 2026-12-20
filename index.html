@@ -148,16 +148,18 @@ section{padding:90px 0;position:relative}
 .count b{display:block;font:34px var(--head);color:var(--yellow)}
 .count span{font:800 11px var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.8}
 .gift{position:relative;aspect-ratio:1;max-width:460px;justify-self:center;width:100%}
-.gift .box{position:absolute;inset:18% 12% 6%;background:var(--red);border:3px solid var(--black);border-radius:18px;box-shadow:10px 10px 0 var(--yellow);display:grid;place-items:center;overflow:hidden}
+.gift .box{position:absolute;inset:18% 12% 6%;z-index:2;background:var(--red);border:3px solid var(--black);border-radius:18px;box-shadow:10px 10px 0 var(--yellow);display:grid;place-items:center;overflow:hidden}
 .gift .box::before{content:"";position:absolute;left:44%;width:12%;top:0;bottom:0;background:var(--yellow);border-left:3px solid var(--black);border-right:3px solid var(--black)}
 .gift .box::after{content:"";position:absolute;top:40%;height:12%;left:0;right:0;background:var(--yellow);border-top:3px solid var(--black);border-bottom:3px solid var(--black)}
-.gift .lid{position:absolute;left:7%;right:7%;top:9%;height:16%;background:var(--red);border:3px solid var(--black);border-radius:14px;z-index:2;animation:peek 3.2s ease-in-out infinite;transform-origin:20% 100%}
+.gift .lid{position:absolute;left:7%;right:7%;top:9%;height:16%;background:var(--red);border:3px solid var(--black);border-radius:14px;z-index:3;animation:peek 4.8s ease-in-out infinite;transform-origin:50% 100%}
 .gift .lid::after{content:"";position:absolute;left:44%;width:12%;top:0;bottom:0;background:var(--yellow);border-left:3px solid var(--black);border-right:3px solid var(--black)}
 .gift .bow{position:absolute;left:50%;top:-34%;width:44%;translate:-50% 0}
-.gift .peek{position:absolute;left:26%;width:48%;top:6%;z-index:1;filter:brightness(.15) drop-shadow(0 0 18px rgba(252,252,98,.6));animation:peekcap 3.2s ease-in-out infinite}
-@keyframes peek{0%,55%,100%{transform:rotate(0)}70%,85%{transform:rotate(-16deg) translateY(-14px)}}
-@keyframes peekcap{0%,55%,100%{transform:translateY(40%)}70%,85%{transform:translateY(-8%)}}
-@media (max-width:860px){#xmas .wrap{grid-template-columns:1fr}.gift{max-width:320px}}
+.gift .peek{position:absolute;left:26%;width:48%;top:6%;z-index:1;filter:brightness(.15) drop-shadow(0 0 18px rgba(252,252,98,.6));transform:translateY(45%);animation:peekcap 4.8s ease-in-out infinite}
+/* the cap pushes the lid up, peeks out between lid and box, sinks back in, then the lid drops shut.
+   Layers: cap (1) inside the box (2), lid (3) on top. Reduced motion = closed box, mystery kept. */
+@keyframes peek{0%,40%{transform:translateY(0) rotate(0)}54%,78%{transform:translateY(-150%) rotate(-7deg)}62%{transform:translateY(-160%) rotate(-9deg)}90%,100%{transform:translateY(0) rotate(0)}}
+@keyframes peekcap{0%,42%{transform:translateY(45%)}56%,76%{transform:translateY(-14%)}88%,100%{transform:translateY(45%)}}
+@media (max-width:860px){#xmas .wrap{grid-template-columns:1fr}.gift{max-width:320px;margin-top:56px}}
 
 /* tree */
 #tree{background:var(--light)}
@@ -201,10 +203,23 @@ section{padding:90px 0;position:relative}
 .faq p{margin-top:10px;line-height:1.55}
 @media (max-width:760px){.steps{grid-template-columns:1fr}}
 
-footer{background:var(--blue);color:#fff;padding:60px 0 40px}
-footer .big{font:clamp(60px,14vw,190px) var(--head);color:var(--yellow);line-height:.85;letter-spacing:-.03em;text-shadow:6px 6px 0 var(--black)}
-footer .row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:30px;font-weight:600}
-footer a{color:var(--yellow)}
+/* site footer */
+.site-foot{background:var(--blue);color:#fff;border-top:3px solid var(--black)}
+.site-foot .big{font:clamp(56px,13vw,170px) var(--head);color:var(--yellow);line-height:.85;letter-spacing:-.03em;text-shadow:6px 6px 0 var(--black);padding:56px 0 34px;overflow:hidden;white-space:nowrap}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:34px;padding-bottom:40px}
+.foot-brand .logo{margin-bottom:14px}
+.foot-brand p{color:#dfe9f5;line-height:1.55;max-width:300px;font-size:15px}
+.foot-ig{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:var(--yellow);color:var(--black);border:3px solid var(--black);border-radius:12px;padding:10px 14px;font-weight:800;text-decoration:none;box-shadow:3px 3px 0 var(--black)}
+.foot-ig svg{width:20px;height:20px}
+.foot-col h4{font:800 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--light);margin-bottom:14px}
+.foot-col ul{list-style:none;display:grid;gap:10px}
+.foot-col a,.foot-col button{color:#fff;text-decoration:none;font-weight:600;font-size:15px;background:none;border:0;padding:0;text-align:left}
+.foot-col a:hover,.foot-col button:hover{color:var(--yellow);text-decoration:underline;text-underline-offset:3px}
+.foot-col p{color:#dfe9f5;font-size:14px;line-height:1.55}
+.foot-bottom{border-top:2px solid rgba(255,255,255,.18);padding:18px 0 26px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:#cfd9e6}
+.foot-bottom a{color:var(--yellow);font-weight:800;text-decoration:none}
+@media (max-width:860px){.foot-grid{grid-template-columns:1fr 1fr;gap:28px}.foot-brand{grid-column:1/-1}}
+@media (max-width:420px){.foot-grid{grid-template-columns:1fr}}
 
 /* ---------- drawer + modal ---------- */
 .scrim{position:fixed;inset:0;background:rgba(7,7,7,.55);backdrop-filter:blur(2px);z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -396,7 +411,7 @@ footer a{color:var(--yellow)}
       <div class="step"><span class="n">2</span><h3>send the pre-order</h3><p>Name, phone, Instagram if you want. You get a <b>PO-</b> code to track it. Nothing to pay online.</p></div>
       <div class="step"><span class="n">3</span><h3>we call, you flex</h3><p>We contact you to confirm, sort pickup or delivery, and you pay then: cash, InstaPay, Vodafone Cash, Orange Cash or card.</p></div>
     </div>
-    <div class="faq">
+    <div class="faq" id="faq">
       <details><summary>do i pay now?</summary><p>No. A pre-order just reserves your caps. You pay when we confirm with you.</p></details>
       <details><summary>what's the xmas edition?</summary><p>A limited cap we're dropping for Xmas. Reserve it now; we'll share the design and price before anyone else and you can still say no.</p></details>
       <details><summary>i won a code at the festival. does it still work?</summary><p>Yes, as long as you haven't used it at the stand. Type it at checkout. One code per order.</p></details>
@@ -405,12 +420,35 @@ footer a{color:var(--yellow)}
   </div>
 </section>
 
-<footer>
+<footer class="site-foot">
   <div class="wrap">
-    <div class="big">cap'S,hit</div>
-    <div class="row">
-      <span>Head's up. Standards down.</span>
-      <span><a href="#" data-open="track">Track my pre-order</a> · <a id="igFoot" href="https://www.instagram.com/cap.s.hit/" target="_blank" rel="noopener">@cap.s.hit</a></span>
+    <div class="big" aria-hidden="true">cap'S,hit</div>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="#top" aria-label="cap'S,hit, back to top"><img src="logo-96.png" alt=""><b>cap'S,hit</b></a>
+        <p>Caps for people who'd rather have a good time than behave. Head's up. Standards down.</p>
+        <a class="foot-ig" id="igFoot" href="https://www.instagram.com/cap.s.hit/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+          <span id="igFootHandle">@cap.s.hit</span></a>
+      </div>
+      <div class="foot-col" role="navigation" aria-label="Shop">
+        <h4>Shop</h4>
+        <ul><li><a href="#lineup">The lineup</a></li><li><a href="#xmas">Xmas drop</a></li>
+          <li><button type="button" data-open-cart>Your cart</button></li><li><a href="#" data-open="track">Track my pre-order</a></li></ul>
+      </div>
+      <div class="foot-col" role="navigation" aria-label="Explore">
+        <h4>Explore</h4>
+        <ul><li><a href="#tree">Decorate the tree</a></li><li><a href="#how">How pre-orders work</a></li><li><a href="#faq">FAQ</a></li></ul>
+      </div>
+      <div class="foot-col">
+        <h4>Help</h4>
+        <p>Questions, changes or a cancel? DM us on Instagram with your <b>PO-</b> code.</p>
+        <p style="margin-top:10px">Nothing to pay online. You pay on pickup or delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="footYear">2026</span> cap'S,hit. All rights reserved. Prices in EGP.</span>
+      <a href="#top">back to top ↑</a>
     </div>
   </div>
 </footer>
@@ -493,7 +531,8 @@ function capSVG(color, opts = {}){
 const STRIP = C.STRIP || ['pre-orders are open', '50% off: 800 → 400 EGP', 'xmas edition dropping soon', "head's up. standards down.", 'decorate our tree, post it, tag us',
   'wear your bad influence', 'got a HIT- code? use it at checkout', C.CLEAN_MODE ? 'sorry, we don\'t do serious' : 'zero f*cks given. full caps worn.'];
 $('#stripTrack').innerHTML = [...STRIP, ...STRIP].map(t => `<span>${esc(t)}</span>`).join('');
-$('#igLink').href = $('#igFoot').href = C.IG_URL; $('#igHandle').textContent = $('#igFoot').textContent = C.IG_HANDLE;
+$('#igLink').href = $('#igFoot').href = C.IG_URL; $('#igHandle').textContent = $('#igFootHandle').textContent = C.IG_HANDLE;
+$('#footYear').textContent = new Date().getFullYear();
 $('#heroCapA').innerHTML = capSVG('#2F5FB3'); $('#heroCapB').innerHTML = capSVG('#F49AC1');
 $('#peekCap').innerHTML = capSVG('#FCFC62', {logo:false});
 $('#menuBtn').onclick = () => $('#links').classList.toggle('open');
@@ -652,7 +691,8 @@ async function submit(){
 /* drawer / modal open-close */
 function openDrawer(){ if (step === 'done'){ step = 'cart' } if (step === 'cart') renderCart(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false') }
 function closeAll(){ $('#drawer').classList.remove('on'); $('#trackModal').classList.remove('on'); $('#scrim').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); if (step === 'form') { step = 'cart'; renderCart() } }
-$('#cartBtn').onclick = openDrawer; $('#scrim').onclick = closeAll;
+$('#cartBtn').onclick = openDrawer;
+document.addEventListener('click', e => { if (e.target.closest('[data-open-cart]')) openDrawer() }); $('#scrim').onclick = closeAll;
 document.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeAll();
   const o = e.target.closest('[data-open="track"]'); if (o){ e.preventDefault(); const last = store.get('capshit_orders', [])[0]; if (last) $('#tRef').value = last.ref;
     const me = store.get('capshit_me', {}); if (me.phone) $('#tPhone').value = me.phone; $('#trackModal').classList.add('on'); $('#scrim').classList.add('on') } });
