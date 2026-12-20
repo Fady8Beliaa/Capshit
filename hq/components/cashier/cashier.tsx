@@ -11,9 +11,10 @@ import { useMe } from "@/components/me";
 import { Checkout, type Line, type LeadPrefill } from "./checkout";
 import { EditCapSheet, KeepSheet, VoidSheet, type VoidTarget } from "./sheets";
 import { History } from "./history";
+import { Pickup } from "./pickup";
 import type { CashierState, StockItem } from "@/lib/types";
 
-export function Cashier({ leadId = null }: { leadId?: number | null }) {
+export function Cashier({ leadId = null, po = null }: { leadId?: number | null; po?: string | null }) {
   const me = useMe();
   const admin = me.role === "admin";
   const [st, setSt] = useState<CashierState | null>(null);
@@ -87,6 +88,8 @@ export function Cashier({ leadId = null }: { leadId?: number | null }) {
         </div>
       )}
       {leadDone && <div className="mb-4 rounded-2xl border-2 border-good bg-good/10 p-3 font-bold">✓ Sale saved and the card moved to Won. <Link href="/pipeline" className="text-light underline">Back to the pipeline →</Link></div>}
+
+      {st && <Pickup st={st} initial={po} onDone={(m) => { flash(m); load(); }} />}
 
       <div className={cn("mb-5 grid gap-2", admin ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
         {[["Left", totals.left], ["Sold", totals.sold], ["Kept", totals.kept], ...(admin ? [["EGP in", egp(rev)]] : [])].map(([k, v]) => (

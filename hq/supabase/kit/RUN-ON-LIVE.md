@@ -34,3 +34,19 @@ Tested on a copy shaped like the real live database (19 Dec): pre-check all OK, 
 - Live has **no** `promo_codes_reserve` table and no `codes_won` (`drop.sql` never applied). The real reason: live's `promo_codes.id` is "generated always". `sql/drop.sql` is now fixed for that.
 - After `13`, the old `/inventory` page can't undo the entries it labelled. Undo them in HQ instead.
 - Cap costs and payment-method opening balances are set in HQ by an admin (they need a signed-in admin, so the SQL Editor can't do it).
+
+## Shop + pre-orders + 🔔 (run BEFORE the new homepage goes live)
+
+The new homepage and HQ's Pre-orders page and bell need these. Run them in order, after everything above:
+
+| # | File | What you should see |
+|---|---|---|
+| 1 | `90-verify-numbers.sql` | Screenshot it. |
+| 2 | `20-hq-preorders.sql` | `pre-orders installed · true · 1` |
+| 3 | `21-hq-notifications.sql` | `notifications installed · 2000` |
+| 4 | `22-hq-settings.sql` | `shop settings installed` |
+| 5 | `90-verify-numbers.sql` | Sales, money and code numbers the same as step 1. Only the cap count goes up by 1 (the new **Xmas Edition** cap, coming soon, 0 stock). |
+
+Tested on the live-shaped copy: safe to run twice. `20` sets every 400 EGP cap's “was” price to 800 (the launch sale) and adds the Xmas cap; nothing else changes.
+
+After this, in HQ: **Settings → Website shop** (pre-orders open, game-code %, Xmas countdown date), and **Stock → Edit** on each cap for what the website shows.

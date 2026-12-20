@@ -11,7 +11,9 @@ import { Sheet } from "@/components/ui/sheet";
 import { Chips } from "@/components/ui/chips";
 import { CapIcon } from "@/components/cap-icon";
 
-type Cap = { id: number; name: string; color: string; price: number; start_qty: number; low_stock_at: number; cost_per_piece: number; archived_at: string | null; sort: number };
+type Cap = { id: number; name: string; color: string; price: number; start_qty: number; low_stock_at: number; cost_per_piece: number; archived_at: string | null; sort: number;
+  shop_status: "live" | "coming_soon" | "hidden"; compare_at_price: number | null; description: string | null };
+const SHOP: Record<Cap["shop_status"], { label: string; color: string }> = { live: { label: "On website", color: "#2E8B57" }, coming_soon: { label: "Coming soon", color: "#FCFC62" }, hidden: { label: "Hidden", color: "#8A8D91" } };
 type CapNums = { id: number; left: number; total: number; units_sold: number; net_sales: number; margin: number; stock_value: number };
 type Restock = { id: number; item_id: number; qty: number; cost_per_piece: number; supplier: string | null; restock_date: string; pay_method_id: number | null; paid_by: string | null; note: string | null; receipt_path: string | null; voided_at: string | null; void_reason: string | null; created_at: string };
 type Adjust = { id: number; item_id: number; qty: number; cost_per_piece: number; reason: string; note: string | null; voided_at: string | null; void_reason: string | null; created_at: string };
@@ -37,7 +39,7 @@ export function Stock() {
     try {
       const sb = createClient();
       const [c, s, r, a, rf] = await Promise.all([
-        sb.from("inventory_items").select("id,name,color,price,start_qty,low_stock_at,cost_per_piece,archived_at,sort").order("sort").order("id"),
+        sb.from("inventory_items").select("id,name,color,price,start_qty,low_stock_at,cost_per_piece,archived_at,sort,shop_status,compare_at_price,description").order("sort").order("id"),
         sb.rpc("hq_summary", { p_from: null, p_to: null }),
         sb.from("stock_restocks").select("*").order("created_at", { ascending: false }).limit(500),
         sb.from("stock_adjustments").select("*").order("created_at", { ascending: false }).limit(500),
@@ -95,8 +97,8 @@ export function Stock() {
               return (
                 <tr key={c.id} className={cn("border-t border-line bg-panel", c.archived_at && "opacity-50")}>
                   <td className="p-3"><span className="flex items-center gap-2 font-extrabold"><CapIcon color={c.color} size={28} /> {c.name}
-                    {c.archived_at && <Badge color="#8A8D91">Archived</Badge>}{!c.archived_at && low && <Badge color="#FF6B6B">Low stock</Badge>}</span></td>
-                  <td className="p-3 text-right">{egp(c.price)}</td>
+                    {c.archived_at ? <Badge color="#8A8D91">Archived</Badge> : <Badge color={SHOP[c.shop_status]?.color}>{SHOP[c.shop_status]?.label}</Badge>}{!c.archived_at && low && <Badge color="#FF6B6B">Low stock</Badge>}</span></td>
+                  <td className="p-3 text-right">{c.compare_at_price && c.compare_at_price > c.price ? <s className="mr-1 text-muted">{egp(c.compare_at_price)}</s> : null}{egp(c.price)}</td>
                   <td className={cn("p-3 text-right", !Number(c.cost_per_piece) && "font-bold text-yellow")}>{Number(c.cost_per_piece) ? egp(c.cost_per_piece) : "not set"}</td>
                   <td className="p-3 text-right font-head text-lg">{x ? `${x.left} / ${x.total}` : "—"}</td>
                   <td className="p-3 text-right">{x?.units_sold ?? "—"}</td>
@@ -164,24 +166,28 @@ function CapSheet({ cap, caps, onClose, onDone }: { cap?: Cap; caps: Cap[]; onCl
   const [name, setName] = useState(cap?.name ?? ""); const [color, setColor] = useState(cap?.color ?? "#23427D");
   const [price, setPrice] = useState(String(cap?.price ?? 400)); const [cost, setCost] = useState(cap && Number(cap.cost_per_piece) ? String(cap.cost_per_piece) : "");
   const [low, setLow] = useState(String(cap?.low_stock_at ?? 3)); const [start, setStart] = useState("0");
+  const [shop, setShop] = useState<Cap["shop_status"]>(cap?.shop_status ?? "hidden");
+  const [was, setWas] = useState(cap?.compare_at_price ? String(cap.compare_at_price) : "");
+  const [desc, setDesc] = useState(cap?.description ?? "");
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
 
   async function save(archive?: boolean) {
     setError("");
     if (!name.trim()) return setError("Name is required.");
-    const p = Math.round(Number(price)), l = Math.round(Number(low)), s = Math.round(Number(start)), c = Number(cost);
-    if (!(p >= 0) || !(l >= 0) || (!cap && !(s >= 0)) || (cost !== "" && !(c >= 0))) return setError("Check the numbers.");
+    const p = Math.round(Number(price)), l = Math.round(Number(low)), s = Math.round(Number(start)), c = Number(cost), w = was === "" ? null : Math.round(Number(was));
+    if (!(p >= 0) || !(l >= 0) || (!cap && !(s >= 0)) || (cost !== "" && !(c >= 0)) || (w !== null && !(w >= 0))) return setError("Check the numbers.");
+    const shopFields = { shop_status: shop, compare_at_price: w, description: desc.trim() || null };
     setBusy(true);
     const sb = createClient();
     let id = cap?.id;
     if (cap) {
-      const patch: Record<string, unknown> = { name: name.trim(), color, price: p, low_stock_at: l };
+      const patch: Record<string, unknown> = { name: name.trim(), color, price: p, low_stock_at: l, ...shopFields };
       if (archive !== undefined) patch.archived_at = archive ? new Date().toISOString() : null;
       const { error: e } = await sb.from("inventory_items").update(patch).eq("id", cap.id);
       if (e) { setBusy(false); return setError(e.message); }
     } else {
       const sort = Math.max(0, ...caps.map((x) => x.sort)) + 1;
-      const { data, error: e } = await sb.from("inventory_items").insert({ name: name.trim(), color, price: p, low_stock_at: l, start_qty: s, sort }).select("id").single();
+      const { data, error: e } = await sb.from("inventory_items").insert({ name: name.trim(), color, price: p, low_stock_at: l, start_qty: s, sort, ...shopFields }).select("id").single();
       if (e || !data) { setBusy(false); return setError(e?.message ?? "Couldn't add."); }
       id = data.id;
     }
@@ -204,6 +210,20 @@ function CapSheet({ cap, caps, onClose, onDone }: { cap?: Cap; caps: Cap[]; onCl
       </div>
       {!cap && <p className="mt-1.5 text-xs text-muted">Pieces you buy from now on: use Restock, so the expense is logged too.</p>}
       {cap && <p className="mt-1.5 text-xs text-muted">Changing the cost per piece also fixes entries that had no cost. Past sales with a cost keep theirs.</p>}
+      <div className="mt-5 border-t-2 border-line pt-3">
+        <h3 className="font-head text-lg">On the website</h3>
+        <div className="mt-2 grid grid-cols-3 gap-1.5">
+          {(Object.keys(SHOP) as Cap["shop_status"][]).map((k) => (
+            <button key={k} type="button" onClick={() => setShop(k)} className={cn("rounded-xl border-2 py-2 text-sm font-extrabold", shop === k ? "border-light bg-light text-ink" : "border-line bg-panel-2")}>{SHOP[k].label}</button>
+          ))}
+        </div>
+        <p className="mt-1 text-xs text-muted">{shop === "live" ? "Shown with its price; people can pre-order it." : shop === "coming_soon" ? "Shown as “coming soon”: people can reserve it, price TBA." : "Not on the website."}</p>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label htmlFor="swas">“Was” price (EGP)</Label><Input id="swas" type="number" min={0} value={was} onChange={(e) => setWas(e.target.value)} placeholder="e.g. 800" /></div>
+        </div>
+        <p className="mt-1 text-xs text-muted">Shown crossed out next to the price, with the % off. Leave empty for no sale.</p>
+        <Label htmlFor="sdesc">Description</Label><Textarea id="sdesc" value={desc} maxLength={300} onChange={(e) => setDesc(e.target.value)} placeholder="Shown on the coming-soon card" />
+      </div>
       <Label htmlFor="scol">Color</Label>
       <div className="flex items-center gap-3"><input id="scol" type="color" value={color} onChange={(e) => setColor(e.target.value.toUpperCase())} className="h-11 w-16 cursor-pointer rounded-xl border-2 border-line bg-panel-2" /><CapIcon color={color} size={52} /></div>
       {error && <p role="alert" className="mt-3 font-bold text-bad">{error}</p>}

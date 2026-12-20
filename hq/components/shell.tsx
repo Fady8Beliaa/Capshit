@@ -3,9 +3,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  LayoutDashboard, ShoppingBag, Boxes, Wallet, KanbanSquare, FileBarChart, Users, History, Settings, LogOut, Menu, X, Store, KeyRound,
+  LayoutDashboard, ShoppingBag, ClipboardList, Boxes, Wallet, KanbanSquare, FileBarChart, Users, History, Settings, LogOut, Menu, X, Store, KeyRound,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
+import { Bell } from "@/components/bell";
 import { signOut } from "@/app/login/actions";
 import { cn } from "@/lib/utils";
 import type { Me } from "@/lib/types";
@@ -14,6 +15,7 @@ type NavItem = { href: string; label: string; icon: React.ElementType; admin?: b
 const NAV: NavItem[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/cashier", label: "Cashier", icon: ShoppingBag },
+  { href: "/preorders", label: "Pre-orders", icon: ClipboardList, admin: true },
   { href: "/stock", label: "Stock", icon: Boxes, admin: true },
   { href: "/money", label: "Money", icon: Wallet, admin: true },
   { href: "/pipeline", label: "Pipeline", icon: KanbanSquare, admin: true },
@@ -93,7 +95,7 @@ export function Shell({ me, siteUrl, children }: { me: Me; siteUrl: string; chil
       {/* phone top bar + menu */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b-2 border-line bg-ink/95 px-4 py-3 backdrop-blur lg:hidden">
         <Link href="/"><Brand small /></Link>
-        <button onClick={() => setOpen(true)} className="rounded-xl border-2 border-line p-2" aria-label="Open menu"><Menu size={20} /></button>
+        <div className="flex items-center gap-2"><Bell /><button onClick={() => setOpen(true)} className="rounded-xl border-2 border-line p-2" aria-label="Open menu"><Menu size={20} /></button></div>
       </header>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal>
@@ -108,7 +110,7 @@ export function Shell({ me, siteUrl, children }: { me: Me; siteUrl: string; chil
       )}
 
       <div className="min-w-0">
-        <div className="hidden items-center justify-end border-b-2 border-line px-6 py-3 lg:flex">{who}</div>
+        <div className="hidden items-center justify-end gap-4 border-b-2 border-line px-6 py-3 lg:flex"><Bell />{who}</div>
         <main className={cn("mx-auto w-full px-4 py-5 sm:px-6", path.startsWith("/pipeline") ? "max-w-none" : "max-w-6xl")}>{children}</main>
       </div>
     </div>
