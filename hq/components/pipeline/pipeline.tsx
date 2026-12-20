@@ -1,8 +1,8 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { DndContext, PointerSensor, TouchSensor, KeyboardSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { CalendarClock, Plus, Settings2 } from "lucide-react";
+import { DndContext, DragOverlay, PointerSensor, TouchSensor, KeyboardSensor, pointerWithin, rectIntersection, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
+import { CalendarClock, ChevronLeft, ChevronRight, Plus, Settings2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { loadRefs, type Refs } from "@/lib/admin-data";
 import { cairoDay, cn, egp, niceDay } from "@/lib/utils";
@@ -24,6 +24,14 @@ export function Pipeline() {
   const [error, setError] = useState(""); const [toast, setToast] = useState("");
   const [sheet, setSheet] = useState<{ kind: "lead" | "new" | "lost" | "stages"; lead?: Lead; to?: Stage } | null>(null);
   const [n, setN] = useState(0);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState<Lead | null>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const measure = useCallback(() => {
+    const el = boardRef.current; if (!el) return;
+    setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  }, []);
+  const slide = (dir: 1 | -1) => boardRef.current?.scrollBy({ left: dir * 276, behavior: "smooth" });
 
   const load = useCallback(async () => {
     try {
@@ -46,6 +54,11 @@ export function Pipeline() {
   }, []);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    measure();
+    addEventListener("resize", measure);
+    return () => removeEventListener("resize", measure);
+  }, [measure, stages, boardId]);
 
   const open = (s: NonNullable<typeof sheet>) => { setN((x) => x + 1); setSheet(s); };
   const done = (m: string) => { setSheet(null); setToast(m); setTimeout(() => setToast(""), 3500); load(); };
@@ -78,6 +91,9 @@ export function Pipeline() {
     if (e) { setError(e.message); load(); } else load();
   }
 
+  // a card lands in the column under the pointer (keyboard dragging has no pointer: fall back to overlap)
+  const collision: CollisionDetection = (args) => { const hit = pointerWithin(args); return hit.length ? hit : rectIntersection(args); };
+
   // what screen readers hear while dragging: names, not ids
   const leadName = (id: string | number) => leads.find((l) => `lead-${l.id}` === id)?.name ?? "Card";
   const stageName = (id?: string | number) => cols.find((c) => `stage-${c.id}` === id)?.name ?? "no stage";
@@ -88,7 +104,9 @@ export function Pipeline() {
     onDragCancel: ({ active }: { active: { id: string | number } }) => `${leadName(active.id)} put back.`,
   };
 
+  function onDragStart(ev: DragStartEvent) { setDragging(leads.find((l) => `lead-${l.id}` === ev.active.id) ?? null); }
   function onDragEnd(ev: DragEndEvent) {
+    setDragging(null);
     const lead = leads.find((l) => `lead-${l.id}` === ev.active.id);
     const to = cols.find((c) => `stage-${c.id}` === ev.over?.id);
     if (lead && to) move(lead, to);
@@ -110,14 +128,23 @@ export function Pipeline() {
         ))}
       </div>
 
-      <DndContext sensors={sensors} onDragEnd={onDragEnd} accessibility={{ announcements, screenReaderInstructions: { draggable: "Press space to pick up a card, arrow keys to move it, space to drop it, Escape to cancel." } }}>
-        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0">
+      <div className="mb-2 hidden items-center justify-end gap-2 sm:flex">
+        <span className="mr-auto text-xs text-muted">{cols.length} stages{edges.right || edges.left ? " · scroll sideways or use the arrows" : ""}</span>
+        <Button size="sm" variant="outline" onClick={() => slide(-1)} disabled={!edges.left} aria-label="Scroll the board left"><ChevronLeft size={18} /></Button>
+        <Button size="sm" variant="outline" onClick={() => slide(1)} disabled={!edges.right} aria-label="Scroll the board right"><ChevronRight size={18} /></Button>
+      </div>
+      <DndContext sensors={sensors} collisionDetection={collision} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)} accessibility={{ announcements, screenReaderInstructions: { draggable: "Press space to pick up a card, arrow keys to move it, space to drop it, Escape to cancel." } }}>
+        <div ref={boardRef} onScroll={measure} className="board-scroll -mx-4 flex gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
           {cols.map((c) => (
             <Column key={c.id} stage={c} leads={boardLeads.filter((l) => l.stage_id === c.id)} today={today} refs={refs} tagMap={tagMap}
               onOpen={(l) => open({ kind: "lead", lead: l })} />
           ))}
           {!cols.length && <p className="text-muted">This board has no stages yet. Open “Stages & boards”.</p>}
         </div>
+        {/* the card you're dragging floats above the board, so the board doesn't grow and run away while it scrolls */}
+        <DragOverlay dropAnimation={null}>
+          {dragging && <CardBody lead={dragging} today={today} refs={refs} tags={tagMap.get(dragging.id) ?? []} className="rotate-2 cursor-grabbing border-yellow shadow-2xl" />}
+        </DragOverlay>
       </DndContext>
       <p className="text-xs text-muted">Drag a card to move it (on a phone: press and hold, then drag). Or open a card and pick the stage there.</p>
 
@@ -134,14 +161,14 @@ function Column({ stage, leads, today, refs, tagMap, onOpen }: { stage: Stage; l
   const { setNodeRef, isOver } = useDroppable({ id: `stage-${stage.id}` });
   const value = leads.reduce((t, l) => t + Number(l.quoted_value ?? 0), 0);
   return (
-    <div ref={setNodeRef} className={cn("flex w-72 shrink-0 flex-col rounded-2xl border-2 bg-panel p-2.5", isOver ? "border-yellow" : "border-line")}>
+    <div ref={setNodeRef} className={cn("flex w-64 shrink-0 flex-col rounded-2xl border-2 bg-panel p-2.5", isOver ? "border-yellow" : "border-line")}>
       <div className="mb-2 flex items-center gap-2 px-1">
         <span className="h-3 w-3 rounded-full" style={{ background: stage.color ?? "#8A8D91" }} />
         <span className="font-head">{stage.name}</span>
         {stage.outcome !== "open" && <span className={cn("rounded px-1.5 text-[10px] font-extrabold", stage.outcome === "won" ? "bg-good text-ink" : "bg-bad text-ink")}>{stage.outcome.toUpperCase()}</span>}
         <span className="ml-auto text-xs font-bold text-muted">{leads.length}{value ? ` · ${egp(value)}` : ""}</span>
       </div>
-      <div className="flex min-h-24 flex-col gap-2">
+      <div className="flex min-h-44 flex-col gap-2">
         {leads.map((l) => <LeadCard key={l.id} lead={l} today={today} refs={refs} tags={tagMap.get(l.id) ?? []} onOpen={() => onOpen(l)} />)}
       </div>
     </div>
@@ -149,13 +176,19 @@ function Column({ stage, leads, today, refs, tagMap, onOpen }: { stage: Stage; l
 }
 
 function LeadCard({ lead, today, refs, tags, onOpen }: { lead: Lead; today: string; refs: Refs | null; tags: number[]; onOpen: () => void }) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: `lead-${lead.id}` });
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `lead-${lead.id}` });
+  return (
+    <div ref={setNodeRef} {...listeners} {...attributes} onClick={onOpen} className={cn("touch-manipulation", isDragging && "opacity-30")}>
+      <CardBody lead={lead} today={today} refs={refs} tags={tags} className="cursor-grab active:cursor-grabbing" />
+    </div>
+  );
+}
+
+function CardBody({ lead, today, refs, tags, className }: { lead: Lead; today: string; refs: Refs | null; tags: number[]; className?: string }) {
   const overdue = !!lead.follow_up_on && lead.follow_up_on < today;
   const owner = refs?.members.find((m) => m.id === lead.owner_id);
   return (
-    <div ref={setNodeRef} {...listeners} {...attributes} onClick={onOpen}
-      style={transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined}
-      className={cn("cursor-grab touch-manipulation rounded-xl border-2 bg-panel-2 p-3 text-sm active:cursor-grabbing", overdue ? "border-bad" : "border-line", isDragging && "z-50 opacity-90 shadow-2xl")}>
+    <div className={cn("rounded-xl border-2 bg-panel-2 p-3 text-sm", overdue ? "border-bad" : "border-line", className)}>
       <div className="flex items-start gap-2">
         <span className="min-w-0 flex-1 font-extrabold">{lead.name}</span>
         {lead.quoted_value != null && <span className="font-head text-yellow">{egp(lead.quoted_value)}</span>}

@@ -82,7 +82,7 @@ export function Shell({ me, siteUrl, children }: { me: Me; siteUrl: string; chil
   );
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[250px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
       {/* desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r-2 border-line bg-panel p-4 lg:flex">
         <Link href="/"><Brand small /></Link>
@@ -109,7 +109,7 @@ export function Shell({ me, siteUrl, children }: { me: Me; siteUrl: string; chil
 
       <div className="min-w-0">
         <div className="hidden items-center justify-end border-b-2 border-line px-6 py-3 lg:flex">{who}</div>
-        <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">{children}</main>
+        <main className={cn("mx-auto w-full px-4 py-5 sm:px-6", path.startsWith("/pipeline") ? "max-w-none" : "max-w-6xl")}>{children}</main>
       </div>
     </div>
   );
