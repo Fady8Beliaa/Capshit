@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/field";
 
-type S = { preorders_open: string; promo_pct: string; xmas_drop_date: string; notify_big_expense_egp: string };
+type S = { preorders_open: string; promo_pct: string; xmas_drop_date: string; notify_big_expense_egp: string; new_codes_enabled: string };
 
 /** The website's shop switches. Saved one by one through hq_set_setting (admins, these 4 keys only). */
 export function ShopSettings() {
@@ -18,7 +18,7 @@ export function ShopSettings() {
   useEffect(() => {
     createClient().rpc("hq_shop_settings").then(({ data, error }) => {
       if (error || data?.status !== "ok") return setMsg({ ok: false, text: error?.message ?? "Admins only." });
-      const v = { preorders_open: data.preorders_open, promo_pct: data.promo_pct, xmas_drop_date: data.xmas_drop_date, notify_big_expense_egp: data.notify_big_expense_egp };
+      const v = { preorders_open: data.preorders_open, promo_pct: data.promo_pct, xmas_drop_date: data.xmas_drop_date, notify_big_expense_egp: data.notify_big_expense_egp, new_codes_enabled: data.new_codes_enabled ?? "true" };
       setS(v); setSaved(v);
     });
   }, []);
@@ -42,16 +42,23 @@ export function ShopSettings() {
 
   if (!s) return <Card className="mb-4"><p className="text-muted">{msg?.text ?? "Loading shop settings…"}</p></Card>;
   const open = s.preorders_open === "true";
+  const newCodes = s.new_codes_enabled === "true";
   const dirty = saved && (Object.keys(s) as (keyof S)[]).some((k) => s[k] !== saved[k]);
   return (
     <Card className="mb-4 border-yellow/60">
       <h2 className="font-head text-xl">Website shop</h2>
       <p className="mb-3 text-sm text-muted">What the homepage does. Prices, “was” prices and which caps show are set per cap in Stock.</p>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => save({ preorders_open: open ? "false" : "true" })} disabled={busy} aria-pressed={open}
+        <button type="button" onClick={() => save({ preorders_open: open ? "false" : "true" })} disabled={busy} aria-pressed={open} data-k="preorders"
           className={cn("rounded-xl border-2 px-4 py-2.5 font-extrabold", open ? "border-good bg-good/20 text-good" : "border-bad bg-bad/15 text-bad")}>
           {open ? "● Pre-orders OPEN" : "● Pre-orders CLOSED"}</button>
         <span className="text-sm text-muted">Tap to {open ? "close" : "open"} the checkout on the website.</span>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => save({ new_codes_enabled: newCodes ? "false" : "true" })} disabled={busy} aria-pressed={newCodes}
+          className={cn("rounded-xl border-2 px-4 py-2.5 font-extrabold", newCodes ? "border-good bg-good/20 text-good" : "border-line bg-panel-2 text-white")}>
+          {newCodes ? "🎟 New game codes: ON" : "🎟 New game codes: OFF"}</button>
+        <span className="text-sm text-muted">{newCodes ? "People can still win new HIT- codes." : "Nobody can win a new code. Codes already won still work everywhere."}</span>
       </div>
       <div className="mt-2 grid gap-3 sm:grid-cols-3">
         <div><Label htmlFor="ppct">{LABEL.promo_pct}</Label><Input id="ppct" type="number" min={0} max={90} value={s.promo_pct} onChange={(e) => setS({ ...s, promo_pct: e.target.value })} />
@@ -70,5 +77,5 @@ export function ShopSettings() {
 }
 
 const LABEL: Record<keyof S, string> = {
-  preorders_open: "Pre-orders", promo_pct: "Game code discount (%)", xmas_drop_date: "Xmas drop date", notify_big_expense_egp: "Big expense alert (EGP)",
+  preorders_open: "Pre-orders", new_codes_enabled: "New game codes", promo_pct: "Game code discount (%)", xmas_drop_date: "Xmas drop date", notify_big_expense_egp: "Big expense alert (EGP)",
 };

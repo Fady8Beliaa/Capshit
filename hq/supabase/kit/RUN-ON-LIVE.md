@@ -50,3 +50,11 @@ The new homepage and HQ's Pre-orders page and bell need these. Run them in order
 Tested on the live-shaped copy: safe to run twice. `20` sets every 400 EGP cap's “was” price to 800 (the launch sale) and adds the Xmas cap; nothing else changes.
 
 After this, in HQ: **Settings → Website shop** (pre-orders open, game-code %, Xmas countdown date), and **Stock → Edit** on each cap for what the website shows.
+
+## No new game codes (run after 20–22)
+
+| # | File | What you should see |
+|---|---|---|
+| 1 | `23-no-new-codes.sql` | `no new codes · 200 · <won> · <still usable>` |
+
+Nobody can win a new code after this. Codes already won keep working on the website, at /staff, in the HQ Cashier and at pre-order pickup. Nothing about the codes changes. Switch it in HQ → Settings → Website shop.
