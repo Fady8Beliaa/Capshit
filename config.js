@@ -36,5 +36,5 @@ window.CAPSHIT_CONFIG = {
   HYPE_MIN_WINNERS: 5,       // show "🏆 X people already won one" once at least this many really won
 
   // Staff app (HQ). Paste its Vercel address to show an "Open HQ" button on /staff, /dashboard and /inventory.
-  HQ_URL: "",                // e.g. "https://capshit-hq.vercel.app"
+  HQ_URL: "https://capshit-hq.vercel.app",
 };
