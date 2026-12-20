@@ -82,7 +82,7 @@
   });
 
   // ---------- marker scribble under a few words ----------
-  document.querySelectorAll('.lead b, .manifesto h3').forEach((el, i) => { if (i < 2) el.classList.add('mess-scribble'); });
+  document.querySelectorAll('.lead b').forEach((el, i) => { if (i < 2) el.classList.add('mess-scribble'); });
 
   // ---------- wiggle a couple of random stickers ----------
   [...document.querySelectorAll('.taglist .sticker, .poster .sticker')].sort(() => Math.random() - .5).slice(0, 2)
