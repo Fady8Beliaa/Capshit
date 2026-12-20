@@ -73,6 +73,16 @@
       "source": "/hq/:path*",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/inventory",
+      "destination": "https://capshit-hq.vercel.app/cashier",
+      "permanent": false
+    },
+    {
+      "source": "/inventory.html",
+      "destination": "https://capshit-hq.vercel.app/cashier",
+      "permanent": false
     }
   ]
 }

@@ -1,9 +1,11 @@
-// ===== cap'S,hit — top bar for the staff tools (staff, dashboard, inventory) =====
+// ===== cap'S,hit — top bar for the staff tools (staff, dashboard, inventory when it is on) =====
 // Usage: <script src="staff-nav.js" defer></script>
 (() => {
   const here = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   const links = [['./', '🏠', 'Home', 'Home', ''], ['staff.html', '🧾', 'Stand', 'Stand', 'staff'],
                  ['dashboard.html', '📊', 'Dashboard', 'Dash', 'dashboard'], ['inventory.html', '📦', 'Inventory', 'Stock', 'inventory']];
+  // the old /inventory page is off while sales go through HQ (config.js → INVENTORY_PAGE)
+  if ((window.CAPSHIT_CONFIG || {}).INVENTORY_PAGE === false) links.splice(links.findIndex((l) => l[4] === 'inventory'), 1);
   // HQ button: shows only once HQ_URL is set in config.js
   const hq = ((window.CAPSHIT_CONFIG || {}).HQ_URL || '').trim();
   if (/^https:\/\//.test(hq)) links.push([hq, '🚀', 'Open HQ', 'HQ', 'hq']);

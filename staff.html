@@ -75,8 +75,13 @@
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-8px 0 22px">
       <a class="btn blue" href="dashboard.html" style="text-align:center;text-decoration:none;font-size:16px;padding:11px;margin:0">📊 DASHBOARD</a>
-      <a class="btn blue" href="inventory.html" style="text-align:center;text-decoration:none;font-size:16px;padding:11px;margin:0">📦 INVENTORY</a>
+      <a class="btn blue" id="invBtn" href="inventory.html" style="text-align:center;text-decoration:none;font-size:16px;padding:11px;margin:0">📦 INVENTORY</a>
     </div>
+    <script>
+      // while the old inventory page is off (config.js → INVENTORY_PAGE), this button opens the HQ Cashier
+      (() => { const C = window.CAPSHIT_CONFIG || {}, a = document.getElementById('invBtn');
+        if (C.INVENTORY_PAGE === false && /^https:\/\//.test(C.HQ_URL || '')) { a.href = C.HQ_URL.replace(/\/$/, '') + '/cashier'; a.textContent = '🚀 HQ CASHIER'; } })();
+    </script>
 
     <label for="code">Customer's code</label>
     <input id="code" placeholder="HIT-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">

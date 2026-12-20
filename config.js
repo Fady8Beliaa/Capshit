@@ -37,4 +37,5 @@ window.CAPSHIT_CONFIG = {
 
   // Staff app (HQ). Paste its Vercel address to show an "Open HQ" button on /staff, /dashboard and /inventory.
   HQ_URL: "https://capshit-hq.vercel.app",
+  INVENTORY_PAGE: false,     // old PIN /inventory page. false = hidden (sales go through HQ). To bring it back: set true AND remove the two /inventory redirects in vercel.json.
 };
