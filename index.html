@@ -2,749 +2,787 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#23427D">
-<title>cap'S,hit — Catch the HITs. Dodge the SHIT.</title>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
-<meta name="claude:search" content="A 90-second arcade catcher game site for a cap brand. Players drag a cartoon head to catch falling caps and dodge corporate junk like ties and briefcases, and winners claim a unique pre-order promo code. Bold blue and yellow sticker-style look, mobile-first.">
-<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
-<meta name="description" content="Play 90 seconds. Catch the HITs, dodge the corporate SHIT. Win a pre-order code for the next cap'S,hit drop.">
-<meta property="og:title" content="cap'S,hit — Hit or Shit?">
-<meta property="og:description" content="Catch the HITs. Dodge the SHIT. Win a pre-order code.">
+<title>cap'S,hit · wear your bad influence</title>
+<meta name="description" content="Caps for people who'd rather have a good time than behave. Pre-orders are open, and the Xmas edition is dropping soon.">
+<meta property="og:title" content="cap'S,hit · pre-orders are open">
+<meta property="og:description" content="Caps for people who'd rather have a good time than behave. Xmas edition dropping soon.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cap'S,hit">
-<meta property="og:image" content="https://raw.githubusercontent.com/Fady8Beliaa/Capshit/main/og-image-evergreen.png">
-<meta property="og:image:type" content="image/png">
+<meta property="og:image" content="https://raw.githubusercontent.com/Fady8Beliaa/Capshit/main/assets/og-image-preorders.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="cap'S,hit: Head's Up. Standards Down.">
+<meta property="og:image:alt" content="cap'S,hit: Head's Up. Standards Down. Pre-orders open, 50% off.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://raw.githubusercontent.com/Fady8Beliaa/Capshit/main/og-image-evergreen.png">
-<meta name="twitter:title" content="cap'S,hit — Hit or Shit?">
-<meta name="twitter:description" content="Catch the HITs. Dodge the SHIT. Win a pre-order code.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/Fady8Beliaa/Capshit/main/assets/og-image-preorders.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo-black@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/800.css">
 <script src="config.js"></script>
-<script src="nav.js" defer></script>
-<script src="mess.js" defer></script>
-<script src="snow.js" defer></script>
 <style>
-  :root{
-    --blue:#23427D; --light:#A6CFD5; --yellow:#FCFC62; --black:#070707; --white:#fff;
-    --head:'Archivo Black', 'Arial Black', Impact, sans-serif;
-    --body:'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;background:var(--blue);color:var(--white);font-family:var(--body);overscroll-behavior:none}
-  body{overflow-x:hidden}
-  .screen{display:none;min-height:100dvh;position:relative}
-  .screen.on{display:block}
-  .wrap{max-width:520px;margin:0 auto;padding:28px 22px calc(40px + env(safe-area-inset-bottom))}
+:root{
+  --blue:#23427D; --blue2:#1b3466; --yellow:#FCFC62; --light:#A6CFD5; --black:#070707; --white:#fff; --red:#B23A3A;
+  --head:'Archivo Black','Arial Black',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,sans-serif;
+  --r:18px; --shadow:6px 6px 0 var(--black);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{font-family:var(--body);color:var(--black);background:var(--light);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.h{font-family:var(--head);text-transform:lowercase;letter-spacing:-.01em;line-height:.95}
+.btn{display:inline-flex;align-items:center;gap:10px;border:3px solid var(--black);border-radius:14px;padding:14px 22px;
+  font-family:var(--head);font-size:18px;text-transform:lowercase;text-decoration:none;background:var(--yellow);color:var(--black);
+  box-shadow:4px 4px 0 var(--black);transition:transform .12s, box-shadow .12s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--black)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--black)}
+.btn.ghost{background:transparent;color:var(--white);border-color:var(--white);box-shadow:4px 4px 0 var(--yellow)}
+.btn.blue{background:var(--blue);color:var(--white)}
+.btn.small{font-size:15px;padding:10px 14px;border-radius:12px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.tag{display:inline-block;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:2px solid currentColor}
 
-  /* type */
-  .eyebrow{font:800 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--light)}
-  .logo{font-family:var(--head);color:var(--yellow);font-size:clamp(54px,17vw,104px);line-height:.9;transform:rotate(-7deg);transform-origin:left;margin:46px 0 34px;letter-spacing:-.02em;white-space:nowrap}
-  .logo .s{display:inline-block;position:relative;text-shadow:3px 0 0 var(--light),-3px 0 0 #000;animation:glitch 2.4s infinite steps(1)}
-  @keyframes glitch{0%,86%,100%{transform:none}88%{transform:translate(3px,-2px) skewX(-12deg)}92%{transform:translate(-3px,1px)}95%{transform:translate(2px,2px) skewX(8deg)}}
-  h1,h2{font-family:var(--head);line-height:.95;letter-spacing:-.01em}
-  h2.shout{font-size:clamp(44px,13vw,68px);color:var(--yellow);transform:rotate(-4deg);margin:18px 0 18px}
-  p.lead{font-size:18px;line-height:1.4;margin-bottom:18px}
-  .muted{color:var(--light)}
+/* ---------- strip ---------- */
+.strip{background:var(--yellow);border-bottom:3px solid var(--black);overflow:hidden;white-space:nowrap;position:relative;z-index:31}
+.strip-track{display:inline-flex;gap:0;animation:marquee 38s linear infinite;padding:9px 0}
+.strip:hover .strip-track{animation-play-state:paused}
+.strip span{font-family:var(--head);font-size:15px;text-transform:lowercase;padding:0 18px}
+.strip span::after{content:"✦";margin-left:36px;color:var(--blue)}
+@keyframes marquee{to{transform:translateX(-50%)}}
 
-  /* yellow blob like the moodboard */
-  .wrap{position:relative}
-  .dot{position:absolute;right:22px;bottom:-10px;width:120px;height:120px;border-radius:50%;background:var(--yellow);pointer-events:none}
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:30;background:var(--blue);border-bottom:3px solid var(--black)}
+.nav{display:flex;align-items:center;gap:18px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--yellow)}
+.logo img{width:40px;height:40px;border-radius:50%;border:2px solid var(--black);background:#fff;transform:rotate(-8deg)}
+.logo b{font-family:var(--head);font-size:24px;letter-spacing:-.02em}
+.links{display:flex;gap:4px;margin-left:auto}
+.links a{color:#fff;text-decoration:none;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;border-radius:10px}
+.links a:hover{background:rgba(255,255,255,.12)}
+.icon-btn{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;border:2px solid var(--black);
+  background:var(--yellow);box-shadow:3px 3px 0 var(--black)}
+.icon-btn svg{width:24px;height:24px}
+.badge{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font:800 12px var(--body);
+  display:grid;place-items:center;padding:0 6px;border:2px solid var(--black);transform:scale(0);transition:transform .2s}
+.badge.on{transform:scale(1)}
+.bump{animation:bump .45s}
+@keyframes bump{30%{transform:scale(1.25) rotate(-8deg)}60%{transform:scale(.92)}}
+.ig{background:transparent;border-color:rgba(255,255,255,.4);box-shadow:none;color:#fff}
+.menu-btn{display:none}
+@media (max-width:820px){
+  .links{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--blue);border-bottom:3px solid var(--black);padding:10px 16px 16px}
+  .links.open{display:flex}
+  .menu-btn{display:grid;margin-left:auto;background:transparent;border-color:rgba(255,255,255,.4);box-shadow:none;color:#fff}
+  .ig{display:none}
+}
 
-  /* stickers */
-  .sticker{display:inline-block;background:var(--white);color:var(--black);border:3px solid var(--black);border-radius:10px;padding:6px 10px;font:800 14px/1.1 var(--body);transform:rotate(-3deg);box-shadow:4px 4px 0 var(--black)}
-  .sticker.y{background:var(--yellow)}
-  .sticker.b{background:var(--light)}
+/* ---------- hero ---------- */
+.hero{background:var(--blue);color:#fff;position:relative;overflow:hidden;border-bottom:3px solid var(--black)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;min-height:min(640px,calc(100svh - 110px));padding-top:40px;padding-bottom:60px;position:relative;z-index:2}
+.hero h1{font-size:clamp(52px,8.6vw,118px);color:var(--yellow);transform:rotate(-2deg);text-shadow:5px 5px 0 var(--black)}
+.hero h1 .w{color:#fff}
+.hero p.lead{font-size:clamp(17px,1.8vw,21px);line-height:1.5;max-width:520px;margin:26px 0 30px;color:#dfe9f5}
+.hero .ctas{display:flex;gap:14px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;margin-bottom:20px;background:var(--black);color:var(--yellow);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.dot{width:9px;height:9px;border-radius:50%;background:#58e07e;box-shadow:0 0 0 0 rgba(88,224,126,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(88,224,126,0)}100%{box-shadow:0 0 0 0 rgba(88,224,126,0)}}
+.stage{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center}
+.stage .disc{position:absolute;inset:6%;border-radius:50%;background:var(--yellow);border:3px solid var(--black);box-shadow:10px 10px 0 var(--black)}
+.stage .mark{position:absolute;width:62%;left:19%;top:13%;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.25));animation:float 6s ease-in-out infinite}
+.stage .capA,.stage .capB{position:absolute;filter:drop-shadow(5px 6px 0 var(--black))}
+.stage .capA{width:52%;left:-4%;bottom:2%;transform:rotate(-14deg);animation:float 7s ease-in-out infinite reverse}
+.stage .capB{width:44%;right:-6%;top:2%;transform:rotate(16deg) scaleX(-1);animation:float 8s ease-in-out infinite}
+.stage .st{position:absolute;width:28%;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35))}
+@keyframes float{50%{translate:0 -12px}}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;text-align:left;padding-top:28px}.stage{max-width:380px}}
+.snow{position:absolute;inset:0;pointer-events:none;z-index:1}
 
-  .rules{list-style:none;margin:6px 0 22px;display:grid;gap:10px}
-  .rules li{background:var(--black);border-radius:12px;padding:12px 14px;font-weight:600;display:flex;gap:12px;align-items:center}
-  .rules li b{color:var(--yellow)}
-  .rules .ico{font-size:24px;width:30px;text-align:center}
+/* ---------- sections ---------- */
+section{padding:90px 0;position:relative}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+.sec-head h2{font-size:clamp(40px,6vw,72px)}
+.sec-head p{max-width:440px;font-size:17px;line-height:1.5}
+.kicker{font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px;display:block}
 
-  .btn{appearance:none;border:3px solid var(--black);background:var(--yellow);color:var(--black);font-family:var(--head);font-size:26px;letter-spacing:.02em;padding:18px 22px;border-radius:14px;width:100%;box-shadow:6px 6px 0 var(--black);cursor:pointer;transition:transform .08s, box-shadow .08s}
-  .btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--black)}
-  .btn.ghost{background:transparent;color:var(--white);border-color:var(--white);box-shadow:none;font-size:18px;padding:14px}
-  .btn[disabled]{opacity:.6}
-  .row{display:flex;gap:12px}
-  .row .btn{flex:1}
+/* lineup */
+#lineup{background:var(--light)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
+.card{background:#fff;border:3px solid var(--black);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}
+.card:hover{transform:translateY(-4px) rotate(-.4deg)}
+.card .pic{aspect-ratio:1.15;display:grid;place-items:center;position:relative;border-bottom:3px solid var(--black);overflow:hidden}
+.card .pic svg{width:78%;filter:drop-shadow(6px 7px 0 rgba(0,0,0,.28));transition:transform .3s}
+.card:hover .pic svg{transform:rotate(-6deg) scale(1.04)}
+.card .pic .ribbon{position:absolute;top:14px;left:14px;background:var(--black);color:var(--yellow);font:800 11px var(--body);letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-family:var(--head);font-size:24px;text-transform:lowercase}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+.price{font-family:var(--head);font-size:22px}
+.price small{font:600 13px var(--body);opacity:.6}
+.price .was{font:600 16px var(--body);opacity:.5;text-decoration-thickness:2px;margin-right:2px}
+.card .pic .sale{position:absolute;top:14px;right:14px;background:var(--red);color:#fff;font:20px var(--head);padding:8px 10px;border-radius:12px;border:3px solid var(--black);transform:rotate(8deg);box-shadow:3px 3px 0 var(--black)}
+.saved{background:var(--yellow);border:2px solid var(--black);border-radius:10px;padding:8px 10px;font-weight:800;font-size:14px;margin-top:10px}
+.card .desc{font-size:14px;line-height:1.45;opacity:.75}
+.card.soon{background:var(--black);color:#fff}
+.card.soon .pic{background:radial-gradient(circle at 50% 45%,#2a2a2a,#070707)}
+.card.soon .pic svg{filter:drop-shadow(0 0 22px rgba(252,252,98,.35)) brightness(.18);}
+.card.soon .q{position:absolute;font:120px var(--head);color:var(--yellow);text-shadow:4px 4px 0 var(--red)}
+.loading-card{height:380px;border-radius:22px;border:3px dashed rgba(0,0,0,.25);animation:shimmer 1.2s infinite alternate}
+@keyframes shimmer{to{opacity:.4}}
 
-  .counter{margin:16px 0 0;text-align:center;font-weight:800}
-  .counter .n{color:var(--yellow);font-family:var(--head);font-size:22px}
-  .hype{display:grid;gap:8px;justify-items:center}
-  .hype-main{background:var(--black);color:var(--yellow);font-family:var(--head);font-size:20px;padding:9px 16px;border-radius:12px;box-shadow:4px 4px 0 var(--light)}
-  .hype-main.low{background:var(--yellow);color:var(--black);box-shadow:4px 4px 0 var(--black);animation:hype-pulse 1.4s ease-in-out infinite}
-  .hype-sub{font-weight:800;color:#fff}
-  .hype-sub b{color:var(--yellow);font-family:var(--head)}
-  @keyframes hype-pulse{50%{transform:scale(1.05)}}
-  .hype-toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:45;translate:-50% 140%;opacity:0;
-    background:var(--yellow);color:var(--black);border:3px solid var(--black);box-shadow:5px 5px 0 var(--black);border-radius:14px;
-    padding:12px 16px;font:800 16px var(--body);white-space:nowrap;transition:translate .3s cubic-bezier(.2,1.4,.4,1),opacity .3s;rotate:-2deg;pointer-events:none}
-  .hype-toast.on{translate:-50% 0;opacity:1}
-  body.focus .hype-toast{display:none}
-  @media (prefers-reduced-motion:reduce){.hype-main.low{animation:none}.hype-toast{transition:none}}
+/* xmas */
+#xmas{background:var(--black);color:#fff;overflow:hidden}
+#xmas .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+#xmas h2{font-size:clamp(52px,8vw,110px);color:var(--yellow)}
+#xmas h2 em{font-style:normal;color:#fff;-webkit-text-stroke:2px var(--yellow);color:transparent}
+#xmas p{font-size:18px;line-height:1.55;color:#cfd6df;max-width:480px;margin:20px 0 26px}
+.count{display:flex;gap:10px;margin:6px 0 26px}
+.count div{background:var(--blue);border:3px solid var(--yellow);border-radius:14px;min-width:74px;padding:10px 8px;text-align:center}
+.count b{display:block;font:34px var(--head);color:var(--yellow)}
+.count span{font:800 11px var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.gift{position:relative;aspect-ratio:1;max-width:460px;justify-self:center;width:100%}
+.gift .box{position:absolute;inset:18% 12% 6%;background:var(--red);border:3px solid var(--black);border-radius:18px;box-shadow:10px 10px 0 var(--yellow);display:grid;place-items:center;overflow:hidden}
+.gift .box::before{content:"";position:absolute;left:44%;width:12%;top:0;bottom:0;background:var(--yellow);border-left:3px solid var(--black);border-right:3px solid var(--black)}
+.gift .box::after{content:"";position:absolute;top:40%;height:12%;left:0;right:0;background:var(--yellow);border-top:3px solid var(--black);border-bottom:3px solid var(--black)}
+.gift .lid{position:absolute;left:7%;right:7%;top:9%;height:16%;background:var(--red);border:3px solid var(--black);border-radius:14px;z-index:2;animation:peek 3.2s ease-in-out infinite;transform-origin:20% 100%}
+.gift .lid::after{content:"";position:absolute;left:44%;width:12%;top:0;bottom:0;background:var(--yellow);border-left:3px solid var(--black);border-right:3px solid var(--black)}
+.gift .bow{position:absolute;left:50%;top:-34%;width:44%;translate:-50% 0}
+.gift .peek{position:absolute;left:26%;width:48%;top:6%;z-index:1;filter:brightness(.15) drop-shadow(0 0 18px rgba(252,252,98,.6));animation:peekcap 3.2s ease-in-out infinite}
+@keyframes peek{0%,55%,100%{transform:rotate(0)}70%,85%{transform:rotate(-16deg) translateY(-14px)}}
+@keyframes peekcap{0%,55%,100%{transform:translateY(40%)}70%,85%{transform:translateY(-8%)}}
+@media (max-width:860px){#xmas .wrap{grid-template-columns:1fr}.gift{max-width:320px}}
 
-  .manifesto{margin-top:46px;border-top:2px dashed rgba(166,207,213,.4);padding-top:26px}
-  .manifesto p{font-size:17px;line-height:1.45;margin-bottom:12px}
-  a{color:var(--yellow)}
-  .ig{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-weight:800;text-decoration:none;font-size:18px}
+/* tree */
+#tree{background:var(--light)}
+.tree-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:30px;align-items:start}
+.tree-box{position:relative;background:var(--blue);border:3px solid var(--black);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;aspect-ratio:4/5;touch-action:none;user-select:none;-webkit-user-select:none}
+.tree-box .tree-svg{position:absolute;inset:0;width:100%;height:100%}
+.tree-box .placed{position:absolute;transform-origin:center;cursor:grab;touch-action:none;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
+.tree-box .placed img{width:100%;pointer-events:none;-webkit-user-drag:none}
+.tree-box .placed.sel{outline:3px dashed var(--yellow);outline-offset:4px;border-radius:8px}
+.tree-box .placed.drag{cursor:grabbing;filter:drop-shadow(6px 8px 0 rgba(0,0,0,.35))}
+.tree-box .hint{position:absolute;left:50%;bottom:16px;translate:-50% 0;background:var(--black);color:var(--yellow);font:800 12px var(--body);letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.tools button{border:2px solid var(--black);background:#fff;border-radius:12px;padding:9px 12px;font-weight:800;font-size:14px;box-shadow:2px 2px 0 var(--black)}
+.tools button:active{transform:translate(2px,2px);box-shadow:none}
+.tools .sep{flex:1}
+.seltools{display:none}
+.seltools.on{display:flex}
+.tray-wrap{min-width:0;background:#fff;border:3px solid var(--black);border-radius:22px;box-shadow:var(--shadow);padding:18px}
+.tray-wrap h3{font:22px var(--head);text-transform:lowercase;margin-bottom:6px}
+.tray-wrap p{font-size:14px;opacity:.7;margin-bottom:14px}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;max-height:420px;overflow:auto;padding:4px}
+.tray button{background:var(--light);border:2px solid transparent;border-radius:14px;aspect-ratio:1;display:grid;place-items:center;padding:6px;transition:transform .12s}
+.tray button:hover{transform:scale(1.06) rotate(-3deg);border-color:var(--black)}
+.tray img{max-height:100%;object-fit:contain;pointer-events:none}
+.share-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.count-badge{font:800 13px var(--body);opacity:.7}
+@media (max-width:900px){.tree-layout{grid-template-columns:minmax(0,1fr)}.tray{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78px;grid-template-rows:repeat(2,78px);overflow-x:auto;max-height:none}}
 
-  .tag{font-family:var(--head);font-size:clamp(20px,6vw,28px);line-height:1.05;color:var(--white);margin:-8px 0 22px;min-height:2.2em;transition:opacity .25s}
-  .tag.fade{opacity:0}
-  .taglist{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}
-  .taglist .sticker:nth-child(2n){transform:rotate(2deg)}
-  .taglist .sticker:nth-child(3n){background:var(--yellow)}
-  .havecode{margin-top:14px;background:var(--black);border-radius:12px;padding:12px 14px;font-weight:600;display:none}
-  .havecode b{font-family:var(--head);color:var(--yellow);letter-spacing:.04em}
+/* how */
+#how{background:var(--yellow);border-top:3px solid var(--black);border-bottom:3px solid var(--black)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{background:#fff;border:3px solid var(--black);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+.step .n{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--blue);color:var(--yellow);font:22px var(--head);margin-bottom:14px;border:2px solid var(--black)}
+.step h3{font:24px var(--head);text-transform:lowercase;margin-bottom:8px}
+.step p{line-height:1.5;font-size:15px}
+.faq{margin-top:34px;display:grid;gap:10px}
+.faq details{background:#fff;border:3px solid var(--black);border-radius:16px;padding:16px 18px}
+.faq summary{font:19px var(--head);text-transform:lowercase;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::after{content:"+";font-size:24px;line-height:.8}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin-top:10px;line-height:1.55}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
 
-  /* game */
-  #game{position:fixed;inset:0;min-height:auto;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-  .hud{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;z-index:2}
-  .pill{background:var(--black);border-radius:999px;padding:8px 14px;font-family:var(--head);font-size:18px;white-space:nowrap}
-  .pill .y{color:var(--yellow)}
-  .bar{position:absolute;left:14px;right:14px;top:calc(56px + env(safe-area-inset-top));height:8px;background:rgba(7,7,7,.55);border-radius:99px;overflow:hidden;z-index:2;pointer-events:none}
-  .bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .15s}
-  .mute{pointer-events:auto;background:var(--black);border:0;color:#fff;border-radius:999px;width:40px;height:40px;font-size:18px;cursor:pointer}
+footer{background:var(--blue);color:#fff;padding:60px 0 40px}
+footer .big{font:clamp(60px,14vw,190px) var(--head);color:var(--yellow);line-height:.85;letter-spacing:-.03em;text-shadow:6px 6px 0 var(--black)}
+footer .row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:30px;font-weight:600}
+footer a{color:var(--yellow)}
 
-  /* forms */
-  form{display:grid;gap:14px;margin-top:8px}
-  label{font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--light);display:grid;gap:6px}
-  input{font:600 18px var(--body);padding:15px 14px;border-radius:12px;border:3px solid var(--black);background:var(--white);color:var(--black);width:100%;outline:none}
-  input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px var(--black)}
-  .err{color:var(--yellow);font-weight:800;min-height:20px}
-  .fine{font-size:13px;color:var(--light);line-height:1.4}
-
-  .codebox{margin:22px 0;background:var(--yellow);color:var(--black);border:4px solid var(--black);border-radius:18px;padding:26px 16px;text-align:center;box-shadow:8px 8px 0 var(--black);transform:rotate(-2deg)}
-  .codebox small{display:block;font:800 12px var(--body);letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
-  .codebox .code{font-family:var(--head);white-space:nowrap;font-size:clamp(32px,10.5vw,56px);letter-spacing:.04em;line-height:1}
-  .codebox .who{margin-top:10px;font-weight:800}
-  .bigscore{font-family:var(--head);font-size:22px;margin-bottom:6px}
-  .bigscore b{color:var(--yellow);font-size:34px}
-  .demo{position:fixed;top:8px;right:8px;background:var(--black);color:var(--yellow);font:800 11px var(--body);letter-spacing:.12em;padding:6px 10px;border-radius:99px;z-index:9;display:none}
+/* ---------- drawer + modal ---------- */
+.scrim{position:fixed;inset:0;background:rgba(7,7,7,.55);backdrop-filter:blur(2px);z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:#fff;z-index:51;border-left:3px solid var(--black);transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;background:var(--yellow);border-bottom:3px solid var(--black)}
+.drawer header h3{font:28px var(--head);text-transform:lowercase}
+.x{width:40px;height:40px;border-radius:10px;border:2px solid var(--black);background:#fff;font-size:22px;line-height:1}
+.drawer .scroll{flex:1;overflow:auto;padding:18px 20px}
+.drawer footer{position:static;background:#fff;color:var(--black);padding:16px 20px 22px;border-top:3px solid var(--black)}
+.line{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:2px dashed rgba(0,0,0,.12)}
+.line .thumb{width:64px;height:64px;border-radius:14px;border:2px solid var(--black);display:grid;place-items:center;overflow:hidden}
+.line .thumb svg{width:86%}
+.line h4{font:17px var(--head);text-transform:lowercase}
+.line .sub{font-size:13px;opacity:.65;margin-top:2px}
+.qty{display:flex;align-items:center;border:2px solid var(--black);border-radius:10px;overflow:hidden}
+.qty button{width:32px;height:32px;background:#fff;border:0;font-size:18px;font-weight:800}
+.qty span{min-width:26px;text-align:center;font-weight:800}
+.rm{background:none;border:0;font-size:12px;text-decoration:underline;opacity:.6;margin-top:6px}
+.empty{text-align:center;padding:40px 10px}
+.empty .h{font-size:30px;margin-bottom:10px}
+.sum{display:flex;justify-content:space-between;font-weight:600;margin:4px 0}
+.sum.total{font:22px var(--head);margin-top:10px}
+.muted{opacity:.65;font-size:13px;line-height:1.45}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.field input,.field textarea{width:100%;font:16px var(--body);padding:13px 14px;border:2.5px solid var(--black);border-radius:12px;background:#fff;outline:none}
+.field input:focus,.field textarea:focus{box-shadow:0 0 0 4px var(--yellow)}
+.field.bad input{border-color:var(--red);box-shadow:0 0 0 4px rgba(178,58,58,.2)}
+.promo-row{display:flex;gap:8px}
+.promo-row input{text-transform:uppercase}
+.msg{font-size:13px;font-weight:600;margin-top:6px}
+.msg.ok{color:#1f7a3b}.msg.err{color:var(--red)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.success{text-align:center;padding:26px 6px}
+.success .h{font-size:46px;color:var(--blue);margin:10px 0}
+.ref{display:inline-block;font:34px var(--head);background:var(--yellow);border:3px solid var(--black);border-radius:14px;padding:10px 18px;box-shadow:4px 4px 0 var(--black);margin:14px 0;letter-spacing:.04em}
+.modal{position:fixed;left:50%;top:50%;translate:-50% -46%;width:min(440px,92vw);background:#fff;border:3px solid var(--black);border-radius:22px;box-shadow:8px 8px 0 var(--black);z-index:52;padding:22px;opacity:0;pointer-events:none;transition:.25s}
+.modal.on{opacity:1;translate:-50% -50%;pointer-events:auto}
+.modal h3{font:28px var(--head);text-transform:lowercase;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 30px;background:var(--black);color:var(--yellow);font-weight:800;padding:12px 18px;border-radius:999px;z-index:60;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;translate:-50% 0}
+.demo{position:fixed;left:12px;bottom:12px;z-index:40;background:var(--black);color:var(--yellow);font:800 11px var(--body);letter-spacing:.1em;padding:6px 10px;border-radius:8px;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- ============ LANDING ============ -->
-<section class="screen on" id="landing">
-    <div class="wrap">
-    <div class="eyebrow">Winter Festival · Beta</div>
-    <div class="logo">cap'<span class="s">S</span>,hit</div>
-    <p class="tag" id="tagline">Head's Up. Standards Down.</p>
-    <p class="lead"><b>Hit or shit?</b> Play 90 seconds. Catch the HITs, dodge the corporate SHIT. Win and you get a code for the next drop.</p>
+<!-- ======================= STRIP ======================= -->
+<div class="strip" aria-label="announcements"><div class="strip-track" id="stripTrack"></div></div>
 
-    <ul class="rules">
-      <li><span class="ico">🧢</span><span>Catch caps = <b>+1</b></span></li>
-      <li><span class="ico">⭐</span><span>Golden cap = <b>+3</b></span></li>
-      <li><span class="ico">💼</span><span>Corporate junk = <b>lose a life</b> (you've got 3)</span></li>
-      <li><span class="ico">🏆</span><span>Hit <b id="targetTxt">35</b> before time's up = <b id="prizeTxt">pre-order code</b></span></li>
-    </ul>
-
-    <div id="play" style="scroll-margin-top:220px"></div>
-    <button class="btn" id="playBtn">PLAY ▶</button>
-    <div class="counter hype" id="counter" hidden>
-      <div class="hype-main" id="hypeMain">🔥 Codes are going fast</div>
-      <div class="hype-sub" id="hypeSub"></div>
+<!-- ======================= NAV ======================= -->
+<nav>
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="cap'S,hit home"><img src="logo-96.png" alt=""><b>cap'S,hit</b></a>
+    <div class="links" id="links">
+      <a href="#lineup">Lineup</a><a href="#xmas">Xmas drop</a><a href="#tree">Decorate</a><a href="#how">How it works</a><a href="#" data-open="track">Track order</a>
     </div>
-    <div class="havecode" id="haveCode">You already locked one in: <b id="haveCodeTxt"></b>. Show it at the stand.</div>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="icon-btn ig" id="igLink" href="https://www.instagram.com/cap.s.hit/" target="_blank" rel="noopener" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+    <button class="icon-btn" id="cartBtn" aria-label="Open cart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+      <span class="badge" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
 
-    <div class="manifesto">
-      <div class="taglist" id="taglist"></div>
-      <p class="muted">Caps for people who'd rather have a good time than behave. Next wave drops soon. Pre-order at the stand.</p>
-      <div class="dot" aria-hidden="true"></div>
-      <a class="ig" id="igLink" href="#" target="_blank" rel="noopener">📸 <span id="igHandle">@cap.s.hit</span></a>
+<!-- ======================= HERO ======================= -->
+<header class="hero" id="top">
+  <canvas class="snow" id="snow1"></canvas>
+  <div class="wrap">
+    <div>
+      <span class="pill" id="statusPill"><i class="dot"></i> pre-orders open · 50% off</span>
+      <h1 class="h">wear your <span class="w">bad</span> influence.</h1>
+      <p class="lead">Caps for people who'd rather have a good time than behave. Launch sale: <b>50% off</b>, every cap <s>800</s> <b>400 EGP</b>. Pre-order in 30 seconds, pay when we confirm. The <b>Xmas edition</b> is dropping soon.</p>
+      <div class="ctas">
+        <a class="btn" href="#lineup">pre-order now →</a>
+        <a class="btn ghost" href="#tree">decorate our tree 🎄</a>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="disc"></div>
+      <img class="mark" src="assets/mark.webp" alt="">
+      <div class="capA" id="heroCapA"></div>
+      <div class="capB" id="heroCapB"></div>
+      <img class="st" src="assets/stickers/hit-or-shit.webp" style="right:-2%;bottom:14%;transform:rotate(10deg)" alt="">
+      <img class="st" src="assets/stickers/brain-freeze.webp" style="left:2%;top:4%;width:22%;transform:rotate(-12deg)" alt="">
+    </div>
+  </div>
+</header>
+
+<!-- ======================= LINEUP ======================= -->
+<section id="lineup">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">the lineup</span><h2 class="h">pick your poison.</h2></div>
+      <p>One size, adjustable strap, zero seriousness. Add to cart, send the pre-order, and we'll call you to confirm. No payment online.</p>
+    </div>
+    <div class="grid" id="grid"><div class="loading-card"></div><div class="loading-card"></div><div class="loading-card"></div></div>
+  </div>
+</section>
+
+<!-- ======================= XMAS ======================= -->
+<section id="xmas">
+  <canvas class="snow" id="snow2"></canvas>
+  <div class="wrap">
+    <div>
+      <span class="tag" style="color:var(--yellow)">❄ limited drop</span>
+      <h2 class="h" style="margin-top:18px">xmas <em>edition.</em></h2>
+      <p>A new cap is under the tree. We're not telling you what it looks like yet. Reserve one now and you're first in line when it drops, price confirmed at launch.</p>
+      <div class="count" id="countdown" hidden></div>
+      <div id="soonLine" class="tag" style="color:#fff;margin-bottom:26px">dropping soon</div>
+      <div><button class="btn" id="reserveXmas">reserve the xmas cap 🎁</button></div>
+    </div>
+    <div class="gift" aria-hidden="true">
+      <div class="peek" id="peekCap"></div>
+      <div class="lid"><svg class="bow" viewBox="0 0 120 60"><path d="M60 50 C30 10 0 20 10 45 C18 62 45 55 60 50Z M60 50 C90 10 120 20 110 45 C102 62 75 55 60 50Z" fill="#FCFC62" stroke="#070707" stroke-width="4"/><circle cx="60" cy="50" r="10" fill="#FCFC62" stroke="#070707" stroke-width="4"/></svg></div>
+      <div class="box"></div>
     </div>
   </div>
 </section>
 
-<!-- ============ GAME ============ -->
-<section class="screen" id="game">
-  <canvas id="cv"></canvas>
-  <div class="hud">
-    <div class="pill"><span class="y" id="hudScore">0</span> / <span id="hudTarget">35</span></div>
-    <div class="pill" id="hudTime">1:30</div>
-    <div class="pill" id="hudLives">🧢🧢🧢</div>
-    <button class="mute" id="muteBtn" aria-label="Toggle sound">🔊</button>
-  </div>
-  <div class="bar"><i id="hudBar"></i></div>
-</section>
-
-<!-- ============ WIN (form) ============ -->
-<section class="screen" id="win">
-    <div class="wrap">
-    <div class="eyebrow">Wear your bad influence</div>
-    <h2 class="shout">THAT'S<br>A HIT.</h2>
-    <div class="bigscore">You scored <b id="winScore">0</b></div>
-    <p class="lead">Drop your details to lock in your <span class="prizeLabel">pre-order discount</span>. Only <b class="totalCodes">200</b> codes exist.</p>
-    <form id="claimForm" novalidate>
-      <label>Name<input name="name" autocomplete="name" required maxlength="80" placeholder="What do we call you?"></label>
-      <label>Phone / WhatsApp<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="01x xxxx xxxx"></label>
-      <label>Instagram (optional)<input name="instagram" autocomplete="off" maxlength="60" placeholder="@yourhandle"></label>
-      <div class="err" id="formErr"></div>
-      <button class="btn" type="submit" id="claimBtn">GET MY CODE</button>
-      <p class="fine">One code per person. We'll only use this to hit you up about your pre-order and the next drop.</p>
-    </form>
-  </div>
-</section>
-
-<!-- ============ CODE ============ -->
-<section class="screen" id="codeScreen">
-    <div class="wrap">
-    <div class="eyebrow" id="codeEyebrow">You're in</div>
-    <h2 class="shout" id="codeTitle">LOCKED<br>IN.</h2>
-    <div class="codebox">
-      <small>Your code</small>
-      <div class="code" id="codeTxt">HIT-XXXXX</div>
-      <div class="who" id="codeWho"></div>
+<!-- ======================= TREE ======================= -->
+<section id="tree">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">the cap'S,hit tree</span><h2 class="h">decorate it. badly.</h2></div>
+      <p>Tap a sticker to hang it on the tree, drag it anywhere, then download your tree and post it. Tag <b id="igHandle">@cap.s.hit</b> and we'll repost the worst ones.</p>
     </div>
-    <p class="lead" style="font-family:var(--head);color:var(--yellow);transform:rotate(-2deg)">Make Bad Choices Look Good.</p>
-    <p class="lead">📸 <b>Screenshot this.</b> Show it at the cap'S,hit stand to claim your <span class="prizeLabel">pre-order discount</span>.</p>
+    <div class="tree-layout">
+      <div>
+        <div class="tree-box" id="treeBox">
+          <svg class="tree-svg" id="treeSvg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet" aria-label="A Christmas tree to decorate">
+            <defs>
+              <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity=".12"/></pattern>
+            </defs>
+            <rect width="400" height="500" fill="#23427D"/>
+            <rect width="400" height="500" fill="url(#dots)"/>
+            <ellipse cx="200" cy="470" rx="170" ry="22" fill="#1b3466"/>
+            <rect x="178" y="392" width="44" height="66" rx="6" fill="#070707"/>
+            <g stroke="#070707" stroke-width="5" stroke-linejoin="round">
+              <polygon points="200,212 52,402 348,402" fill="#FCFC62"/>
+              <polygon points="200,136 78,300 322,300" fill="#FCFC62"/>
+              <polygon points="200,70 104,208 296,208" fill="#FCFC62"/>
+            </g>
+            <g fill="#e6e64f"><polygon points="200,212 348,402 200,402"/><polygon points="200,136 322,300 200,300"/><polygon points="200,70 296,208 200,208"/></g>
+            <g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12">
+              <path d="M128 182 Q200 212 272 172"/><path d="M104 280 Q200 318 300 268"/><path d="M80 378 Q200 420 322 366"/>
+            </g>
+            <g id="lights"></g>
+            <g transform="translate(200 60)"><polygon points="0,-40 11,-13 40,-12 17,6 25,35 0,18 -25,35 -17,6 -40,-12 -11,-13" fill="#FCFC62" stroke="#070707" stroke-width="5" stroke-linejoin="round"/></g>
+            <text x="200" y="490" text-anchor="middle" font-family="Archivo Black, Arial Black, sans-serif" font-size="15" fill="#A6CFD5" opacity=".9">cap'S,hit · xmas 2026</text>
+          </svg>
+          <div id="placed"></div>
+          <div class="hint" id="treeHint">tap a sticker to hang it →</div>
+        </div>
+        <div class="tools">
+          <span class="seltools" id="selTools">
+            <button data-act="rotL" title="Rotate left">⟲</button><button data-act="rotR" title="Rotate right">⟳</button>
+            <button data-act="smaller" title="Smaller">－</button><button data-act="bigger" title="Bigger">＋</button>
+            <button data-act="front" title="Bring to front">⬆ front</button><button data-act="del" title="Remove">🗑</button>
+          </span>
+          <span class="sep"></span>
+          <button id="autoBtn">✨ decorate for me</button><button id="clearBtn">clear</button>
+        </div>
+      </div>
+      <div class="tray-wrap">
+        <h3>sticker box</h3>
+        <p>28 cap'S,hit stickers + ornaments. <span class="count-badge" id="placedCount"></span></p>
+        <div class="tray" id="tray"></div>
+        <div class="share-row">
+          <button class="btn" id="downloadBtn">⬇ download my tree</button>
+          <button class="btn blue" id="shareBtn" hidden>share</button>
+        </div>
+        <p class="muted" style="margin-top:12px">Your tree is saved on this phone. Downloads are 1080×1350, made for an Instagram post or story.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= HOW ======================= -->
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head"><div><span class="kicker">no stress</span><h2 class="h">how pre-orders work.</h2></div></div>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h3>fill your cart</h3><p>Pick your caps. Got a <b>HIT-</b> code from our festival game? Add it at checkout for your discount.</p></div>
+      <div class="step"><span class="n">2</span><h3>send the pre-order</h3><p>Name, phone, Instagram if you want. You get a <b>PO-</b> code to track it. Nothing to pay online.</p></div>
+      <div class="step"><span class="n">3</span><h3>we call, you flex</h3><p>We contact you to confirm, sort pickup or delivery, and you pay then: cash, InstaPay, Vodafone Cash, Orange Cash or card.</p></div>
+    </div>
+    <div class="faq">
+      <details><summary>do i pay now?</summary><p>No. A pre-order just reserves your caps. You pay when we confirm with you.</p></details>
+      <details><summary>what's the xmas edition?</summary><p>A limited cap we're dropping for Xmas. Reserve it now; we'll share the design and price before anyone else and you can still say no.</p></details>
+      <details><summary>i won a code at the festival. does it still work?</summary><p>Yes, as long as you haven't used it at the stand. Type it at checkout. One code per order.</p></details>
+      <details><summary>can i change or cancel?</summary><p>Sure. Reply when we contact you, or DM us on Instagram with your PO- code.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="big">cap'S,hit</div>
     <div class="row">
-      <button class="btn ghost" id="againBtn2">Play again</button>
-      <a class="btn ghost" id="igBtn2" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Follow us</a>
+      <span>Head's up. Standards down.</span>
+      <span><a href="#" data-open="track">Track my pre-order</a> · <a id="igFoot" href="https://www.instagram.com/cap.s.hit/" target="_blank" rel="noopener">@cap.s.hit</a></span>
     </div>
   </div>
-</section>
+</footer>
 
-<!-- ============ LOSE ============ -->
-<section class="screen" id="lose">
-    <div class="wrap">
-    <div class="eyebrow">Sorry, we don't do serious</div>
-    <h2 class="shout">THAT'S<br>SHIT.</h2>
-    <div class="bigscore">You scored <b id="loseScore">0</b> / <span id="loseTarget">35</span></div>
-    <p class="lead" id="loseMsg">So close.</p>
-    <button class="btn" id="againBtn">AGAIN ▶</button>
-    <div style="height:12px"></div>
-    <button class="btn ghost" id="shareBtn">Dare a friend</button>
-  </div>
-</section>
+<!-- ======================= CART ======================= -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cart" aria-hidden="true">
+  <header><h3 id="drawerTitle">your cart</h3><button class="x" data-close aria-label="Close">×</button></header>
+  <div class="scroll" id="drawerBody"></div>
+  <footer id="drawerFoot"></footer>
+</aside>
 
-<!-- ============ SOLD OUT ============ -->
-<section class="screen" id="soldout">
-    <div class="wrap">
-    <div class="eyebrow">Too late</div>
-    <h2 class="shout">ALL CODES<br>SNATCHED.</h2>
-    <p class="lead">You won, but all <b class="totalCodes">200</b> codes are gone. Come say hi at the stand anyway. Next drop's soon.</p>
-    <button class="btn" id="againBtn3">PLAY FOR FUN</button>
-  </div>
-</section>
+<div class="modal" id="trackModal" role="dialog" aria-label="Track pre-order">
+  <h3>track your pre-order <button class="x" data-close aria-label="Close">×</button></h3>
+  <label class="field"><span>PO- code</span><input id="tRef" placeholder="PO-XXXXX" autocomplete="off" style="text-transform:uppercase"></label>
+  <label class="field"><span>Phone you used</span><input id="tPhone" inputmode="tel" placeholder="01xxxxxxxxx"></label>
+  <button class="btn" id="tGo" style="width:100%;justify-content:center">check</button>
+  <p class="msg" id="tMsg"></p>
+</div>
 
-<div class="demo" id="demoTag">DEMO · not saved</div>
-<div class="hype-toast" id="hypeToast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast"></div>
 
 <script>
 (() => {
-  const C = Object.assign({
-    SUPABASE_URL:"", SUPABASE_ANON_KEY:"", TOTAL_CODES:200, GAME_SECONDS:90, TARGET:35, LIVES:3,
-    DISCOUNT_LABEL:"pre-order discount", HARD_AFTER_SECONDS:30, HARD_BOOST:0.6, SHOW_LEFT_UNDER:25, HYPE_MIN_WINNERS:5, IG_URL:"https://www.instagram.com/cap.s.hit/", IG_HANDLE:"@cap.s.hit", CLEAN_MODE:false,
-    TAGLINES:["Head's Up. Standards Down.","Wear Your Bad Influence.","Sorry, We Don't Do Serious.","Make Bad Choices Look Good.","Zero Fucks Given. Full Caps Worn.","Mind Your Head, Not Your Business."]
-  }, window.CAPSHIT_CONFIG || {});
-  const TAGS = C.TAGLINES.filter(t => !(C.CLEAN_MODE && /fuck/i.test(t)));
-  const LIVE = !!(C.SUPABASE_URL && C.SUPABASE_ANON_KEY);
-  const $ = id => document.getElementById(id);
+'use strict';
+const C = Object.assign({ IG_URL:'https://www.instagram.com/cap.s.hit/', IG_HANDLE:'@cap.s.hit', CLEAN_MODE:false }, window.CAPSHIT_CONFIG || {});
+const DEMO = !C.SUPABASE_URL || !C.SUPABASE_ANON_KEY;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = { get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } },
+                set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} } };
+const egp = n => Number(n).toLocaleString('en-US') + ' EGP';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200) }
 
-  // ---------- safe storage ----------
-  const store = {
-    get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
-    set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
-  };
+/* ---------------- API (Supabase RPC, or demo) ---------------- */
+async function rpc(fn, body = {}){
+  if (DEMO) return demo(fn, body);
+  const headers = { 'Content-Type':'application/json', apikey:C.SUPABASE_ANON_KEY };
+  if (!C.SUPABASE_ANON_KEY.startsWith('sb_')) headers.Authorization = 'Bearer ' + C.SUPABASE_ANON_KEY;
+  const r = await fetch(C.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method:'POST', headers, body:JSON.stringify(body) });
+  if (!r.ok) throw new Error('rpc ' + r.status);
+  return r.json();
+}
+const DEMO_ITEMS = [
+  {id:1,name:'Blue Banana',color:'#2F5FB3',price:400,compare_at_price:800,status:'live'},
+  {id:2,name:'Marlboro Olive',color:'#6B7A3A',price:400,compare_at_price:800,status:'live'},
+  {id:3,name:'Pink Cola',color:'#F49AC1',price:400,compare_at_price:800,status:'live'},
+  {id:4,name:'Grey',color:'#8A8D91',price:400,compare_at_price:800,status:'live'},
+  {id:5,name:'Purple',color:'#7B4BB7',price:400,compare_at_price:800,status:'live'},
+  {id:7,name:'Xmas Edition',color:'#B23A3A',price:null,status:'coming_soon',description:'Limited Xmas drop. Reserve yours, price confirmed at launch.'}];
+function demo(fn, b){
+  return new Promise(res => setTimeout(() => {
+    if (fn === 'shop_catalog') res({status:'ok', preorders_open:true, promo_pct:15, xmas_drop_date:'2026-12-24', items:DEMO_ITEMS});
+    else if (fn === 'shop_check_promo') res({status: /^(HIT-)?[A-Z0-9]{5}$/.test((b.p_code||'').toUpperCase()) ? 'valid' : 'not_found', promo_pct:15});
+    else if (fn === 'preorder_submit') res({status:'ok', ref:'PO-DEMO' + Math.floor(Math.random()*9), total:0});
+    else if (fn === 'preorder_track') res({status:'ok', ref:b.p_ref, state:'new'});
+    else res({status:'error'});
+  }, 350));
+}
 
-  // ---------- static text ----------
-  $('targetTxt').textContent = C.TARGET;
-  $('hudTarget').textContent = C.TARGET;
-  $('loseTarget').textContent = C.TARGET;
-  document.querySelectorAll('.totalCodes').forEach(e => e.textContent = C.TOTAL_CODES);
-  document.querySelectorAll('.prizeLabel').forEach(e => e.textContent = C.DISCOUNT_LABEL);
-  $('prizeTxt').textContent = C.DISCOUNT_LABEL.includes('%') ? C.DISCOUNT_LABEL : 'pre-order code';
-  $('igLink').href = C.IG_URL; $('igBtn2').href = C.IG_URL; $('igHandle').textContent = C.IG_HANDLE;
-  if (!LIVE) $('demoTag').style.display = 'block';
+/* ---------------- cap illustration ---------------- */
+function shade(hex, amt){ const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.max(0, Math.min(255, Math.round(v + amt))); return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join('') }
+function capSVG(color, opts = {}){
+  const dark = shade(color, -38), light = shade(color, 34), logo = opts.logo !== false;
+  return `<svg viewBox="0 0 220 150" aria-hidden="true">
+    <path d="M24 104 C22 52 62 18 112 18 C158 18 186 52 186 104 Z" fill="${color}" stroke="#070707" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M112 18 C92 40 84 70 86 104" fill="none" stroke="${dark}" stroke-width="4"/>
+    <path d="M112 18 C140 38 152 70 150 104" fill="none" stroke="${dark}" stroke-width="4"/>
+    <path d="M38 62 C52 40 74 30 96 28" fill="none" stroke="${light}" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+    <path d="M20 104 L190 104 C206 104 214 112 214 118 C214 128 196 132 176 128 L20 118 Z" fill="${dark}" stroke="#070707" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="112" cy="18" r="7" fill="${dark}" stroke="#070707" stroke-width="4"/>
+    <circle cx="66" cy="62" r="3" fill="#070707" opacity=".55"/><circle cx="160" cy="62" r="3" fill="#070707" opacity=".55"/>
+    ${logo ? `<g transform="translate(118 66) rotate(-6)"><rect x="-26" y="-17" width="52" height="34" rx="8" fill="#FCFC62" stroke="#070707" stroke-width="4"/>
+      <text x="0" y="9" text-anchor="middle" font-family="Archivo Black, Arial Black, sans-serif" font-size="22" fill="#23427D">'S,</text></g>` : ''}
+  </svg>`;
+}
 
-  // ---------- taglines ----------
-  $('taglist').innerHTML = TAGS.map(t => '<span class="sticker"></span>').join('');
-  $('taglist').querySelectorAll('.sticker').forEach((el, i) => el.textContent = TAGS[i]);
-  let tagI = 0;
-  if (TAGS.length){ $('tagline').textContent = TAGS[0]; }
-  setInterval(() => {
-    if (!$('landing').classList.contains('on') || TAGS.length < 2) return;
-    const el = $('tagline'); el.classList.add('fade');
-    setTimeout(() => { tagI = (tagI + 1) % TAGS.length; el.textContent = TAGS[tagI]; el.classList.remove('fade'); }, 260);
-  }, 2600);
+/* ---------------- strip ---------------- */
+const STRIP = C.STRIP || ['pre-orders are open', '50% off: 800 → 400 EGP', 'xmas edition dropping soon', "head's up. standards down.", 'decorate our tree, post it, tag us',
+  'wear your bad influence', 'got a HIT- code? use it at checkout', C.CLEAN_MODE ? 'sorry, we don\'t do serious' : 'zero f*cks given. full caps worn.'];
+$('#stripTrack').innerHTML = [...STRIP, ...STRIP].map(t => `<span>${esc(t)}</span>`).join('');
+$('#igLink').href = $('#igFoot').href = C.IG_URL; $('#igHandle').textContent = $('#igFoot').textContent = C.IG_HANDLE;
+$('#heroCapA').innerHTML = capSVG('#2F5FB3'); $('#heroCapB').innerHTML = capSVG('#F49AC1');
+$('#peekCap').innerHTML = capSVG('#FCFC62', {logo:false});
+$('#menuBtn').onclick = () => $('#links').classList.toggle('open');
+$$('#links a').forEach(a => a.addEventListener('click', () => $('#links').classList.remove('open')));
 
-  function show(id){
-    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-    document.body.classList.toggle('focus', id === 'game' || id === 'win');   // navbar hides here
-    if (!LIVE) $('demoTag').style.display = id === 'game' ? 'none' : 'block';
-    window.scrollTo(0,0);
+/* ---------------- catalog ---------------- */
+let CAT = { items:[], preorders_open:true, promo_pct:0 };
+const itemById = id => CAT.items.find(i => i.id === id);
+async function loadCatalog(){
+  try{ CAT = await rpc('shop_catalog'); }catch(e){ CAT = { items:DEMO_ITEMS, preorders_open:true, promo_pct:0, offline:true } }
+  if (!CAT.preorders_open){ $('#statusPill').innerHTML = '<i class="dot" style="background:#ff8a8a"></i> pre-orders closed for now'; }
+  const g = $('#grid');
+  g.innerHTML = CAT.items.map(it => it.status === 'coming_soon' ? `
+    <article class="card soon">
+      <div class="pic">${capSVG(it.color, {logo:false})}<span class="q">?</span><span class="ribbon">coming soon</span></div>
+      <div class="body"><h3>${esc(it.name)}</h3><p class="desc">${esc(it.description || 'Dropping soon.')}</p>
+        <div class="row"><span class="price">TBA</span><button class="btn small" data-add="${it.id}">reserve 🎁</button></div></div>
+    </article>` : `
+    <article class="card">
+      <div class="pic" style="background:${shade(it.color, 120)}">${capSVG(it.color)}${it.compare_at_price ? `<span class="sale">−${Math.round(100 - it.price / it.compare_at_price * 100)}%</span>` : ''}</div>
+      <div class="body"><h3>${esc(it.name)}</h3>
+        <div class="row"><span class="price">${it.compare_at_price ? `<s class="was">${it.compare_at_price}</s> ` : ''}${it.price} <small>EGP</small></span><button class="btn small" data-add="${it.id}">add +</button></div></div>
+    </article>`).join('');
+  const xm = CAT.items.find(i => i.status === 'coming_soon');
+  $('#reserveXmas').hidden = !xm; if (xm) $('#reserveXmas').onclick = () => add(xm.id);
+  if (CAT.xmas_drop_date) startCountdown(CAT.xmas_drop_date);
+  renderCart();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) add(+b.dataset.add) });
+
+function startCountdown(dateStr){
+  const end = new Date(dateStr + 'T00:00:00+02:00').getTime(); const el = $('#countdown');
+  const tick = () => { const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+    if (!s){ el.hidden = true; $('#soonLine').textContent = 'it\'s here'; return }
+    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    el.innerHTML = [[d,'days'],[h,'hrs'],[m,'min'],[x,'sec']].map(([v,l]) => `<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`).join('');
+    el.hidden = false; $('#soonLine').hidden = true; };
+  tick(); setInterval(tick, 1000);
+}
+
+/* ---------------- cart ---------------- */
+let cart = store.get('capshit_cart', []);      // [{id, qty}]
+let promo = store.get('capshit_promo', null);  // {code, pct}
+let step = 'cart';
+const MAX_QTY = 20;
+function saveCart(){ store.set('capshit_cart', cart); store.set('capshit_promo', promo) }
+function cartQty(){ return cart.reduce((a, l) => a + l.qty, 0) }
+function add(id){
+  if (!CAT.preorders_open){ toast('pre-orders are closed right now'); return }
+  if (cartQty() >= MAX_QTY){ toast('max ' + MAX_QTY + ' caps per pre-order'); return }
+  const l = cart.find(x => x.id === id); l ? l.qty++ : cart.push({ id, qty:1 });
+  saveCart(); renderCart(); const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+  toast('added: ' + (itemById(id)?.name || 'cap').toLowerCase() + ' 🧢');
+}
+function totals(){
+  let sub = 0, tba = false, was = 0;
+  cart.forEach(l => { const it = itemById(l.id); if (!it) return; if (it.price == null) tba = true; else { sub += it.price * l.qty; was += (it.compare_at_price || it.price) * l.qty } });
+  const pct = promo?.pct || 0, disc = Math.round(sub * pct / 100);
+  return { sub, disc, total: sub - disc, tba, saved: was - sub + disc };
+}
+function renderCart(){
+  cart = cart.filter(l => itemById(l.id) || !CAT.items.length);
+  const n = cartQty(), badge = $('#cartCount'); badge.textContent = n; badge.classList.toggle('on', n > 0);
+  if (step !== 'cart') return;
+  $('#drawerTitle').textContent = 'your cart';
+  const body = $('#drawerBody'), foot = $('#drawerFoot');
+  if (!n){
+    body.innerHTML = `<div class="empty"><div class="h">empty. suspicious.</div><p class="muted">Your head deserves better.</p><br><a class="btn small" href="#lineup" data-close>see the lineup</a></div>`;
+    foot.innerHTML = ''; return;
   }
+  body.innerHTML = cart.map(l => { const it = itemById(l.id) || { name:'Cap', color:'#23427D' };
+    return `<div class="line"><div class="thumb" style="background:${it.status === 'coming_soon' ? '#070707' : shade(it.color, 120)}">${capSVG(it.color, {logo: it.status !== 'coming_soon'})}</div>
+      <div><h4>${esc(it.name)}</h4><div class="sub">${it.price == null ? 'reserve · price TBA' : (it.compare_at_price ? `<s>${it.compare_at_price}</s> ` : '') + egp(it.price) + ' each'}</div><button class="rm" data-rm="${l.id}">remove</button></div>
+      <div class="qty"><button data-dec="${l.id}" aria-label="less">−</button><span>${l.qty}</span><button data-inc="${l.id}" aria-label="more">+</button></div></div>` }).join('') + `
+    <div style="margin-top:18px">
+      <label class="field" style="margin-bottom:4px"><span>promo code (from the game)</span>
+        <div class="promo-row"><input id="promoIn" placeholder="HIT-XXXXX" value="${esc(promo?.code || '')}" autocomplete="off"><button class="btn small blue" id="promoBtn">${promo ? 'remove' : 'apply'}</button></div></label>
+      <p class="msg ${promo ? 'ok' : ''}" id="promoMsg">${promo ? (promo.pct ? `✓ ${promo.code}: ${promo.pct}% off` : `✓ ${promo.code} saved: your discount is confirmed when we call`) : ''}</p>
+    </div>`;
+  const t = totals();
+  foot.innerHTML = `
+    <div class="sum"><span>subtotal</span><span>${egp(t.sub)}</span></div>
+    ${t.disc ? `<div class="sum" style="color:#1f7a3b"><span>promo</span><span>−${egp(t.disc)}</span></div>` : ''}
+    ${t.tba ? `<div class="sum"><span>xmas edition</span><span>price TBA</span></div>` : ''}
+    <div class="sum total"><span>total</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>
+    ${t.saved > 0 ? `<p class="saved">you're saving ${egp(t.saved)} 🔥</p>` : ''}
+    <p class="muted" style="margin:8px 0 14px">Nothing to pay now. We confirm by phone, then you pay on pickup or delivery.</p>
+    <button class="btn" id="toCheckout" style="width:100%;justify-content:center">checkout →</button>`;
+}
+$('#drawerBody').addEventListener('click', async e => {
+  const t = e.target;
+  if (t.dataset.inc){ if (cartQty() >= MAX_QTY) return toast('max ' + MAX_QTY + ' caps'); cart.find(l => l.id == t.dataset.inc).qty++; }
+  else if (t.dataset.dec){ const l = cart.find(l => l.id == t.dataset.dec); l.qty--; if (!l.qty) cart = cart.filter(x => x !== l); }
+  else if (t.dataset.rm){ cart = cart.filter(l => l.id != t.dataset.rm); }
+  else if (t.id === 'promoBtn'){
+    if (promo){ promo = null; saveCart(); renderCart(); return }
+    const code = $('#promoIn').value.trim(); if (!code) return;
+    t.disabled = true; const m = $('#promoMsg');
+    try{ const r = await rpc('shop_check_promo', { p_code:code });
+      const msgs = { not_found:"that code doesn't exist. typo?", used:'that code was already used at the stand', reserved:'that code is already on another pre-order' };
+      if (r.status === 'valid'){ promo = { code:(r.code || code).toUpperCase(), pct:r.promo_pct || 0 }; saveCart(); renderCart(); toast('code applied ✓'); return }
+      m.className = 'msg err'; m.textContent = msgs[r.status] || 'could not check the code';
+    }catch(err){ m.className = 'msg err'; m.textContent = 'connection problem, try again' }
+    t.disabled = false; return;
+  } else return;
+  saveCart(); renderCart();
+});
+$('#drawerFoot').addEventListener('click', e => { if (e.target.id === 'toCheckout'){ step = 'form'; renderForm() } });
 
-  window.capshitShow = show;   // used by the navbar's Home button
+function renderForm(){
+  const saved = store.get('capshit_me', {});
+  $('#drawerTitle').textContent = 'almost yours';
+  $('#drawerBody').innerHTML = `
+    <form id="poForm" novalidate>
+      <label class="field" id="fName"><span>name</span><input name="name" autocomplete="name" required maxlength="80" value="${esc(saved.name || '')}"></label>
+      <label class="field" id="fPhone"><span>phone / whatsapp</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required value="${esc(saved.phone || '')}"></label>
+      <label class="field"><span>instagram (optional)</span><input name="ig" autocomplete="off" placeholder="@yourhandle" maxlength="60" value="${esc(saved.ig || '')}"></label>
+      <label class="field"><span>anything we should know? (optional)</span><textarea name="note" rows="3" maxlength="500" placeholder="e.g. pickup at the next event, or delivery to Nasr City"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="muted">We only use this to confirm your pre-order and tell you about drops. ${promo ? `Code <b>${esc(promo.code)}</b> is attached.` : ''}</p>
+      <p class="msg err" id="formMsg"></p>
+    </form>`;
+  const t = totals();
+  $('#drawerFoot').innerHTML = `<div class="sum total"><span>${cartQty()} cap${cartQty() > 1 ? 's' : ''}</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>
+    <div style="display:flex;gap:10px;margin-top:14px"><button class="btn small blue" id="backBtn">← cart</button>
+    <button class="btn" id="sendBtn" style="flex:1;justify-content:center">send pre-order</button></div>`;
+  $('#backBtn').onclick = () => { step = 'cart'; renderCart() };
+  $('#sendBtn').onclick = submit;
+  $('#poForm').onsubmit = e => { e.preventDefault(); submit() };
+}
+async function submit(){
+  const f = $('#poForm'), name = f.name.value.trim(), phone = f.phone.value.trim(), m = $('#formMsg');
+  $('#fName').classList.toggle('bad', name.length < 2); $('#fPhone').classList.toggle('bad', phone.replace(/\D/g, '').length < 10);
+  if (name.length < 2 || phone.replace(/\D/g, '').length < 10){ m.textContent = 'add your name and a real phone number'; return }
+  const btn = $('#sendBtn'); btn.disabled = true; btn.textContent = 'sending…'; m.textContent = '';
+  store.set('capshit_me', { name, phone, ig:f.ig.value.trim() });
+  try{
+    const r = await rpc('preorder_submit', { p_name:name, p_phone:phone, p_instagram:f.ig.value.trim(), p_lines:cart.map(l => ({ item_id:l.id, qty:l.qty })),
+                                            p_promo_code:promo?.code || null, p_note:f.note.value.trim(), p_hp:f.website.value });
+    const errs = { invalid:'check your details', too_many:'you already sent a few pre-orders today. DM us on Instagram.', busy:'we\'re swamped, try again in a minute',
+      closed:'pre-orders just closed. follow us for the next drop.', promo_used:'your code was already used, remove it and try again',
+      promo_reserved:'your code is already on another pre-order, remove it and try again', promo_not_found:'your code is not valid, remove it and try again' };
+    if (r.status !== 'ok'){ m.textContent = r.field === 'phone' ? 'that phone number looks off' : (errs[r.status] || 'something went wrong, try again'); btn.disabled = false; btn.textContent = 'send pre-order'; return }
+    const mine = store.get('capshit_orders', []); mine.unshift({ ref:r.ref, at:Date.now() }); store.set('capshit_orders', mine.slice(0, 5));
+    cart = []; promo = null; saveCart(); renderCart(); step = 'done';
+    $('#drawerTitle').textContent = 'locked in';
+    $('#drawerBody').innerHTML = `<div class="success"><div style="font-size:54px">🧢</div><div class="h">that's a hit.</div>
+      <p>your pre-order code</p><div class="ref">${esc(r.ref)}</div>
+      <p class="muted">Screenshot this. We'll call or WhatsApp you on <b>${esc(phone)}</b> to confirm. Nothing to pay yet.</p><br>
+      <a class="btn small blue" href="${esc(C.IG_URL)}" target="_blank" rel="noopener">follow ${esc(C.IG_HANDLE)}</a></div>`;
+    $('#drawerFoot').innerHTML = `<button class="btn" data-close style="width:100%;justify-content:center">back to the site</button>`;
+    confetti();
+  }catch(err){ m.textContent = 'connection problem, try again'; btn.disabled = false; btn.textContent = 'send pre-order' }
+}
 
-  // ---------- Supabase RPC ----------
-  async function rpc(fn, body){
-    const headers = { 'Content-Type':'application/json', apikey:C.SUPABASE_ANON_KEY };
-    if (!C.SUPABASE_ANON_KEY.startsWith('sb_')) headers.Authorization = 'Bearer ' + C.SUPABASE_ANON_KEY;
-    const r = await fetch(C.SUPABASE_URL.replace(/\/$/,'') + '/rest/v1/rpc/' + fn, {
-      method:'POST', headers, body: JSON.stringify(body || {})
-    });
-    if (!r.ok) throw new Error('rpc ' + fn + ' ' + r.status);
-    return r.json();
-  }
+/* drawer / modal open-close */
+function openDrawer(){ if (step === 'done'){ step = 'cart' } if (step === 'cart') renderCart(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false') }
+function closeAll(){ $('#drawer').classList.remove('on'); $('#trackModal').classList.remove('on'); $('#scrim').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); if (step === 'form') { step = 'cart'; renderCart() } }
+$('#cartBtn').onclick = openDrawer; $('#scrim').onclick = closeAll;
+document.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeAll();
+  const o = e.target.closest('[data-open="track"]'); if (o){ e.preventDefault(); const last = store.get('capshit_orders', [])[0]; if (last) $('#tRef').value = last.ref;
+    const me = store.get('capshit_me', {}); if (me.phone) $('#tPhone').value = me.phone; $('#trackModal').classList.add('on'); $('#scrim').classList.add('on') } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll() });
+$('#tGo').onclick = async () => {
+  const m = $('#tMsg'); m.className = 'msg'; m.textContent = 'checking…';
+  try{ const r = await rpc('preorder_track', { p_ref:$('#tRef').value.trim(), p_phone:$('#tPhone').value.trim() });
+    const words = { new:'received ✓ we\'ll contact you soon', contacted:'we reached out, check your phone/DMs', confirmed:'confirmed ✓ see you soon',
+                    fulfilled:'done. enjoy your bad influence 🧢', cancelled:'cancelled. DM us if that\'s a mistake' };
+    if (r.status !== 'ok'){ m.className = 'msg err'; m.textContent = 'no pre-order with that code and phone'; return }
+    m.className = 'msg ok'; m.textContent = r.ref + ': ' + (words[r.state] || r.state);
+  }catch(e){ m.className = 'msg err'; m.textContent = 'connection problem, try again' }
+};
 
-  // ---------- hype (every number shown here is real) ----------
-  let prevLeft = null, toastT = 0;
-  function toast(msg){
-    const t = $('hypeToast'); t.textContent = msg; t.classList.add('on');
-    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3800);
-  }
-  async function refreshCounter(){
-    try{
-      let left, won = null;
-      if (LIVE) [left, won] = await Promise.all([rpc('codes_left'), rpc('codes_won').catch(() => null)]);
-      else left = C.TOTAL_CODES - Number(store.get('capshit_demo_claimed') || 0);
-      left = Math.max(0, Number(left));
-      won = Number.isFinite(Number(won)) && won !== null ? Number(won) : Math.max(0, C.TOTAL_CODES - left);   // real winners (codes_won from sql/drop.sql)
-      const main = $('hypeMain');
-      main.classList.toggle('low', left > 0 && left <= C.SHOW_LEFT_UNDER);
-      main.textContent = left <= 0 ? 'All codes snatched 😵'
-        : left <= C.SHOW_LEFT_UNDER ? `⚠️ Only ${left} code${left === 1 ? '' : 's'} left`   // only shown once it's really this low
-        : '🔥 Codes are going fast';
-      $('hypeSub').innerHTML = left <= 0 ? 'Play for fun anyway. Next drop soon.'
-        : won >= C.HYPE_MIN_WINNERS ? `🏆 <b>${won}</b> people already won one`
-        : '👀 Be one of the first winners';
-      // someone won while you were looking at the page → say so
-      if (prevLeft !== null && left < prevLeft && $('landing').classList.contains('on')){
-        const n = prevLeft - left;
-        toast(n === 1 ? '🎉 Someone just won a code!' : `🎉 ${n} people just won codes!`);
-      }
-      prevLeft = left;
-      $('counter').hidden = false;
-      return left;
-    }catch(e){ $('counter').hidden = true; return null; }
-  }
+/* ---------------- snow ---------------- */
+function snow(id, n){
+  const cv = document.getElementById(id); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = cv.getContext('2d'); let W, H, flakes = [];
+  const size = () => { const r = cv.getBoundingClientRect(); W = cv.width = r.width * devicePixelRatio; H = cv.height = r.height * devicePixelRatio;
+    flakes = Array.from({ length:n }, () => ({ x:Math.random() * W, y:Math.random() * H, r:(Math.random() * 2.2 + .8) * devicePixelRatio, s:Math.random() * .6 + .3, w:Math.random() * 6 })) };
+  size(); addEventListener('resize', size);
+  let vis = true; new IntersectionObserver(([e]) => vis = e.isIntersecting).observe(cv);
+  (function loop(){ if (vis){ ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of flakes){ f.y += f.s * devicePixelRatio; f.w += .02; f.x += Math.sin(f.w) * .4; if (f.y > H){ f.y = -5; f.x = Math.random() * W }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill() } } requestAnimationFrame(loop) })();
+}
+snow('snow1', 60); snow('snow2', 90);
 
-  function showHaveCode(){
-    const code = store.get('capshit_code');
-    if (code){ $('haveCodeTxt').textContent = code; $('haveCode').style.display = 'block'; }
-  }
-  refreshCounter(); showHaveCode();
-  setInterval(() => { if ($('landing').classList.contains('on')) refreshCounter(); }, 15000);
+function confetti(){
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;inset:0;z-index:70;pointer-events:none'; document.body.appendChild(cv);
+  const ctx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight; const cols = ['#FCFC62', '#23427D', '#A6CFD5', '#B23A3A', '#fff'];
+  const ps = Array.from({ length:140 }, () => ({ x:innerWidth / 2, y:innerHeight / 3, vx:(Math.random() - .5) * 14, vy:Math.random() * -12 - 4, r:Math.random() * 7 + 4, c:cols[Math.random() * 5 | 0], a:Math.random() * 6 }));
+  let t = 0; (function f(){ ctx.clearRect(0, 0, cv.width, cv.height); ps.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.a += .2;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore() });
+    if (++t < 160) requestAnimationFrame(f); else cv.remove() })();
+}
 
-  // ---------- sound ----------
-  let AC = null, muted = store.get('capshit_muted') === '1';
-  $('muteBtn').textContent = muted ? '🔇' : '🔊';
-  function initAudio(){ if (!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} } if (AC && AC.state === 'suspended') AC.resume(); }
-  function beep(freq, dur, type, vol, slide, delay){
-    if (muted || !AC) return;
-    const t0 = AC.currentTime + (delay || 0);
-    const o = AC.createOscillator(), g = AC.createGain();
-    o.type = type || 'square';
-    o.frequency.setValueAtTime(freq, t0);
-    if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t0 + dur);
-    g.gain.setValueAtTime(vol || 0.06, t0);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.02);
-  }
-  const sfx = {
-    hit(){ beep(660, .09, 'square', .05, 1.6) },
-    gold(){ beep(784, .08, 'square', .05, 1.3); beep(1175, .12, 'square', .05, 1.3, .08) },
-    junk(){ beep(160, .28, 'sawtooth', .08, .5) },
-    tick(){ beep(1000, .05, 'sine', .05) },
-    go(){ beep(1400, .14, 'square', .06) },
-    win(){ [523,659,784,1047].forEach((f,i) => beep(f, .16, 'square', .06, 1, i*.11)) },
-    // original retro "you died" jingle: pop up, wobbly tumble down, two thuds
-    lose(){
-      beep(523, .07, 'square', .06, 2.0, 0);
-      beep(1046, .08, 'square', .05, 1.5, .07);
-      [880,831,784,740,698,659,622,587,554,523].forEach((f,i) => beep(f, .07, 'square', .05, .97, .30 + i*.075));
-      beep(196, .16, 'triangle', .14, .6, 1.12);
-      beep(98, .32, 'triangle', .16, .5, 1.30);
-    },
-    speed(){ [440,554,659,880,1109].forEach((f,i) => beep(f, .07, 'square', .05, 1.02, i*.05)) }
-  };
-  $('muteBtn').addEventListener('click', e => {
-    e.stopPropagation(); muted = !muted; store.set('capshit_muted', muted ? '1' : '0');
-    $('muteBtn').textContent = muted ? '🔇' : '🔊';
-  });
+/* ---------------- the tree ---------------- */
+const STICKERS = ['logo-badge','bad-choices','bad-influ-ence','hit-or-shit','mascot','no-cap','brain-freeze','caps-lock','hit','warning',
+  'not-serious-seal','zero-fs','wordmark','ar-3adi','ar-mesh-far2a','aura','hats-off','side-quest','wanted','ticket','cap-arc',
+  'dress-code','loading','insert-cap','no-kpis','name-trouble','heads-up','advisory'].filter(s => !(C.CLEAN_MODE && s === 'zero-fs'));
+const bauble = (fill, ring) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><rect x="38" y="4" width="24" height="18" rx="4" fill="#070707"/><circle cx="50" cy="68" r="44" fill="${fill}" stroke="#070707" stroke-width="6"/><path d="M14 60 Q50 80 86 60" fill="none" stroke="${ring}" stroke-width="9"/><circle cx="34" cy="50" r="8" fill="#fff" opacity=".7"/></svg>`);
+const ORNAMENTS = [
+  { id:'o-yellow', src:bauble('#FCFC62', '#23427D'), w:.11 }, { id:'o-blue', src:bauble('#23427D', '#FCFC62'), w:.11 },
+  { id:'o-light', src:bauble('#A6CFD5', '#ffffff'), w:.11 }, { id:'o-red', src:bauble('#B23A3A', '#FCFC62'), w:.11 },
+  { id:'o-cap', src:'data:image/svg+xml,' + encodeURIComponent(capSVG('#FCFC62').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')), w:.18 }];
+const ALL = [...ORNAMENTS, ...STICKERS.map(s => ({ id:s, src:'assets/stickers/' + s + '.webp', w:.22 }))];
+const srcOf = id => (ALL.find(a => a.id === id) || {}).src;
+const box = $('#treeBox'), layer = $('#placed');
+let tree = store.get('capshit_tree', []);   // [{id, x, y, w, r}]  x,y = centre in % of box, w = % of box width
+let sel = -1;
+// fairy lights
+$('#lights').innerHTML = [[150,176],[200,190],[250,178],[128,268],[176,288],[226,290],[276,276],[104,366],[156,388],[206,396],[256,390],[304,372]]
+  .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="7" fill="${['#ffffff','#23427D','#B23A3A'][i % 3]}" stroke="#070707" stroke-width="3"><animate attributeName="opacity" values="1;.35;1" dur="${1.4 + (i % 4) * .35}s" repeatCount="indefinite"/></circle>`).join('');
 
-  // ---------- canvas ----------
-  const cv = $('cv'), ctx = cv.getContext('2d');
-  let W = 0, H = 0, S = 1, DPR = 1, player = null, G = null, last = 0, raf = 0;
-  const HEAD = "'Archivo Black','Arial Black',Impact,sans-serif";
+$('#tray').innerHTML = ALL.map(a => `<button data-st="${a.id}" title="hang it"><img src="${a.src}" alt="${a.id.replace(/^o-/, '').replace(/-/g, ' ')} sticker" loading="lazy"></button>`).join('');
+$('#tray').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return;
+  const a = ALL.find(x => x.id === b.dataset.st); const p = spot();
+  tree.push({ id:a.id, x:p.x, y:p.y, w:a.w * 100, r:Math.round((Math.random() - .5) * 30) }); sel = tree.length - 1; saveTree(); drawTree();
+  if (innerWidth < 900) box.scrollIntoView({ behavior:'smooth', block:'center' }); });
+function spot(){ // random point inside the tree triangle (in % of the 400x500 artboard)
+  for (;;){ const y = 16 + Math.random() * 62, half = (y - 14) * .62, x = 50 + (Math.random() * 2 - 1) * half; if (half > 4) return { x, y } } }
+function saveTree(){ store.set('capshit_tree', tree) }
+function drawTree(){
+  layer.innerHTML = tree.map((s, i) => `<div class="placed${i === sel ? ' sel' : ''}" data-i="${i}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;transform:translate(-50%,-50%) rotate(${s.r}deg)"><img src="${srcOf(s.id)}" alt=""></div>`).join('');
+  $('#selTools').classList.toggle('on', sel >= 0); $('#treeHint').style.opacity = tree.length ? 0 : 1;
+  $('#placedCount').textContent = tree.length ? `· ${tree.length} on the tree` : '';
+}
+let drag = null;
+layer.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.placed'); if (!el) return; e.preventDefault();
+  sel = +el.dataset.i; const r = box.getBoundingClientRect(), s = tree[sel];
+  drag = { el, dx:e.clientX - (r.left + s.x / 100 * r.width), dy:e.clientY - (r.top + s.y / 100 * r.height) };
+  el.setPointerCapture(e.pointerId); layer.querySelectorAll('.placed').forEach(p => p.classList.toggle('sel', p === el)); el.classList.add('drag');
+  $('#selTools').classList.add('on');
+});
+layer.addEventListener('pointermove', e => { if (!drag) return; const r = box.getBoundingClientRect(), s = tree[sel];
+  s.x = Math.max(0, Math.min(100, (e.clientX - drag.dx - r.left) / r.width * 100)); s.y = Math.max(0, Math.min(100, (e.clientY - drag.dy - r.top) / r.height * 100));
+  drag.el.style.left = s.x + '%'; drag.el.style.top = s.y + '%'; });
+const endDrag = () => { if (!drag) return; drag.el.classList.remove('drag'); drag = null; saveTree() };
+layer.addEventListener('pointerup', endDrag); layer.addEventListener('pointercancel', endDrag);
+box.addEventListener('pointerdown', e => { if (!e.target.closest('.placed')){ sel = -1; drawTree() } });
+$('#selTools').addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (!a || sel < 0) return; const s = tree[sel];
+  if (a === 'rotL') s.r -= 15; if (a === 'rotR') s.r += 15; if (a === 'smaller') s.w = Math.max(6, s.w * .85); if (a === 'bigger') s.w = Math.min(60, s.w * 1.18);
+  if (a === 'front'){ tree.push(tree.splice(sel, 1)[0]); sel = tree.length - 1 }
+  if (a === 'del'){ tree.splice(sel, 1); sel = -1 }
+  saveTree(); drawTree(); });
+$('#clearBtn').onclick = () => { if (tree.length && !confirm('Take everything off the tree?')) return; tree = []; sel = -1; saveTree(); drawTree() };
+$('#autoBtn').onclick = () => { const pick = [...ALL].sort(() => Math.random() - .5).slice(0, 9);
+  pick.forEach(a => { const p = spot(); tree.push({ id:a.id, x:p.x, y:p.y, w:a.w * 92, r:Math.round((Math.random() - .5) * 34) }) }); sel = -1; saveTree(); drawTree(); toast('✨ decorated. badly.') };
+drawTree();
 
-  function resize(){
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = cv.clientWidth || window.innerWidth; H = cv.clientHeight || window.innerHeight;
-    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    S = Math.max(0.75, Math.min(1.25, Math.min(W, 560) / 400));
-    if (player){ player.y = H - 92 * S - (parseInt(getComputedStyle(document.body).getPropertyValue('--sab')) || 0); player.w = 104 * S; }
-  }
-  window.addEventListener('resize', resize);
+// export 1080x1350 PNG: header + tree + stickers + footer
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src });
+async function renderTreePNG(){
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  await document.fonts.ready;
+  ctx.fillStyle = '#A6CFD5'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#070707'; ctx.font = '76px "Archivo Black", "Arial Black", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('my cap\'S,hit tree.', W / 2, 118);
+  const tx = 104, ty = 160, tw = 872, th = 1090, rad = 44;          // tree card (4:5)
+  ctx.fillStyle = '#070707'; roundRect(ctx, tx + 14, ty + 14, tw, th, rad); ctx.fill();
+  ctx.save(); roundRect(ctx, tx, ty, tw, th, rad); ctx.clip();
+  const svg = new XMLSerializer().serializeToString($('#treeSvg')).replace(/<animate[^>]*\/>/g, '');
+  const timg = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.includes('xmlns=') ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')));
+  ctx.drawImage(timg, tx, ty, tw, th);
+  for (const s of tree){ const img = await loadImg(srcOf(s.id)); const w = s.w / 100 * tw, h = w * img.naturalHeight / img.naturalWidth;
+    ctx.save(); ctx.translate(tx + s.x / 100 * tw, ty + s.y / 100 * th); ctx.rotate(s.r * Math.PI / 180);
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 6; ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore() }
+  ctx.restore(); ctx.lineWidth = 7; ctx.strokeStyle = '#070707'; roundRect(ctx, tx, ty, tw, th, rad); ctx.stroke();
+  ctx.fillStyle = '#23427D'; ctx.font = '34px "Archivo Black", "Arial Black", sans-serif'; ctx.fillText(C.IG_HANDLE + '  ·  decorate yours at ' + (C.SITE_NAME || location.host.replace(/^www\./, '')), W / 2, H - 30);
+  return cv;
+}
+function roundRect(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath() }
+$('#downloadBtn').onclick = async () => {
+  if (!tree.length) return toast('hang at least one sticker first');
+  const b = $('#downloadBtn'); b.disabled = true; b.textContent = 'wrapping it…';
+  try{ const cv = await renderTreePNG(); const a = document.createElement('a'); a.download = 'my-capshit-tree.png'; a.href = cv.toDataURL('image/png'); a.click(); toast('downloaded 🎄 post it & tag us') }
+  catch(e){ toast('could not export, try again') }
+  b.disabled = false; b.textContent = '⬇ download my tree';
+};
+if (navigator.canShare && navigator.canShare({ files:[new File([''], 'x.png', { type:'image/png' })] })){
+  $('#shareBtn').hidden = false;
+  $('#shareBtn').onclick = async () => { if (!tree.length) return toast('hang at least one sticker first');
+    try{ const cv = await renderTreePNG(); const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+      await navigator.share({ files:[new File([blob], 'my-capshit-tree.png', { type:'image/png' })], text:'my cap\'S,hit tree 🎄 ' + C.IG_HANDLE }) }catch(e){} };
+}
 
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const rand = (a, b) => a + Math.random() * (b - a);
-  const pick = a => a[(Math.random() * a.length) | 0];
-
-  const JUNK_EMOJI = ['👔','💼','⏰','📊','📧','🗂️','☕'];
-  const JUNK_TEXT  = ['MONDAY','9 TO 5','PER MY LAST EMAIL','DRESS CODE','KPIs','CIRCLE BACK','BE PROFESSIONAL'];
-  const CAP_COLORS = [['#23427D','#FCFC62'],['#070707','#FCFC62'],['#A6CFD5','#23427D'],['#FFFFFF','#23427D']];
-
-  function spawn(p){
-    const r = Math.random();
-    const goldP = 0.06, junkP = lerp(0.30, 0.42, p);
-    const speed = lerp(0.30, 0.62, p) * H * rand(0.85, 1.2);
-    const it = { y: -50 * S, vy: speed, rot: rand(-.4, .4), vr: rand(-2, 2), vx: rand(-20, 20) * S, done:false };
-    if (r < goldP){ it.type = 'gold'; it.w = 66 * S; it.h = 46 * S; it.vy *= 1.15; }
-    else if (r < goldP + junkP){
-      it.type = 'junk';
-      if (Math.random() < 0.55){ it.kind = 'emoji'; it.label = pick(JUNK_EMOJI); it.w = it.h = 60 * S; }
-      else {
-        it.kind = 'text'; it.label = pick(JUNK_TEXT);
-        ctx.font = `${15 * S}px ${HEAD}`;
-        it.w = ctx.measureText(it.label).width + 26 * S; it.h = 36 * S; it.vr *= .4;
-      }
-    } else { it.type = 'cap'; it.w = 64 * S; it.h = 44 * S; it.col = pick(CAP_COLORS); }
-    it.x = rand(it.w / 2 + 6, W - it.w / 2 - 6);
-    G.items.push(it);
-  }
-
-  function fx(text, x, y, color, life){ G.fx.push({ text, x, y, life: life || 0.8, color }); }
-
-  // After HARD_AFTER_SECONDS everything ramps up to (1 + HARD_BOOST)x faster over the next 20 s
-  function boost(){
-    if (G.t <= C.HARD_AFTER_SECONDS) return 1;
-    return 1 + C.HARD_BOOST * clamp((G.t - C.HARD_AFTER_SECONDS) / 20, 0, 1);
-  }
-
-  function startGame(){
-    initAudio();
-    show('game'); resize();
-    player = { x: W / 2, tx: W / 2, y: 0, w: 104 * S, bounce: 0, hurt: 0 };
-    resize();
-    G = { t: 0, count: 3, lastCount: 4, score: 0, lives: C.LIVES, items: [], fx: [], spawnT: 0, shake: 0, over: false, hard: false, startedAt: 0, keys: 0 };
-    updateHud();
-    last = performance.now();
-    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
-  }
-
-  function updateHud(){
-    $('hudScore').textContent = G.score;
-    const left = Math.max(0, Math.ceil(C.GAME_SECONDS - G.t));
-    $('hudTime').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-    $('hudLives').textContent = G.lives > 0 ? '🧢'.repeat(G.lives) : '💀';
-    $('hudBar').style.width = Math.min(100, G.score / C.TARGET * 100) + '%';
-  }
-
-  function loop(now){
-    if (!G || G.over) return;
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(dt); draw();
-    if (!G.over) raf = requestAnimationFrame(loop);
-  }
-
-  function update(dt){
-    // controls
-    if (G.keys) player.tx = clamp(player.tx + G.keys * 620 * S * dt, player.w / 2, W - player.w / 2);
-    player.x += (player.tx - player.x) * Math.min(1, dt * 20);
-    player.x = clamp(player.x, player.w / 2, W - player.w / 2);
-    player.bounce = Math.max(0, player.bounce - dt * 5);
-    player.hurt = Math.max(0, player.hurt - dt * 2.5);
-    G.shake = Math.max(0, G.shake - dt * 30);
-
-    // countdown
-    if (G.count > 0){
-      G.count -= dt;
-      const c = Math.ceil(G.count);
-      if (c !== G.lastCount){ G.lastCount = c; c > 0 ? sfx.tick() : sfx.go(); }
-      if (G.count <= 0){ G.startedAt = performance.now(); }
-      updateFx(dt); return;
-    }
-
-    G.t += dt;
-    const p = clamp(G.t / C.GAME_SECONDS, 0, 1);
-    G.spawnT -= dt;
-    const B = boost();
-    if (!G.hard && G.t > C.HARD_AFTER_SECONDS){
-      G.hard = true; sfx.speed(); G.shake = 6;
-      fx('SPEED UP! 🔥', W / 2, H * 0.36, '#FCFC62', 1.6);
-      if (navigator.vibrate) try{ navigator.vibrate([60, 40, 60]) }catch(e){}
-    }
-    if (G.spawnT <= 0){ spawn(p); G.spawnT = lerp(0.70, 0.30, p) * rand(0.75, 1.25) / B; }
-
-    const top = player.y - 40 * S;
-    for (const it of G.items){
-      it.y += it.vy * B * dt; it.x += it.vx * dt; it.rot += it.vr * B * dt;
-      if (it.x < it.w / 2 || it.x > W - it.w / 2) it.vx *= -1;
-      if (it.done) continue;
-      const hitX = Math.abs(it.x - player.x) < player.w * 0.5 + it.w * 0.3;
-      const hitY = it.y + it.h * 0.4 > top && it.y - it.h * 0.4 < top + 34 * S;
-      if (hitX && hitY){
-        it.done = true;
-        if (it.type === 'junk'){
-          G.lives--; G.shake = 14; player.hurt = 1; sfx.junk();
-          if (navigator.vibrate) try{ navigator.vibrate(120) }catch(e){}
-          fx('SHIT!', it.x, top - 10, '#070707');
-        } else {
-          const pts = it.type === 'gold' ? 3 : 1;
-          G.score += pts; player.bounce = 1;
-          it.type === 'gold' ? sfx.gold() : sfx.hit();
-          fx(pts === 3 ? 'HIT +3' : 'HIT', it.x, top - 10, '#FCFC62');
-        }
-        updateHud();
-      }
-    }
-    G.items = G.items.filter(it => !it.done && it.y < H + 80);
-    updateFx(dt);
-
-    if (Math.ceil(C.GAME_SECONDS - G.t) !== Math.ceil(C.GAME_SECONDS - G.t + dt)) updateHud();
-    if (G.score >= C.TARGET) return endGame('target');   // hit the target = instant win
-    if (G.lives <= 0) return endGame('lives');
-    if (G.t >= C.GAME_SECONDS) return endGame('time');
-  }
-
-  function updateFx(dt){
-    for (const f of G.fx){ f.life -= dt; f.y -= 70 * S * dt; }
-    G.fx = G.fx.filter(f => f.life > 0);
-  }
-
-  // ---------- drawing ----------
-  function drawBg(){
-    ctx.fillStyle = '#23427D'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#FCFC62';
-    ctx.beginPath(); ctx.arc(W + 40 * S, H * 0.28, 150 * S, 0, Math.PI * 2); ctx.fill();
-    ctx.save();
-    ctx.translate(W * 0.5, H * 0.55); ctx.rotate(-0.12);
-    ctx.fillStyle = 'rgba(166,207,213,0.10)';
-    ctx.font = `${Math.min(W * 0.24, 140)}px ${HEAD}`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText("cap'S,hit", 0, 0);
-    ctx.restore();
-    // ground
-    ctx.fillStyle = 'rgba(7,7,7,.35)';
-    ctx.fillRect(0, player.y + 46 * S, W, H);
-  }
-
-  function drawCap(x, y, s, rot, dome, accent, glow){
-    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
-    ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = '#070707';
-    if (glow){ ctx.shadowColor = '#FCFC62'; ctx.shadowBlur = 22; }
-    // brim
-    ctx.fillStyle = dome;
-    ctx.beginPath(); ctx.ellipse(12, 10, 28, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; ctx.stroke();
-    // dome
-    ctx.beginPath(); ctx.moveTo(-30, 11); ctx.bezierCurveTo(-30, -28, 20, -28, 20, 11); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // seam + button
-    ctx.beginPath(); ctx.moveTo(-5, -18); ctx.quadraticCurveTo(-8, -4, -5, 10); ctx.stroke();
-    ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(-5, -18, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // glitched S
-    ctx.font = `20px ${HEAD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#A6CFD5'; ctx.fillText('S', -11, -1);
-    ctx.fillStyle = accent;    ctx.fillText('S', -13, -2);
-    ctx.restore();
-  }
-
-  function roundRect(x, y, w, h, r){
-    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-  }
-
-  function drawJunk(it){
-    ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot);
-    ctx.lineWidth = 3 * S; ctx.strokeStyle = '#070707';
-    // hard sticker shadow
-    ctx.fillStyle = '#070707';
-    if (it.kind === 'emoji'){
-      ctx.beginPath(); ctx.arc(3 * S, 3 * S, it.w / 2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, it.w / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.font = `${32 * S}px system-ui, 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.label, 0, 2 * S);
-      // red-ish "no" slash in black to keep palette
-      ctx.beginPath(); ctx.moveTo(-it.w * .32, -it.w * .32); ctx.lineTo(it.w * .32, it.w * .32); ctx.lineWidth = 4 * S; ctx.stroke();
-    } else {
-      roundRect(-it.w / 2 + 3 * S, -it.h / 2 + 3 * S, it.w, it.h, 8 * S); ctx.fill();
-      ctx.fillStyle = '#fff'; roundRect(-it.w / 2, -it.h / 2, it.w, it.h, 8 * S); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#070707'; ctx.font = `${15 * S}px ${HEAD}`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.label, 0, 1 * S);
-    }
-    ctx.restore();
-  }
-
-  function drawPlayer(){
-    const x = player.x, y = player.y, s = S * (1 + player.bounce * 0.08);
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    if (player.hurt > 0) ctx.rotate(Math.sin(player.hurt * 30) * 0.12 * player.hurt);
-    ctx.lineWidth = 4; ctx.strokeStyle = '#070707';
-    // shadow
-    ctx.fillStyle = 'rgba(7,7,7,.35)'; ctx.beginPath(); ctx.ellipse(0, 50, 46, 8, 0, 0, Math.PI * 2); ctx.fill();
-    // head
-    ctx.fillStyle = player.hurt > 0.3 ? '#A6CFD5' : '#FCFC62';
-    ctx.beginPath(); ctx.arc(0, 4, 42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // eyes
-    ctx.fillStyle = '#070707';
-    if (player.hurt > 0.3){
-      ctx.lineWidth = 3;
-      [[-15, 2], [15, 2]].forEach(([ex, ey]) => { ctx.beginPath(); ctx.moveTo(ex - 6, ey - 6); ctx.lineTo(ex + 6, ey + 6); ctx.moveTo(ex + 6, ey - 6); ctx.lineTo(ex - 6, ey + 6); ctx.stroke(); });
-      ctx.beginPath(); ctx.arc(0, 26, 8, Math.PI, 0); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.arc(-15, 2, 5, 0, Math.PI * 2); ctx.arc(15, 2, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(0, 14, 16, 0.15 * Math.PI, 0.85 * Math.PI); ctx.lineWidth = 4; ctx.stroke();
-      // tongue out = jester
-      ctx.fillStyle = '#23427D'; ctx.beginPath(); ctx.ellipse(6, 31, 6, 7, 0.3, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
-    // cap on head (backwards-ish)
-    drawCap(x - 2 * S, y - 36 * S * (1 + player.bounce * 0.08), S * 1.25, -0.08, '#23427D', '#FCFC62');
-  }
-
-  function draw(){
-    ctx.save();
-    if (G.shake > 0) ctx.translate(rand(-G.shake, G.shake), rand(-G.shake, G.shake));
-    drawBg();
-    for (const it of G.items){
-      if (it.type === 'junk') drawJunk(it);
-      else if (it.type === 'gold') drawCap(it.x, it.y, S * 1.05, it.rot, '#FCFC62', '#23427D', true);
-      else drawCap(it.x, it.y, S, it.rot, it.col[0], it.col[1]);
-    }
-    drawPlayer();
-    for (const f of G.fx){
-      ctx.globalAlpha = clamp(f.life / 0.8, 0, 1);
-      ctx.font = `${26 * S}px ${HEAD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 5 * S; ctx.strokeStyle = f.color === '#070707' ? '#FCFC62' : '#070707';
-      ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
-      ctx.globalAlpha = 1;
-    }
-    if (G.count > 0){
-      const c = Math.ceil(G.count);
-      ctx.fillStyle = 'rgba(7,7,7,.45)'; ctx.fillRect(0, 0, W, H);
-      ctx.save(); ctx.translate(W / 2, H * 0.42); ctx.rotate(-0.08);
-      ctx.font = `${130 * S}px ${HEAD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 8 * S; ctx.strokeStyle = '#070707'; ctx.strokeText(c, 0, 0);
-      ctx.fillStyle = '#FCFC62'; ctx.fillText(c, 0, 0);
-      ctx.font = `${20 * S}px ${HEAD}`; ctx.fillStyle = '#fff';
-      ctx.fillText('DRAG TO MOVE', 0, 100 * S);
-      ctx.font = `${13 * S}px ${HEAD}`; ctx.fillStyle = '#A6CFD5';
-      ctx.fillText('MIND YOUR HEAD, NOT YOUR BUSINESS', 0, 130 * S);
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-
-  // ---------- input ----------
-  function pointer(e){ if (!G || !player) return; player.tx = clamp(e.clientX, player.w / 2, W - player.w / 2); }
-  cv.addEventListener('pointerdown', e => { pointer(e); try{ cv.setPointerCapture(e.pointerId) }catch(_){} });
-  cv.addEventListener('pointermove', pointer);
-  window.addEventListener('keydown', e => {
-    if (!G || G.over) return;
-    if (e.key === 'ArrowLeft' || e.key === 'a') G.keys = -1;
-    if (e.key === 'ArrowRight' || e.key === 'd') G.keys = 1;
-  });
-  window.addEventListener('keyup', e => {
-    if (!G) return;
-    if ((e.key === 'ArrowLeft' || e.key === 'a') && G.keys < 0) G.keys = 0;
-    if ((e.key === 'ArrowRight' || e.key === 'd') && G.keys > 0) G.keys = 0;
-  });
-
-  // ---------- end / results ----------
-  let lastRun = null;
-  function endGame(reason){
-    G.over = true; cancelAnimationFrame(raf);
-    const won = reason === 'target' && G.score >= C.TARGET;
-    lastRun = { score: G.score, ms: Math.round(performance.now() - G.startedAt), won };
-    setTimeout(() => {
-      if (won){
-        sfx.win();
-        const existing = store.get('capshit_code');
-        if (existing){ showCode(existing, store.get('capshit_name') || '', true); return; }
-        $('winScore').textContent = G.score; $('formErr').textContent = '';
-        show('win');
-      } else {
-        sfx.lose();
-        $('loseScore').textContent = G.score;
-        $('loseMsg').textContent = reason === 'lives'
-          ? 'Corporate got you. Dodge the ties next time.'
-          : (C.TARGET - G.score <= 5 ? `SO close. ${C.TARGET - G.score} short.` : `You needed ${C.TARGET}. Try again?`);
-        show('lose');
-      }
-    }, 350);
-  }
-
-  function showCode(code, name, already){
-    $('codeTxt').textContent = code;
-    $('codeWho').textContent = name ? 'for ' + name : '';
-    $('codeEyebrow').textContent = already ? 'Already got one' : 'Full caps worn';
-    $('codeTitle').innerHTML = already ? 'STILL<br>YOURS.' : 'LOCKED<br>IN.';
-    show('codeScreen');
-  }
-
-  function randCode(){
-    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = 'HIT-';
-    for (let i = 0; i < 5; i++) s += A[(Math.random() * A.length) | 0];
-    return s;
-  }
-
-  $('claimForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const f = e.target, err = $('formErr'), btn = $('claimBtn');
-    const name = f.name.value.trim(), phone = f.phone.value.trim(), instagram = f.instagram.value.trim().replace(/^@?/, '@').replace(/^@$/, '');
-    const digits = phone.replace(/\D/g, '');
-    if (name.length < 2){ err.textContent = 'Need your name.'; return; }
-    if (digits.length < 10 || digits.length > 15){ err.textContent = "That phone number doesn't look right."; return; }
-    if (!lastRun || !lastRun.won){ err.textContent = 'Win a round first 😏'; return; }
-    err.textContent = ''; btn.disabled = true; btn.textContent = 'LOCKING IT IN…';
-    try{
-      let res;
-      if (LIVE){
-        res = await rpc('claim_code', { p_name: name, p_phone: phone, p_instagram: instagram, p_score: lastRun.score, p_play_ms: lastRun.ms });
-      } else {
-        await new Promise(r => setTimeout(r, 500));
-        const n = Number(store.get('capshit_demo_claimed') || 0);
-        res = n >= C.TOTAL_CODES ? { status: 'sold_out' } : { status: 'ok', code: randCode() };
-        if (res.status === 'ok') store.set('capshit_demo_claimed', String(n + 1));
-      }
-      if (res.status === 'ok' || res.status === 'exists'){
-        store.set('capshit_code', res.code); store.set('capshit_name', name);
-        showHaveCode(); showCode(res.code, name, res.status === 'exists');
-      } else if (res.status === 'sold_out'){
-        show('soldout');
-      } else {
-        err.textContent = "Something's off with that. Check your details.";
-      }
-    }catch(ex){
-      err.textContent = "Network's being shit. Tap again.";
-    }finally{
-      btn.disabled = false; btn.textContent = 'GET MY CODE';
-    }
-  });
-
-  $('playBtn').addEventListener('click', startGame);
-  $('againBtn').addEventListener('click', startGame);
-  $('againBtn2').addEventListener('click', startGame);
-  $('againBtn3').addEventListener('click', startGame);
-  $('shareBtn').addEventListener('click', async () => {
-    const text = `I scored ${lastRun ? lastRun.score : 0} on cap'S,hit. Head's up, standards down. Beat me 👇`;
-    const url = location.href.split('#')[0];
-    try{
-      if (navigator.share) await navigator.share({ title: "cap'S,hit", text, url });
-      else { await navigator.clipboard.writeText(text + ' ' + url); $('shareBtn').textContent = 'Link copied ✓'; }
-    }catch(e){}
-  });
-
-  // ?test=win jumps straight to the form — demo mode only (for testing the flow)
-  if (!LIVE && /[?&]test=win\b/.test(location.search)){
-    lastRun = { score: C.TARGET, ms: C.GAME_SECONDS * 1000, won: true };
-    $('winScore').textContent = C.TARGET; show('win');
-  }
+if (DEMO) document.body.insertAdjacentHTML('beforeend', '<div class="demo">demo mode · nothing is saved</div>');
+loadCatalog();
 })();
 </script>
 </body>
