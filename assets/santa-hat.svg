@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="480" height="400">
+  <defs>
+    <linearGradient id="v" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e4343f"/><stop offset=".55" stop-color="#b3121f"/><stop offset="1" stop-color="#7c0814"/>
+    </linearGradient>
+    <radialGradient id="f" cx=".4" cy=".3" r=".8">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f3f8"/><stop offset="1" stop-color="#c9d0e0"/>
+    </radialGradient>
+  </defs>
+  <!-- cone: rises from the band, bends over to the right -->
+  <path d="M30 150 C40 96 70 44 120 26 C150 16 176 26 192 52 C200 66 204 86 206 108 L196 112 C190 92 182 76 168 66 C156 92 150 122 150 150 Z" fill="url(#v)" stroke="#070707" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M58 120 C66 90 84 62 112 46" fill="none" stroke="#ff8a8f" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+  <!-- fur band -->
+  <path d="M14 150 C14 136 26 130 40 131 C70 128 120 127 156 131 C172 132 180 140 180 152 C180 166 168 174 154 173 C118 170 72 171 38 174 C22 175 14 164 14 150 Z" fill="url(#f)" stroke="#070707" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="44" cy="148" r="4" fill="#dfe4ee"/><circle cx="92" cy="156" r="5" fill="#dfe4ee"/><circle cx="140" cy="146" r="4" fill="#dfe4ee"/>
+  <!-- pom-pom -->
+  <circle cx="204" cy="124" r="22" fill="url(#f)" stroke="#070707" stroke-width="5"/>
+  <circle cx="197" cy="116" r="6" fill="#fff"/>
+</svg>

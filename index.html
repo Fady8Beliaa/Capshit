@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/800.css">
 <script src="config.js"></script>
+<script src="assets/santa-hat.js" defer></script>
 <style>
 :root{
   --blue:#23427D; --blue2:#1b3466; --yellow:#FCFC62; --light:#A6CFD5; --black:#070707; --white:#fff; --red:#B23A3A;
@@ -97,9 +98,12 @@ nav{position:sticky;top:0;z-index:30;background:var(--blue);border-bottom:3px so
 .stage{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center}
 .stage .disc{position:absolute;inset:6%;border-radius:50%;background:var(--yellow);border:3px solid var(--black);box-shadow:10px 10px 0 var(--black)}
 .stage .mark{position:absolute;width:62%;left:19%;top:13%;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.25));animation:float 6s ease-in-out infinite}
+.stage .hatfx{position:absolute;inset:-12%;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.25));animation:float 6s ease-in-out infinite}
+.stage.hat-on .mark{visibility:hidden}
+.stage .hatfx{pointer-events:none}.stage .hatfx .shl-hit{pointer-events:auto}
 .stage .capA,.stage .capB{position:absolute;filter:drop-shadow(5px 6px 0 var(--black))}
 .stage .capA{width:52%;left:-4%;bottom:2%;transform:rotate(-14deg);animation:float 7s ease-in-out infinite reverse}
-.stage .capB{width:44%;right:-6%;top:2%;transform:rotate(16deg) scaleX(-1);animation:float 8s ease-in-out infinite}
+.stage .capB{width:44%;right:-6%;top:2%;transform:rotate(16deg) scaleX(-1);animation:float 6s ease-in-out infinite}
 .stage .st{position:absolute;width:28%;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35))}
 @keyframes float{50%{translate:0 -12px}}
 @media (max-width:860px){.hero .wrap{grid-template-columns:1fr;text-align:left;padding-top:28px}.stage{max-width:380px}}
@@ -302,11 +306,12 @@ section{padding:90px 0;position:relative}
         <a class="btn ghost" href="#tree">decorate our tree 🎄</a>
       </div>
     </div>
-    <div class="stage" aria-hidden="true">
-      <div class="disc"></div>
+    <div class="stage" id="heroStage">
+      <div class="disc" aria-hidden="true"></div>
       <img class="mark" src="assets/mark.webp" alt="">
-      <div class="capA" id="heroCapA"></div>
-      <div class="capB" id="heroCapB"></div>
+      <div class="capA" id="heroCapA" aria-hidden="true"></div>
+      <div class="capB" id="heroCapB" aria-hidden="true"></div>
+      <div class="hatfx" id="heroHat"></div>
       <img class="st" src="assets/stickers/hit-or-shit.webp" style="right:-2%;bottom:14%;transform:rotate(10deg)" alt="">
       <img class="st" src="assets/stickers/brain-freeze.webp" style="left:2%;top:4%;width:22%;transform:rotate(-12deg)" alt="">
     </div>
@@ -720,6 +725,26 @@ function snow(id, n){
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill() } } requestAnimationFrame(loop) })();
 }
 snow('snow1', 60); snow('snow2', 90);
+
+/* ---------------- santa hat on the hero mark ---------------- */
+addEventListener('DOMContentLoaded', () => {
+  const root = $('#heroHat'); if (!root || !window.SantaHatLogo) return;
+  let timers = [], auto = true;
+  const stop = () => { auto = false; timers.forEach(clearTimeout); timers = []; };
+  const hat = SantaHatLogo.mount(root, {
+    src: 'assets/mark.webp', hat: 'assets/santa-hat.svg', alt: "cap'S,hit logo wearing a Santa hat",
+    actionLabel: 'Toss the Santa hat',
+    // where the mark sits (matches .stage .mark; the hat layer reaches 12% past the stage on every side)
+    logoSize: 0.4731, logoMaxWidth: 0.5, logoX: 0.5, logoBase: 0.6747, fadeIn: false,
+    // the hat lands on the pink cap's crown and tilts with it
+    hatX: 1.04, hatY: -0.045, hatWidth: 0.613, hatAnchor: [0.404, 0.8], hatRotate: 16,
+    hatTail: [[0.70, 0.10], [0.70, 0.36], [0.78, 0.50], [0.77, 0.80], [1, 0.80], [1, 0.20], [0.86, 0.04]],
+    snow: 0, delay: 0.6,
+    onReady: () => $('#heroStage').classList.add('hat-on'),
+    onUser: stop,
+    onLand: () => { if (!auto) return; timers = [setTimeout(() => hat && hat.tip(), 2300), setTimeout(() => { hat && hat.toss(); stop(); }, 4400)]; },
+  });
+});
 
 function confetti(){
   const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;inset:0;z-index:70;pointer-events:none'; document.body.appendChild(cv);

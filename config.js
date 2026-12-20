@@ -12,7 +12,7 @@ window.CAPSHIT_CONFIG = {
   STRIP: [
     "pre-orders are open",
     "50% off: 800 → 400 EGP",
-    "xmas edition dropping soon",
+    "xmas edition dropping soon", "tap the santa hat 🎅",
     "head's up. standards down.",
     "decorate our tree, post it, tag us",
     "wear your bad influence",
