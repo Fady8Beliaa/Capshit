@@ -12,6 +12,7 @@ import { CapIcon } from "@/components/cap-icon";
 import type { CashierState } from "@/lib/types";
 
 export type Line = { item: number; qty: number; price: number };
+export type LeadPrefill = { id: number; name: string; request: string | null; quoted_value: number | null; qty: number | null };
 
 /** Turns hq_sell's answer into a sentence for the stand. */
 export function sellError(d: { status?: string; field?: string; left?: number; item_id?: number; code?: string }, names: Map<number, string>): string {
@@ -27,9 +28,9 @@ export function sellError(d: { status?: string; field?: string; left?: number; i
 }
 
 export function Checkout({
-  open, onClose, lines, setLines, st, onSaved,
+  open, onClose, lines, setLines, st, onSaved, lead = null,
 }: {
-  open: boolean; onClose: () => void; lines: Line[]; setLines: (l: Line[]) => void; st: CashierState; onSaved: (msg: string) => void;
+  open: boolean; onClose: () => void; lines: Line[]; setLines: (l: Line[]) => void; st: CashierState; onSaved: (msg: string) => void; lead?: LeadPrefill | null;
 }) {
   const { sources, payment_methods: pays, tags } = st;
   const activeEvent = st.events.find((e) => e.status === "active");
@@ -37,13 +38,14 @@ export function Checkout({
   // pre-filled from this phone's last sale (only values that still exist). The parent gives this
   // component a new key each time checkout opens, so these start fresh every time.
   const ok = (v: string, xs: { id: number }[]) => (xs.some((x) => String(x.id) === v) ? v : "");
-  const [source, setSource] = useState(() => ok(memory.get("source"), sources));
+  const special = sources.find((s) => s.name.toLowerCase() === "special order");
+  const [source, setSource] = useState(() => (lead && special ? String(special.id) : ok(memory.get("source"), sources)));
   const [event, setEvent] = useState(() => (activeEvent ? String(activeEvent.id) : ok(memory.get("event"), st.events.filter((e) => e.status !== "done"))));
   const [pay, setPay] = useState(() => ok(memory.get("pay"), pays));
   const [promo, setPromo] = useState("");
-  const [customer, setCustomer] = useState("");
+  const [customer, setCustomer] = useState(lead?.name ?? "");
   const [picked, setPicked] = useState<string[]>([]);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(lead?.request ? `Special order: ${lead.request}`.slice(0, 500) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -69,12 +71,13 @@ export function Checkout({
       p_lines: lines.map((l) => ({ item_id: l.item, qty: l.qty, price: l.price })),
       p_source_id: Number(source), p_event_id: needEvent && event ? Number(event) : null, p_pay_method_id: Number(pay),
       p_promo_code: promo.trim() || null, p_tag_ids: picked.map(Number), p_note: note || null,
-      p_customer_name: customer.trim() || null,
+      p_customer_name: customer.trim() || null, p_lead_id: lead?.id ?? null,
     });
     setBusy(false);
     if (e) return setError("Couldn't save: " + e.message);
     if (data?.status === "ok") {
-      memory.set("source", source); memory.set("pay", pay); if (event) memory.set("event", event);
+      if (!lead) memory.set("source", source);
+      memory.set("pay", pay); if (event) memory.set("event", event);
       const units = lines.reduce((t, l) => t + l.qty, 0);
       onSaved(`Sold ${units} cap${units === 1 ? "" : "s"} · ${egp(data.total ?? total)} EGP ✓`);
       return;
@@ -138,6 +141,7 @@ export function Checkout({
       <Label htmlFor="note">Note</Label>
       <Textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="e.g. paid half cash, half InstaPay" />
 
+      {lead && <p className="mt-3 rounded-xl bg-good/15 p-2.5 text-sm font-bold text-good">Linked to {lead.name}&apos;s special order{lead.quoted_value != null ? ` (quoted ${egp(lead.quoted_value)} EGP)` : ""}. Saving moves the card to Won.</p>}
       <div className="sticky bottom-0 -mx-5 mt-5 border-t-2 border-line bg-panel px-5 pt-4">
         {error && <p role="alert" className="mb-3 font-bold text-bad">{error}</p>}
         <div className="mb-3 flex items-baseline justify-between">

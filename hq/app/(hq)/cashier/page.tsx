@@ -3,11 +3,13 @@ import { Cashier } from "@/components/cashier/cashier";
 
 export const metadata = { title: "Cashier · cap'S,hit HQ" };
 
-export default function CashierPage() {
+export default async function CashierPage({ searchParams }: { searchParams: Promise<{ lead?: string }> }) {
+  const { lead } = await searchParams;
+  const leadId = lead && /^\d+$/.test(lead) ? Number(lead) : null;
   return (
     <>
       <PageTitle sub="Tap SELL to build a basket, then checkout. Everything is saved with your name.">Cashier</PageTitle>
-      <Cashier />
+      <Cashier leadId={leadId} />
     </>
   );
 }

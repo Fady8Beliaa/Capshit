@@ -1,17 +1,19 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Plus, Gift, Pencil, ShoppingBasket } from "lucide-react";
+import Link from "next/link";
+import { Plus, Gift, Pencil, ShoppingBasket, Trophy } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import { loadCashier } from "@/lib/data";
 import { cn, egp } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CapIcon } from "@/components/cap-icon";
 import { useMe } from "@/components/me";
-import { Checkout, type Line } from "./checkout";
+import { Checkout, type Line, type LeadPrefill } from "./checkout";
 import { EditCapSheet, KeepSheet, VoidSheet, type VoidTarget } from "./sheets";
 import { History } from "./history";
 import type { CashierState, StockItem } from "@/lib/types";
 
-export function Cashier() {
+export function Cashier({ leadId = null }: { leadId?: number | null }) {
   const me = useMe();
   const admin = me.role === "admin";
   const [st, setSt] = useState<CashierState | null>(null);
@@ -24,6 +26,8 @@ export function Cashier() {
   const [edit, setEdit] = useState<StockItem | null>(null);
   const [voidT, setVoidT] = useState<VoidTarget>(null);
   const [checkoutN, setCheckoutN] = useState(0); // new key per opening = fresh checkout form
+  const [lead, setLead] = useState<LeadPrefill | null>(null);
+  const [leadDone, setLeadDone] = useState(false);
   const sheetOpen = useRef(false);
   useEffect(() => { sheetOpen.current = checkout || !!keep || !!edit || !!voidT; });
 
@@ -39,6 +43,13 @@ export function Cashier() {
     const t = setInterval(() => { if (!sheetOpen.current && document.visibilityState === "visible") load(); }, 30000);
     return () => clearInterval(t);
   }, [load]);
+
+  // a special order from the Pipeline: sell for that lead (admins only, the database checks too)
+  useEffect(() => {
+    if (!leadId || !admin) return;
+    createClient().from("leads").select("id,name,request,quoted_value,qty,won_order_id").eq("id", leadId).maybeSingle()
+      .then(({ data }) => { if (data && !data.won_order_id) setLead(data as LeadPrefill); });
+  }, [leadId, admin]);
 
   const flash = (msg: string) => { setToast(msg); setTimeout(() => setToast(""), 3500); };
   const done = (msg: string) => { setCheckout(false); setKeep(null); setEdit(null); setVoidT(null); flash(msg); load(); };
@@ -67,6 +78,15 @@ export function Cashier() {
   return (
     <div className="pb-28">
       {error && <p className="mb-4 rounded-xl bg-bad/15 p-3 font-bold text-bad">{error}</p>}
+      {lead && !leadDone && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-good bg-good/10 p-3">
+          <Trophy className="text-good" />
+          <div className="min-w-0 flex-1"><div className="font-extrabold">Special order for {lead.name}</div>
+            <div className="text-sm text-muted">{lead.qty ? `${lead.qty} pcs · ` : ""}{lead.quoted_value != null ? `quoted ${egp(lead.quoted_value)} EGP · ` : ""}add the caps, set the prices, then checkout. The card moves to Won.</div></div>
+          <Link href="/pipeline" className="text-sm font-bold text-light">Cancel</Link>
+        </div>
+      )}
+      {leadDone && <div className="mb-4 rounded-2xl border-2 border-good bg-good/10 p-3 font-bold">✓ Sale saved and the card moved to Won. <Link href="/pipeline" className="text-light underline">Back to the pipeline →</Link></div>}
 
       <div className={cn("mb-5 grid gap-2", admin ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
         {[["Left", totals.left], ["Sold", totals.sold], ["Kept", totals.kept], ...(admin ? [["EGP in", egp(rev)]] : [])].map(([k, v]) => (
@@ -126,7 +146,7 @@ export function Cashier() {
       {toast && <div role="status" className="fixed left-1/2 top-20 z-50 -translate-x-1/2 -rotate-1 rounded-xl border-2 border-ink bg-yellow px-4 py-2.5 font-extrabold text-ink shadow-[4px_4px_0_#000]">{toast}</div>}
 
       {st && <Checkout key={checkoutN} open={checkout} onClose={() => setCheckout(false)} lines={basket} setLines={setBasket} st={st}
-        onSaved={(msg) => { setBasket([]); done(msg); }} />}
+        lead={leadDone ? null : lead} onSaved={(msg) => { setBasket([]); if (lead) setLeadDone(true); done(msg); }} />}
       {st && <KeepSheet key={keep?.id ?? "none"} item={keep} st={st} onClose={() => setKeep(null)} onSaved={done} />}
       {admin && st && <EditCapSheet key={edit?.id ?? "none"} item={edit} st={st} onClose={() => setEdit(null)} onSaved={done} />}
       <VoidSheet key={voidT ? JSON.stringify(voidT) : "none"} target={voidT} onClose={() => setVoidT(null)} onSaved={done} />

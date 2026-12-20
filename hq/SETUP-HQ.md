@@ -1,6 +1,6 @@
 # cap'S,hit HQ: setup
 
-HQ is the private staff app: usernames + passwords, members and roles, the Cashier (baskets, source, event, payment, promo codes, tags, notes, undo), cap costs and restocks, the dashboard with profit, the activity log and Settings.
+HQ is the private staff app: usernames + passwords, members and roles, the Cashier (baskets, source, event, payment, promo codes, tags, notes, undo), Stock (caps, costs, restocks, lost/found), Money (expenses with receipts, other income, partner money, cash counts), the dashboard with both profits, Reports (monthly P&L + CSV exports), the special-order Pipeline, the activity log and Settings.
 It lives in this `hq/` folder and runs as its **own Vercel project**. The public site (game, /staff, /dashboard, /inventory) keeps working as before.
 
 ## 1. Database (Supabase)
@@ -35,9 +35,10 @@ Deploy. Every push to `main` redeploys both projects. Then put the HQ address in
 Fady, Youssef and Ibrahim sign in with the username (`fady`, …) and the password set in Supabase, and pick their own password.
 
 Then, as an admin:
-1. **Cashier → ✎ on each cap → Cost per piece → SET.** Real profit needs it, and restocks are refused until it's set.
+1. **Stock → Edit on each cap → Cost per piece.** Real profit needs it, and restocks are refused until it's set. The dashboard warns until every cap has one.
 2. **Settings → Payment methods → Opening** balance for each (what was in it on day one), and set the next event to **Active**.
 3. **Members → New member** for staff: username, name, role, temporary password. They pick their own at first sign-in.
+4. Optional but recommended: run `supabase/kit/13-hq-label-old-sales.sql`. The old PIN-page sales then count as orders (so *Average order* is right), get the MUST Winter Festival event, and get a payment method from their note.
 
 ## Rules worth knowing
 
