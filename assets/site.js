@@ -368,25 +368,6 @@ function snow(id){
 }
 snow('snowAll');
 
-/* ---------------- hero background video (home page) ---------------- */
-(function heroVideo(){
-  const v = $('#heroVideo'); if (!v) return;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, saver = navigator.connection && navigator.connection.saveData;
-  if (calm || saver) return;                                  // poster only, nothing downloaded
-  const phone = matchMedia('(max-width: 760px)').matches;
-  [...v.querySelectorAll('source')].forEach(s => {           // only the file this screen needs
-    const forPhone = s.getAttribute('media') === '(max-width: 760px)';
-    if (forPhone === phone) s.src = s.dataset.src; else s.remove();
-  });
-  // if a file is missing or can't play, the poster (or the plain blue hero behind it) simply stays
-  v.load();
-  const play = () => { const r = v.play(); if (r && r.catch) r.catch(() => {}) };   // autoplay blocked: poster stays
-  if ('IntersectionObserver' in window){
-    new IntersectionObserver(([e]) => e.isIntersecting ? play() : v.pause(), { threshold:0.05 }).observe(v);
-  } else play();
-  document.addEventListener('visibilitychange', () => document.hidden ? v.pause() : play());
-})();
-
 /* ---------------- santa hat on the hero mark ---------------- */
 addEventListener('DOMContentLoaded', () => {
   const root = $('#heroHat'); if (!root || !window.SantaHatLogo) return;
