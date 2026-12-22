@@ -112,5 +112,11 @@
       "destination": "/#lineup",
       "permanent": false
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/cap/:name",
+      "destination": "/"
+    }
   ]
 }

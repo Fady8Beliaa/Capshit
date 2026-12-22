@@ -8,7 +8,7 @@ window.CAPSHIT_CONFIG = {
   IG_URL: "https://www.instagram.com/cap.s.hit/",
   IG_HANDLE: "@cap.s.hit",
 
-  // The scrolling strip at the very top. Edit freely, keep them short.
+  // The scrolling yellow strip under the hero. Edit freely, keep them short.
   STRIP: [
     "pre-orders are open",
     "50% off: 800 → 400 EGP",
@@ -19,6 +19,18 @@ window.CAPSHIT_CONFIG = {
     "got a HIT- code? use it at checkout",
     "zero f*cks given. full caps worn.",
   ],
+  // Photos for each cap's page (capshit.vercel.app/cap/<name>). Upload the pictures to
+  // assets/caps/ on GitHub, then list them under the cap's name, written lowercase with
+  // dashes ("Blue Banana" -> "blue-banana"). The first photo is the main one and also shows
+  // on the lineup card and in the cart. A cap with no photos shows the drawn cap instead.
+  PHOTOS: {
+    "blue-banana":    [],   // e.g. ["assets/caps/blue-banana-1.jpg", "assets/caps/blue-banana-2.jpg"]
+    "marlboro-olive": [],
+    "pink-cola":      [],
+    "grey":           [],
+    "purple":         [],
+  },
+
   SITE_NAME: "capshit.vercel.app",   // printed on the downloadable tree image
   CLEAN_MODE: false,         // true = no F-word sticker/line (family-heavy crowd)
 
