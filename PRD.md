@@ -63,7 +63,6 @@ Landing → PLAY → 3-2-1 countdown → 90 sec game →
   - Make Bad Choices Look Good. *(code screen)*
   - Zero Fucks Given. Full Caps Worn. *(rotation only; hidden when `CLEAN_MODE: true`)*
   - Mind Your Head, Not Your Business. *(game countdown)*
-- **Manifesto:** "Short time. Good times. We're here for a short time, not for a long time. Let your hair down and start having life."
 
 ## 6. Architecture
 ```

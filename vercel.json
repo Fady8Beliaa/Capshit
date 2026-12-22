@@ -79,6 +79,15 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/assets/hero/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -101,22 +110,12 @@
       "source": "/inventory.html",
       "destination": "https://capshit-hq.vercel.app/cashier",
       "permanent": false
-    },
-    {
-      "source": "/shop",
-      "destination": "/#lineup",
-      "permanent": false
-    },
-    {
-      "source": "/shop.html",
-      "destination": "/#lineup",
-      "permanent": false
     }
   ],
   "rewrites": [
     {
       "source": "/cap/:name",
-      "destination": "/"
+      "destination": "/shop"
     }
   ]
 }

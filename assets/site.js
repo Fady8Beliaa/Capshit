@@ -1,0 +1,515 @@
+// cap'S,hit: shared script for the home, shop and about pages (cart, catalog, cap pages, tree, snow)
+(() => {
+'use strict';
+const C = Object.assign({ IG_URL:'https://www.instagram.com/cap.s.hit/', IG_HANDLE:'@cap.s.hit', CLEAN_MODE:false }, window.CAPSHIT_CONFIG || {});
+const DEMO = !C.SUPABASE_URL || !C.SUPABASE_ANON_KEY;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = { get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } },
+                set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} } };
+const egp = n => Number(n).toLocaleString('en-US') + ' EGP';
+// "Blue Banana" -> "blue-banana": the cap's page lives at /cap/blue-banana
+const slugify = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'cap';
+const capHref = it => 'cap/' + slugify(it.name);
+// Photos for a cap: the list in config.js (PHOTOS), else the photo saved in HQ, else none (the drawn cap is used)
+function photosOf(it){ if (!it || it.status === 'coming_soon') return [];
+  const listed = (C.PHOTOS || {})[slugify(it.name)];
+  if (Array.isArray(listed) && listed.length) return listed.filter(Boolean);
+  return it.photo_url ? [it.photo_url] : [] }
+function capPic(it, opts){ const ph = photosOf(it)[0];
+  return ph ? `<img class="photo" src="${esc(ph)}" alt="" loading="lazy">` : capSVG(it.color, opts) }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200) }
+
+/* ---------------- API (Supabase RPC, or demo) ---------------- */
+async function rpc(fn, body = {}){
+  if (DEMO) return demo(fn, body);
+  const headers = { 'Content-Type':'application/json', apikey:C.SUPABASE_ANON_KEY };
+  if (!C.SUPABASE_ANON_KEY.startsWith('sb_')) headers.Authorization = 'Bearer ' + C.SUPABASE_ANON_KEY;
+  const r = await fetch(C.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method:'POST', headers, body:JSON.stringify(body) });
+  if (!r.ok) throw new Error('rpc ' + r.status);
+  return r.json();
+}
+const DEMO_ITEMS = [
+  {id:1,name:'Blue Banana',color:'#2F5FB3',price:400,compare_at_price:800,status:'live'},
+  {id:2,name:'Marlboro Olive',color:'#6B7A3A',price:400,compare_at_price:800,status:'live'},
+  {id:3,name:'Pink Cola',color:'#F49AC1',price:400,compare_at_price:800,status:'live'},
+  {id:4,name:'Grey',color:'#8A8D91',price:400,compare_at_price:800,status:'live'},
+  {id:5,name:'Purple',color:'#7B4BB7',price:400,compare_at_price:800,status:'live'},
+  {id:7,name:'Xmas Edition',color:'#B23A3A',price:null,status:'coming_soon',description:'Limited Xmas drop. Reserve yours, price confirmed at launch.'}];
+function demo(fn, b){
+  return new Promise(res => setTimeout(() => {
+    if (fn === 'shop_catalog') res({status:'ok', preorders_open:true, promo_pct:15, xmas_drop_date:'2026-12-24', items:DEMO_ITEMS});
+    else if (fn === 'shop_check_promo') res({status: /^(HIT-)?[A-Z0-9]{5}$/.test((b.p_code||'').toUpperCase()) ? 'valid' : 'not_found', promo_pct:15});
+    else if (fn === 'preorder_submit') res({status:'ok', ref:'PO-DEMO' + Math.floor(Math.random()*9), total:0});
+    else if (fn === 'preorder_track') res({status:'ok', ref:b.p_ref, state:'new'});
+    else res({status:'error'});
+  }, 350));
+}
+
+/* ---------------- cap illustration ---------------- */
+function shade(hex, amt){ const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.max(0, Math.min(255, Math.round(v + amt))); return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join('') }
+function capSVG(color, opts = {}){
+  const dark = shade(color, -38), light = shade(color, 34), logo = opts.logo !== false;
+  return `<svg viewBox="0 0 220 150" aria-hidden="true">
+    <path d="M24 104 C22 52 62 18 112 18 C158 18 186 52 186 104 Z" fill="${color}" stroke="#070707" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M112 18 C92 40 84 70 86 104" fill="none" stroke="${dark}" stroke-width="4"/>
+    <path d="M112 18 C140 38 152 70 150 104" fill="none" stroke="${dark}" stroke-width="4"/>
+    <path d="M38 62 C52 40 74 30 96 28" fill="none" stroke="${light}" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+    <path d="M20 104 L190 104 C206 104 214 112 214 118 C214 128 196 132 176 128 L20 118 Z" fill="${dark}" stroke="#070707" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="112" cy="18" r="7" fill="${dark}" stroke="#070707" stroke-width="4"/>
+    <circle cx="66" cy="62" r="3" fill="#070707" opacity=".55"/><circle cx="160" cy="62" r="3" fill="#070707" opacity=".55"/>
+    ${logo ? `<g transform="translate(118 66) rotate(-6)"><rect x="-26" y="-17" width="52" height="34" rx="8" fill="#FCFC62" stroke="#070707" stroke-width="4"/>
+      <text x="0" y="9" text-anchor="middle" font-family="Archivo Black, Arial Black, sans-serif" font-size="22" fill="#23427D">'S,</text></g>` : ''}
+  </svg>`;
+}
+
+/* ---------------- strip ---------------- */
+const STRIP = C.STRIP || ['pre-orders are open', '50% off: 800 → 400 EGP', 'xmas edition dropping soon', "head's up. standards down.", 'decorate our tree, post it, tag us',
+  'wear your bad influence', 'got a HIT- code? use it at checkout', C.CLEAN_MODE ? 'sorry, we don\'t do serious' : 'zero f*cks given. full caps worn.'];
+const setText = (sel, v) => { const el = $(sel); if (el) el.textContent = v };
+// tapes: four copies so the loop never runs short on wide screens (the animation moves by half)
+const tapeHTML = list => [...list, ...list, ...list, ...list].map(t => `<span>${esc(t)}</span>`).join('');
+if ($('#stripTrack')) $('#stripTrack').innerHTML = tapeHTML(STRIP);
+if ($('#stripTrackB')) $('#stripTrackB').innerHTML = tapeHTML([...STRIP].reverse());
+$$('#igLink, #igFoot, #aboutIg').forEach(a => a.href = C.IG_URL); setText('#igHandle', C.IG_HANDLE); setText('#igFootHandle', C.IG_HANDLE);
+if (C.CLEAN_MODE) $$('#taglines [data-loud]').forEach(el => el.remove());
+$('#footYear').textContent = new Date().getFullYear();
+if ($('#heroCapA')){ $('#heroCapA').innerHTML = capSVG('#2F5FB3'); $('#heroCapB').innerHTML = capSVG('#F49AC1') }
+if ($('#peekCap')) $('#peekCap').innerHTML = capSVG('#FCFC62', {logo:false});
+$('#menuBtn').onclick = () => $('#links').classList.toggle('open');
+$$('#links a').forEach(a => a.addEventListener('click', () => $('#links').classList.remove('open')));
+
+/* ---------------- catalog ---------------- */
+let CAT = { items:[], preorders_open:true, promo_pct:0 };
+const itemById = id => CAT.items.find(i => i.id === id);
+async function loadCatalog(){
+  try{ CAT = await rpc('shop_catalog'); }catch(e){ CAT = { items:DEMO_ITEMS, preorders_open:true, promo_pct:0, offline:true } }
+  if (!CAT.preorders_open && $('#statusPill')){ $('#statusPill').innerHTML = '<i class="dot" style="background:#ff8a8a"></i> pre-orders closed for now'; }
+  const g = $('#grid');
+  if (g) g.innerHTML = CAT.items.map(it => it.status === 'coming_soon' ? `
+    <article class="card soon">
+      <a class="pic open" href="${capHref(it)}" aria-label="${esc(it.name)}: see details">${capSVG(it.color, {logo:false})}<span class="q">?</span><span class="ribbon">coming soon</span><span class="view">peek →</span></a>
+      <div class="body"><h3><a class="open" href="${capHref(it)}">${esc(it.name)}</a></h3><p class="desc">${esc(it.description || 'Dropping soon.')}</p>
+        <div class="row"><span class="price">TBA</span><button class="btn small" data-add="${it.id}">reserve 🎁</button></div></div>
+    </article>` : `
+    <article class="card">
+      <a class="pic open" href="${capHref(it)}" aria-label="${esc(it.name)}: see photos" style="background:${shade(it.color, 120)}">${capPic(it)}${it.compare_at_price ? `<span class="sale">−${Math.round(100 - it.price / it.compare_at_price * 100)}%</span>` : ''}<span class="view">see it →</span></a>
+      <div class="body"><h3><a class="open" href="${capHref(it)}">${esc(it.name)}</a></h3>
+        <div class="row"><span class="price">${it.compare_at_price ? `<s class="was">${it.compare_at_price}</s> ` : ''}${it.price} <small>EGP</small></span><button class="btn small" data-add="${it.id}">add +</button></div></div>
+    </article>`).join('');
+  const xm = CAT.items.find(i => i.status === 'coming_soon');
+  if ($('#reserveXmas')){ $('#reserveXmas').hidden = !xm; if (xm) $('#reserveXmas').onclick = () => add(xm.id) }
+  if (CAT.xmas_drop_date && $('#countdown')) startCountdown(CAT.xmas_drop_date);
+  renderCart();
+  if ($('#capView') && capSlug()) renderCap(capSlug());
+  // a cap renamed or removed in HQ: its spot on the group photo stops linking
+  $$('#gangHot a').forEach(a => { a.hidden = !CAT.items.some(i => capHref(i) === a.getAttribute('href')) });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) add(+b.dataset.add) });
+
+function startCountdown(dateStr){
+  const end = new Date(dateStr + 'T00:00:00+02:00').getTime(); const el = $('#countdown');
+  const tick = () => { const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+    if (!s){ el.hidden = true; $('#soonLine').textContent = 'it\'s here'; return }
+    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    el.innerHTML = [[d,'days'],[h,'hrs'],[m,'min'],[x,'sec']].map(([v,l]) => `<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`).join('');
+    el.hidden = false; $('#soonLine').hidden = true; };
+  tick(); setInterval(tick, 1000);
+}
+
+/* ---------------- cart ---------------- */
+let cart = store.get('capshit_cart', []);      // [{id, qty}]
+let promo = store.get('capshit_promo', null);  // {code, pct}
+let step = 'cart';
+const MAX_QTY = 20;
+function saveCart(){ store.set('capshit_cart', cart); store.set('capshit_promo', promo) }
+function cartQty(){ return cart.reduce((a, l) => a + l.qty, 0) }
+function add(id){
+  if (!CAT.preorders_open){ toast('pre-orders are closed right now'); return }
+  if (cartQty() >= MAX_QTY){ toast('max ' + MAX_QTY + ' caps per pre-order'); return }
+  const l = cart.find(x => x.id === id); l ? l.qty++ : cart.push({ id, qty:1 });
+  saveCart(); renderCart(); const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+  toast('added: ' + (itemById(id)?.name || 'cap').toLowerCase() + ' 🧢');
+}
+function totals(){
+  let sub = 0, tba = false, was = 0;
+  cart.forEach(l => { const it = itemById(l.id); if (!it) return; if (it.price == null) tba = true; else { sub += it.price * l.qty; was += (it.compare_at_price || it.price) * l.qty } });
+  const pct = promo?.pct || 0, disc = Math.round(sub * pct / 100);
+  return { sub, disc, total: sub - disc, tba, saved: was - sub + disc };
+}
+function renderCart(){
+  cart = cart.filter(l => itemById(l.id) || !CAT.items.length);
+  const n = cartQty(), badge = $('#cartCount'); badge.textContent = n; badge.classList.toggle('on', n > 0);
+  if (step !== 'cart') return;
+  $('#drawerTitle').textContent = 'your cart';
+  const body = $('#drawerBody'), foot = $('#drawerFoot');
+  if (!n){
+    body.innerHTML = `<div class="empty"><div class="h">empty. suspicious.</div><p class="muted">Your head deserves better.</p><br><a class="btn small" href="shop" data-close>see the lineup</a></div>`;
+    foot.innerHTML = ''; return;
+  }
+  body.innerHTML = cart.map(l => { const it = itemById(l.id) || { name:'Cap', color:'#23427D' };
+    return `<div class="line"><div class="thumb" style="background:${it.status === 'coming_soon' ? '#070707' : shade(it.color, 120)}">${capPic(it, {logo: it.status !== 'coming_soon'})}</div>
+      <div><h4>${esc(it.name)}</h4><div class="sub">${it.price == null ? 'reserve · price TBA' : (it.compare_at_price ? `<s>${it.compare_at_price}</s> ` : '') + egp(it.price) + ' each'}</div><button class="rm" data-rm="${l.id}">remove</button></div>
+      <div class="qty"><button data-dec="${l.id}" aria-label="less">−</button><span>${l.qty}</span><button data-inc="${l.id}" aria-label="more">+</button></div></div>` }).join('') + `
+    <div style="margin-top:18px">
+      <label class="field" style="margin-bottom:4px"><span>promo code (from the game)</span>
+        <div class="promo-row"><input id="promoIn" placeholder="HIT-XXXXX" value="${esc(promo?.code || '')}" autocomplete="off"><button class="btn small blue" id="promoBtn">${promo ? 'remove' : 'apply'}</button></div></label>
+      <p class="msg ${promo ? 'ok' : ''}" id="promoMsg">${promo ? (promo.pct ? `✓ ${promo.code}: ${promo.pct}% off` : `✓ ${promo.code} saved: your discount is confirmed when we call`) : ''}</p>
+    </div>`;
+  const t = totals();
+  foot.innerHTML = `
+    <div class="sum"><span>subtotal</span><span>${egp(t.sub)}</span></div>
+    ${t.disc ? `<div class="sum" style="color:#1f7a3b"><span>promo</span><span>−${egp(t.disc)}</span></div>` : ''}
+    ${t.tba ? `<div class="sum"><span>xmas edition</span><span>price TBA</span></div>` : ''}
+    <div class="sum total"><span>total</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>
+    ${t.saved > 0 ? `<p class="saved">you're saving ${egp(t.saved)} 🔥</p>` : ''}
+    <p class="muted" style="margin:8px 0 14px">Nothing to pay now. We confirm by phone, then you pay on pickup or delivery.</p>
+    <button class="btn" id="toCheckout" style="width:100%;justify-content:center">checkout →</button>`;
+}
+$('#drawerBody').addEventListener('click', async e => {
+  const t = e.target;
+  if (t.dataset.inc){ if (cartQty() >= MAX_QTY) return toast('max ' + MAX_QTY + ' caps'); cart.find(l => l.id == t.dataset.inc).qty++; }
+  else if (t.dataset.dec){ const l = cart.find(l => l.id == t.dataset.dec); l.qty--; if (!l.qty) cart = cart.filter(x => x !== l); }
+  else if (t.dataset.rm){ cart = cart.filter(l => l.id != t.dataset.rm); }
+  else if (t.id === 'promoBtn'){
+    if (promo){ promo = null; saveCart(); renderCart(); return }
+    const code = $('#promoIn').value.trim(); if (!code) return;
+    t.disabled = true; const m = $('#promoMsg');
+    try{ const r = await rpc('shop_check_promo', { p_code:code });
+      const msgs = { not_found:"that code doesn't exist. typo?", used:'that code was already used at the stand', reserved:'that code is already on another pre-order' };
+      if (r.status === 'valid'){ promo = { code:(r.code || code).toUpperCase(), pct:r.promo_pct || 0 }; saveCart(); renderCart(); toast('code applied ✓'); return }
+      m.className = 'msg err'; m.textContent = msgs[r.status] || 'could not check the code';
+    }catch(err){ m.className = 'msg err'; m.textContent = 'connection problem, try again' }
+    t.disabled = false; return;
+  } else return;
+  saveCart(); renderCart();
+});
+$('#drawerFoot').addEventListener('click', e => { if (e.target.id === 'toCheckout'){ step = 'form'; renderForm() } });
+
+function renderForm(){
+  const saved = store.get('capshit_me', {});
+  $('#drawerTitle').textContent = 'almost yours';
+  $('#drawerBody').innerHTML = `
+    <form id="poForm" novalidate>
+      <label class="field" id="fName"><span>name</span><input name="name" autocomplete="name" required maxlength="80" value="${esc(saved.name || '')}"></label>
+      <label class="field" id="fPhone"><span>phone / whatsapp</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required value="${esc(saved.phone || '')}"></label>
+      <label class="field"><span>instagram (optional)</span><input name="ig" autocomplete="off" placeholder="@yourhandle" maxlength="60" value="${esc(saved.ig || '')}"></label>
+      <label class="field"><span>anything we should know? (optional)</span><textarea name="note" rows="3" maxlength="500" placeholder="e.g. pickup at the next event, or delivery to Nasr City"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="muted">We only use this to confirm your pre-order and tell you about drops. ${promo ? `Code <b>${esc(promo.code)}</b> is attached.` : ''}</p>
+      <p class="msg err" id="formMsg"></p>
+    </form>`;
+  const t = totals();
+  $('#drawerFoot').innerHTML = `<div class="sum total"><span>${cartQty()} cap${cartQty() > 1 ? 's' : ''}</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>
+    <div style="display:flex;gap:10px;margin-top:14px"><button class="btn small blue" id="backBtn">← cart</button>
+    <button class="btn" id="sendBtn" style="flex:1;justify-content:center">send pre-order</button></div>`;
+  $('#backBtn').onclick = () => { step = 'cart'; renderCart() };
+  $('#sendBtn').onclick = submit;
+  $('#poForm').onsubmit = e => { e.preventDefault(); submit() };
+}
+async function submit(){
+  const f = $('#poForm'), name = f.name.value.trim(), phone = f.phone.value.trim(), m = $('#formMsg');
+  $('#fName').classList.toggle('bad', name.length < 2); $('#fPhone').classList.toggle('bad', phone.replace(/\D/g, '').length < 10);
+  if (name.length < 2 || phone.replace(/\D/g, '').length < 10){ m.textContent = 'add your name and a real phone number'; return }
+  const btn = $('#sendBtn'); btn.disabled = true; btn.textContent = 'sending…'; m.textContent = '';
+  store.set('capshit_me', { name, phone, ig:f.ig.value.trim() });
+  try{
+    const r = await rpc('preorder_submit', { p_name:name, p_phone:phone, p_instagram:f.ig.value.trim(), p_lines:cart.map(l => ({ item_id:l.id, qty:l.qty })),
+                                            p_promo_code:promo?.code || null, p_note:f.note.value.trim(), p_hp:f.website.value });
+    const errs = { invalid:'check your details', too_many:'you already sent a few pre-orders today. DM us on Instagram.', busy:'we\'re swamped, try again in a minute',
+      closed:'pre-orders just closed. follow us for the next drop.', promo_used:'your code was already used, remove it and try again',
+      promo_reserved:'your code is already on another pre-order, remove it and try again', promo_not_found:'your code is not valid, remove it and try again' };
+    if (r.status !== 'ok'){ m.textContent = r.field === 'phone' ? 'that phone number looks off' : (errs[r.status] || 'something went wrong, try again'); btn.disabled = false; btn.textContent = 'send pre-order'; return }
+    const mine = store.get('capshit_orders', []); mine.unshift({ ref:r.ref, at:Date.now() }); store.set('capshit_orders', mine.slice(0, 5));
+    cart = []; promo = null; saveCart(); renderCart(); step = 'done';
+    $('#drawerTitle').textContent = 'locked in';
+    $('#drawerBody').innerHTML = `<div class="success"><div style="font-size:54px">🧢</div><div class="h">that's a hit.</div>
+      <p>your pre-order code</p><div class="ref">${esc(r.ref)}</div>
+      <p class="muted">Screenshot this. We'll call or WhatsApp you on <b>${esc(phone)}</b> to confirm. Nothing to pay yet.</p><br>
+      <a class="btn small blue" href="${esc(C.IG_URL)}" target="_blank" rel="noopener">follow ${esc(C.IG_HANDLE)}</a></div>`;
+    $('#drawerFoot').innerHTML = `<button class="btn" data-close style="width:100%;justify-content:center">back to the site</button>`;
+    confetti();
+  }catch(err){ m.textContent = 'connection problem, try again'; btn.disabled = false; btn.textContent = 'send pre-order' }
+}
+
+/* drawer / modal open-close */
+function openDrawer(){ if (step === 'done'){ step = 'cart' } if (step === 'cart') renderCart(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false') }
+function closeAll(){ $('#drawer').classList.remove('on'); $('#trackModal').classList.remove('on'); $('#scrim').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); if (step === 'form') { step = 'cart'; renderCart() } }
+$('#cartBtn').onclick = openDrawer;
+document.addEventListener('click', e => { if (e.target.closest('[data-open-cart]')) openDrawer() }); $('#scrim').onclick = closeAll;
+document.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeAll();
+  const o = e.target.closest('[data-open="track"]'); if (o){ e.preventDefault(); const last = store.get('capshit_orders', [])[0]; if (last) $('#tRef').value = last.ref;
+    const me = store.get('capshit_me', {}); if (me.phone) $('#tPhone').value = me.phone; $('#trackModal').classList.add('on'); $('#scrim').classList.add('on') } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll() });
+$('#tGo').onclick = async () => {
+  const m = $('#tMsg'); m.className = 'msg'; m.textContent = 'checking…';
+  try{ const r = await rpc('preorder_track', { p_ref:$('#tRef').value.trim(), p_phone:$('#tPhone').value.trim() });
+    const words = { new:'received ✓ we\'ll contact you soon', contacted:'we reached out, check your phone/DMs', confirmed:'confirmed ✓ see you soon',
+                    fulfilled:'done. enjoy your bad influence 🧢', cancelled:'cancelled. DM us if that\'s a mistake' };
+    if (r.status !== 'ok'){ m.className = 'msg err'; m.textContent = 'no pre-order with that code and phone'; return }
+    m.className = 'msg ok'; m.textContent = r.ref + ': ' + (words[r.state] || r.state);
+  }catch(e){ m.className = 'msg err'; m.textContent = 'connection problem, try again' }
+};
+
+/* ---------------- cap pages: /cap/<name> ---------------- */
+const HOME_TITLE = document.title;
+let homeY = 0;
+const capSlug = () => { const m = location.pathname.match(/^\/cap\/([^/]+)\/?$/); return m ? decodeURIComponent(m[1]).toLowerCase() : null };
+const priceHTML = it => it.price == null ? 'TBA' : (it.compare_at_price ? `<s class="was">${it.compare_at_price}</s> ` : '') + `${it.price} <small>EGP</small>`;
+function renderCap(slug){
+  const v = $('#capView');
+  if (!CAT.items.length){ v.innerHTML = `<div class="wrap"><div class="loading-card" style="height:520px"></div></div>`; return }
+  const it = CAT.items.find(i => slugify(i.name) === slug);
+  if (!it){
+    document.title = "cap not found · cap'S,hit";
+    v.innerHTML = `<div class="wrap cap-missing"><div class="h">no cap here.</div><p class="muted" style="font-size:16px">That cap doesn't exist (or it sold out of existence).</p><br><a class="btn" href="shop">see the lineup →</a></div>`;
+    return;
+  }
+  const soon = it.status === 'coming_soon', photos = photosOf(it), name = esc(it.name);
+  document.title = it.name.toLowerCase() + " · cap'S,hit";
+  const slides = soon
+    ? [`<div class="slide mystery">${capSVG(it.color, {logo:false})}<span class="q">?</span></div>`]
+    : photos.length
+      ? photos.map((src, i) => `<div class="slide" style="background:${shade(it.color, 120)}"><img src="${esc(src)}" alt="${name}, photo ${i + 1} of ${photos.length}" ${i ? 'loading="lazy"' : ''}></div>`)
+      : [`<div class="slide" style="background:${shade(it.color, 120)}">${capSVG(it.color)}</div>`];
+  const many = slides.length > 1;
+  const off = it.compare_at_price ? Math.round(100 - it.price / it.compare_at_price * 100) : 0;
+  const closed = !CAT.preorders_open;
+  const others = CAT.items.filter(o => o !== it);
+  v.innerHTML = `<div class="wrap">
+    <a class="back" href="shop">← all caps</a>
+    <div class="cap-layout">
+      <div class="gal" aria-roledescription="carousel" aria-label="${name} photos">
+        <div class="gal-main"><div class="gal-track" id="galTrack" tabindex="0">${slides.join('')}</div>
+        ${many ? `<button class="arrow prev" id="galPrev" aria-label="Previous photo" disabled>‹</button><button class="arrow next" id="galNext" aria-label="Next photo">›</button>
+          <span class="counter" id="galCount">1 / ${slides.length}</span>` : ''}</div>
+        ${many ? `<div class="thumbs" id="galThumbs">${photos.map((src, i) => `<button class="${i ? '' : 'on'}" data-go="${i}" aria-label="Photo ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      </div>
+      <div class="cap-info">
+        <span class="kicker">${soon ? 'coming soon' : 'the lineup'}</span>
+        <h1 class="h">${name}</h1>
+        <div class="price">${priceHTML(it)}${off ? `<span class="off">−${off}%</span>` : ''}</div>
+        <p class="about">${esc(it.description || (soon
+          ? "A limited cap we're keeping under wraps. Reserve one now and you're first in line when it drops; price confirmed at launch."
+          : "One size, adjustable strap, zero seriousness. Built for people who'd rather have a good time than behave."))}</p>
+        <div class="buy">
+          <button class="btn" data-add="${it.id}" ${closed ? 'disabled' : ''}>${closed ? 'pre-orders closed' : soon ? 'reserve it 🎁' : 'add to cart +'}</button>
+          <button class="btn blue" data-open-cart>view cart</button>
+        </div>
+        <ul class="facts">
+          <li><b>fit</b><span>One size, adjustable strap.</span></li>
+          <li><b>pay</b><span>Nothing online. We call to confirm, you pay on pickup or delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</span></li>
+          <li><b>codes</b><span>Got a <b style="font-family:inherit">HIT-</b> code from the game? Add it in the cart.</span></li>
+        </ul>
+      </div>
+    </div>
+    ${others.length ? `<div class="more"><span class="kicker">keep scrolling, keep shopping</span><h2 class="h">more bad influence.</h2>
+      <div class="more-grid">${others.map(o => { const s = o.status === 'coming_soon';
+        return `<a href="${capHref(o)}"><div class="pic${s ? ' mystery' : ''}" style="${s ? '' : `background:${shade(o.color, 120)}`}">${s ? capSVG(o.color, {logo:false}) : capPic(o)}</div>
+          <div class="name"><b>${esc(o.name)}</b><span>${o.price == null ? 'TBA' : o.price + ' EGP'}</span></div></a>` }).join('')}</div></div>` : ''}
+  </div>`;
+  if (many) setupGallery(slides.length);
+}
+function setupGallery(n){
+  const track = $('#galTrack'), prev = $('#galPrev'), next = $('#galNext'), count = $('#galCount'), thumbs = $$('#galThumbs button');
+  let cur = 0;
+  const go = i => { i = Math.max(0, Math.min(n - 1, i)); track.scrollTo({ left:i * track.clientWidth }) };
+  const sync = () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i === cur) return; cur = i;
+    prev.disabled = i === 0; next.disabled = i === n - 1; count.textContent = (i + 1) + ' / ' + n;
+    thumbs.forEach((b, k) => b.classList.toggle('on', k === i)); thumbs[i] && thumbs[i].scrollIntoView({ block:'nearest', inline:'nearest' }) };
+  track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive:true });
+  prev.onclick = () => go(cur - 1); next.onclick = () => go(cur + 1);
+  thumbs.forEach(b => b.onclick = () => go(+b.dataset.go));
+  track.addEventListener('keydown', e => { if (e.key === 'ArrowLeft'){ e.preventDefault(); go(cur - 1) } else if (e.key === 'ArrowRight'){ e.preventDefault(); go(cur + 1) } });
+  addEventListener('resize', () => track.scrollTo({ left:cur * track.clientWidth, behavior:'instant' }));
+}
+function route(fromHistory){
+  const slug = capSlug(), wasCap = document.body.classList.contains('on-cap');
+  if (slug){
+    if (!wasCap) homeY = scrollY;
+    document.body.classList.add('on-cap'); renderCap(slug);
+    if (!fromHistory || !wasCap) scrollTo({ top:0, behavior:'instant' });
+    return;
+  }
+  document.body.classList.remove('on-cap'); document.title = HOME_TITLE;
+  const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  requestAnimationFrame(() => target ? target.scrollIntoView() : wasCap ? scrollTo({ top:homeY, behavior:'instant' }) : !fromHistory && scrollTo({ top:0, behavior:'instant' }));
+}
+if ($('#capView')){
+  // on the shop page, moving between the lineup (/shop) and a cap (/cap/<name>) happens without reloading
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+    const u = new URL(a.href, location.href); if (u.origin !== location.origin) return;
+    if (!/^\/cap\/[^/]+\/?$/.test(u.pathname) && !/^\/shop\/?$/.test(u.pathname)) return;
+    e.preventDefault(); closeAll(); $('#links').classList.remove('open');
+    if (u.pathname + u.hash !== location.pathname + location.hash) history.pushState(null, '', u.pathname + u.hash);
+    route();
+  });
+  addEventListener('popstate', () => route(true));
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  route(true);
+}
+
+/* ---------------- snow ---------------- */
+function snow(id){
+  // one snowfall over the whole site; it stays put while the page scrolls under it
+  const cv = document.getElementById(id); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) { cv && cv.remove(); return; }
+  const ctx = cv.getContext('2d'); let W, H, d, flakes = [];
+  const size = () => { d = Math.min(2, devicePixelRatio || 1); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d;
+    const n = Math.round(Math.min(140, Math.max(45, innerWidth * innerHeight / 9000)));
+    flakes = Array.from({ length:n }, () => ({ x:Math.random() * W, y:Math.random() * H, r:(Math.random() * 2.2 + .8) * d, s:Math.random() * .6 + .3, w:Math.random() * 6 })) };
+  size(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(size, 150) });
+  (function loop(){ if (!document.hidden){ ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.shadowColor = 'rgba(35,66,125,.45)'; ctx.shadowBlur = 3 * d;
+    for (const f of flakes){ f.y += f.s * d; f.w += .02; f.x += Math.sin(f.w) * .4; if (f.y > H){ f.y = -5; f.x = Math.random() * W }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill() } } requestAnimationFrame(loop) })();
+}
+snow('snowAll');
+
+/* ---------------- hero background video (home page) ---------------- */
+(function heroVideo(){
+  const v = $('#heroVideo'); if (!v) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, saver = navigator.connection && navigator.connection.saveData;
+  if (calm || saver) return;                                  // poster only, nothing downloaded
+  const phone = matchMedia('(max-width: 760px)').matches;
+  [...v.querySelectorAll('source')].forEach(s => {           // only the file this screen needs
+    const forPhone = s.getAttribute('media') === '(max-width: 760px)';
+    if (forPhone === phone) s.src = s.dataset.src; else s.remove();
+  });
+  // if a file is missing or can't play, the poster (or the plain blue hero behind it) simply stays
+  v.load();
+  const play = () => { const r = v.play(); if (r && r.catch) r.catch(() => {}) };   // autoplay blocked: poster stays
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(([e]) => e.isIntersecting ? play() : v.pause(), { threshold:0.05 }).observe(v);
+  } else play();
+  document.addEventListener('visibilitychange', () => document.hidden ? v.pause() : play());
+})();
+
+/* ---------------- santa hat on the hero mark ---------------- */
+addEventListener('DOMContentLoaded', () => {
+  const root = $('#heroHat'); if (!root || !window.SantaHatLogo) return;
+  let timers = [], auto = true;
+  const stop = () => { auto = false; timers.forEach(clearTimeout); timers = []; };
+  const hat = SantaHatLogo.mount(root, {
+    src: 'assets/mark.webp', hat: 'assets/santa-hat.svg', alt: "cap'S,hit logo wearing a Santa hat",
+    actionLabel: 'Toss the Santa hat',
+    // where the mark sits (matches .stage .mark; the hat layer reaches 12% past the stage on every side)
+    logoSize: 0.4731, logoMaxWidth: 0.5, logoX: 0.5, logoBase: 0.6747, fadeIn: false,
+    // the hat lands on the pink cap's crown and tilts with it
+    hatX: 1.04, hatY: -0.045, hatWidth: 0.613, hatAnchor: [0.404, 0.8], hatRotate: 16,
+    hatTail: [[0.70, 0.10], [0.70, 0.36], [0.78, 0.50], [0.77, 0.80], [1, 0.80], [1, 0.20], [0.86, 0.04]],
+    snow: 0, delay: 0.6,
+    onReady: () => $('#heroStage').classList.add('hat-on'),
+    onUser: stop,
+    onLand: () => { if (!auto) return; timers = [setTimeout(() => hat && hat.tip(), 2300), setTimeout(() => { hat && hat.toss(); stop(); }, 4400)]; },
+  });
+});
+
+function confetti(){
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;inset:0;z-index:70;pointer-events:none'; document.body.appendChild(cv);
+  const ctx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight; const cols = ['#FCFC62', '#23427D', '#A6CFD5', '#B23A3A', '#fff'];
+  const ps = Array.from({ length:140 }, () => ({ x:innerWidth / 2, y:innerHeight / 3, vx:(Math.random() - .5) * 14, vy:Math.random() * -12 - 4, r:Math.random() * 7 + 4, c:cols[Math.random() * 5 | 0], a:Math.random() * 6 }));
+  let t = 0; (function f(){ ctx.clearRect(0, 0, cv.width, cv.height); ps.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.a += .2;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore() });
+    if (++t < 160) requestAnimationFrame(f); else cv.remove() })();
+}
+
+/* ---------------- the tree (home page only) ---------------- */
+if ($('#treeBox')){
+const STICKERS = ['logo-badge','bad-choices','bad-influ-ence','hit-or-shit','mascot','no-cap','brain-freeze','caps-lock','hit','warning',
+  'not-serious-seal','zero-fs','wordmark','ar-3adi','ar-mesh-far2a','aura','hats-off','side-quest','wanted','ticket','cap-arc',
+  'dress-code','loading','insert-cap','no-kpis','name-trouble','heads-up','advisory'].filter(s => !(C.CLEAN_MODE && s === 'zero-fs'));
+const bauble = (fill, ring) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><rect x="38" y="4" width="24" height="18" rx="4" fill="#070707"/><circle cx="50" cy="68" r="44" fill="${fill}" stroke="#070707" stroke-width="6"/><path d="M14 60 Q50 80 86 60" fill="none" stroke="${ring}" stroke-width="9"/><circle cx="34" cy="50" r="8" fill="#fff" opacity=".7"/></svg>`);
+const ORNAMENTS = [
+  { id:'o-yellow', src:bauble('#FCFC62', '#23427D'), w:.11 }, { id:'o-blue', src:bauble('#23427D', '#FCFC62'), w:.11 },
+  { id:'o-light', src:bauble('#A6CFD5', '#ffffff'), w:.11 }, { id:'o-red', src:bauble('#B23A3A', '#FCFC62'), w:.11 },
+  { id:'o-cap', src:'data:image/svg+xml,' + encodeURIComponent(capSVG('#FCFC62').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')), w:.18 }];
+const ALL = [...ORNAMENTS, ...STICKERS.map(s => ({ id:s, src:'assets/stickers/' + s + '.webp', w:.22 }))];
+const srcOf = id => (ALL.find(a => a.id === id) || {}).src;
+const box = $('#treeBox'), layer = $('#placed');
+let tree = store.get('capshit_tree', []);   // [{id, x, y, w, r}]  x,y = centre in % of box, w = % of box width
+let sel = -1;
+// fairy lights
+$('#lights').innerHTML = [[150,176],[200,190],[250,178],[128,268],[176,288],[226,290],[276,276],[104,366],[156,388],[206,396],[256,390],[304,372]]
+  .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="7" fill="${['#ffffff','#23427D','#B23A3A'][i % 3]}" stroke="#070707" stroke-width="3"><animate attributeName="opacity" values="1;.35;1" dur="${1.4 + (i % 4) * .35}s" repeatCount="indefinite"/></circle>`).join('');
+
+$('#tray').innerHTML = ALL.map(a => `<button data-st="${a.id}" title="hang it"><img src="${a.src}" alt="${a.id.replace(/^o-/, '').replace(/-/g, ' ')} sticker" loading="lazy"></button>`).join('');
+$('#tray').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return;
+  const a = ALL.find(x => x.id === b.dataset.st); const p = spot();
+  tree.push({ id:a.id, x:p.x, y:p.y, w:a.w * 100, r:Math.round((Math.random() - .5) * 30) }); sel = tree.length - 1; saveTree(); drawTree();
+  if (innerWidth < 900) box.scrollIntoView({ behavior:'smooth', block:'center' }); });
+function spot(){ // random point inside the tree triangle (in % of the 400x500 artboard)
+  for (;;){ const y = 16 + Math.random() * 62, half = (y - 14) * .62, x = 50 + (Math.random() * 2 - 1) * half; if (half > 4) return { x, y } } }
+function saveTree(){ store.set('capshit_tree', tree) }
+function drawTree(){
+  layer.innerHTML = tree.map((s, i) => `<div class="placed${i === sel ? ' sel' : ''}" data-i="${i}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;transform:translate(-50%,-50%) rotate(${s.r}deg)"><img src="${srcOf(s.id)}" alt=""></div>`).join('');
+  $('#selTools').classList.toggle('on', sel >= 0); $('#treeHint').style.opacity = tree.length ? 0 : 1;
+  $('#placedCount').textContent = tree.length ? `· ${tree.length} on the tree` : '';
+}
+let drag = null;
+layer.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.placed'); if (!el) return; e.preventDefault();
+  sel = +el.dataset.i; const r = box.getBoundingClientRect(), s = tree[sel];
+  drag = { el, dx:e.clientX - (r.left + s.x / 100 * r.width), dy:e.clientY - (r.top + s.y / 100 * r.height) };
+  el.setPointerCapture(e.pointerId); layer.querySelectorAll('.placed').forEach(p => p.classList.toggle('sel', p === el)); el.classList.add('drag');
+  $('#selTools').classList.add('on');
+});
+layer.addEventListener('pointermove', e => { if (!drag) return; const r = box.getBoundingClientRect(), s = tree[sel];
+  s.x = Math.max(0, Math.min(100, (e.clientX - drag.dx - r.left) / r.width * 100)); s.y = Math.max(0, Math.min(100, (e.clientY - drag.dy - r.top) / r.height * 100));
+  drag.el.style.left = s.x + '%'; drag.el.style.top = s.y + '%'; });
+const endDrag = () => { if (!drag) return; drag.el.classList.remove('drag'); drag = null; saveTree() };
+layer.addEventListener('pointerup', endDrag); layer.addEventListener('pointercancel', endDrag);
+box.addEventListener('pointerdown', e => { if (!e.target.closest('.placed')){ sel = -1; drawTree() } });
+$('#selTools').addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (!a || sel < 0) return; const s = tree[sel];
+  if (a === 'rotL') s.r -= 15; if (a === 'rotR') s.r += 15; if (a === 'smaller') s.w = Math.max(6, s.w * .85); if (a === 'bigger') s.w = Math.min(60, s.w * 1.18);
+  if (a === 'front'){ tree.push(tree.splice(sel, 1)[0]); sel = tree.length - 1 }
+  if (a === 'del'){ tree.splice(sel, 1); sel = -1 }
+  saveTree(); drawTree(); });
+$('#clearBtn').onclick = () => { if (tree.length && !confirm('Take everything off the tree?')) return; tree = []; sel = -1; saveTree(); drawTree() };
+$('#autoBtn').onclick = () => { const pick = [...ALL].sort(() => Math.random() - .5).slice(0, 9);
+  pick.forEach(a => { const p = spot(); tree.push({ id:a.id, x:p.x, y:p.y, w:a.w * 92, r:Math.round((Math.random() - .5) * 34) }) }); sel = -1; saveTree(); drawTree(); toast('✨ decorated. badly.') };
+drawTree();
+
+// export 1080x1350 PNG: header + tree + stickers + footer
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src });
+async function renderTreePNG(){
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  await document.fonts.ready;
+  ctx.fillStyle = '#A6CFD5'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#070707'; ctx.font = '76px "Archivo Black", "Arial Black", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('my cap\'S,hit tree.', W / 2, 118);
+  const tx = 104, ty = 160, tw = 872, th = 1090, rad = 44;          // tree card (4:5)
+  ctx.fillStyle = '#070707'; roundRect(ctx, tx + 14, ty + 14, tw, th, rad); ctx.fill();
+  ctx.save(); roundRect(ctx, tx, ty, tw, th, rad); ctx.clip();
+  const svg = new XMLSerializer().serializeToString($('#treeSvg')).replace(/<animate[^>]*\/>/g, '');
+  const timg = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.includes('xmlns=') ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')));
+  ctx.drawImage(timg, tx, ty, tw, th);
+  for (const s of tree){ const img = await loadImg(srcOf(s.id)); const w = s.w / 100 * tw, h = w * img.naturalHeight / img.naturalWidth;
+    ctx.save(); ctx.translate(tx + s.x / 100 * tw, ty + s.y / 100 * th); ctx.rotate(s.r * Math.PI / 180);
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 6; ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore() }
+  ctx.restore(); ctx.lineWidth = 7; ctx.strokeStyle = '#070707'; roundRect(ctx, tx, ty, tw, th, rad); ctx.stroke();
+  ctx.fillStyle = '#23427D'; ctx.font = '34px "Archivo Black", "Arial Black", sans-serif'; ctx.fillText(C.IG_HANDLE + '  ·  decorate yours at ' + (C.SITE_NAME || location.host.replace(/^www\./, '')), W / 2, H - 30);
+  return cv;
+}
+function roundRect(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath() }
+$('#downloadBtn').onclick = async () => {
+  if (!tree.length) return toast('hang at least one sticker first');
+  const b = $('#downloadBtn'); b.disabled = true; b.textContent = 'wrapping it…';
+  try{ const cv = await renderTreePNG(); const a = document.createElement('a'); a.download = 'my-capshit-tree.png'; a.href = cv.toDataURL('image/png'); a.click(); toast('downloaded 🎄 post it & tag us') }
+  catch(e){ toast('could not export, try again') }
+  b.disabled = false; b.textContent = '⬇ download my tree';
+};
+if (navigator.canShare && navigator.canShare({ files:[new File([''], 'x.png', { type:'image/png' })] })){
+  $('#shareBtn').hidden = false;
+  $('#shareBtn').onclick = async () => { if (!tree.length) return toast('hang at least one sticker first');
+    try{ const cv = await renderTreePNG(); const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+      await navigator.share({ files:[new File([blob], 'my-capshit-tree.png', { type:'image/png' })], text:'my cap\'S,hit tree 🎄 ' + C.IG_HANDLE }) }catch(e){} };
+}
+
+}
+
+if (DEMO) document.body.insertAdjacentHTML('beforeend', '<div class="demo">demo mode · nothing is saved</div>');
+loadCatalog();
+})();
