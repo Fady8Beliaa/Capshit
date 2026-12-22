@@ -201,6 +201,26 @@ body.on-cap .hero,body.on-cap .strip,body.on-cap section{display:none}
 @media (max-width:860px){.cap-layout{grid-template-columns:minmax(0,1fr);gap:26px}.gal .arrow{width:42px;height:42px}}
 @media (max-width:420px){.more-grid{grid-template-columns:1fr 1fr;gap:12px}.more .name{flex-direction:column;gap:2px}}
 
+/* group photo at the top of the lineup: each cap in it opens its page */
+.gang{position:relative;margin:0 0 34px;border:3px solid var(--black);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);background:#e8e8e8;transform:rotate(-.5deg)}
+.gang-in{position:relative}
+.gang img{width:100%;height:auto}
+.gang-tag .narrow{display:none}
+.gang-tag{position:absolute;left:18px;top:16px;z-index:2;background:var(--black);color:var(--yellow);font:800 12px var(--body);letter-spacing:.12em;text-transform:uppercase;padding:7px 12px;border-radius:999px;transform:rotate(-3deg)}
+.gang-hot a{position:absolute;top:4%;bottom:20%;border-radius:40%;outline:none}
+.gang-hot a span{position:absolute;left:50%;top:100%;translate:-50% 4px;white-space:nowrap;background:var(--yellow);border:2px solid var(--black);border-radius:999px;padding:4px 11px;font:15px var(--head);text-transform:lowercase;box-shadow:2px 2px 0 var(--black);opacity:0;transition:.2s}
+.gang-hot a:hover span,.gang-hot a:focus-visible span{opacity:1;translate:-50% 0}
+.gang-hot a[hidden]{display:none}
+@media (max-width:600px){
+  .gang{border-radius:18px;margin-bottom:24px;transform:none}
+  .gang-scroll{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .gang-scroll::-webkit-scrollbar{display:none}
+  .gang-in{width:190%}
+  .gang-tag{left:auto;right:10px;top:auto;bottom:10px;font-size:10px;padding:5px 9px;transform:rotate(2deg);pointer-events:none}
+  .gang-tag .wide{display:none}.gang-tag .narrow{display:inline}
+  .gang-hot a span{display:none}
+}
+
 /* xmas */
 #xmas{background:var(--black);color:#fff;overflow:hidden}
 #xmas .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
@@ -388,6 +408,20 @@ body.on-cap .hero,body.on-cap .strip,body.on-cap section{display:none}
       <div><span class="kicker">the lineup</span><h2 class="h">pick your poison.</h2></div>
       <p>One size, adjustable strap, zero seriousness. Add to cart, send the pre-order, and we'll call you to confirm. No payment online.</p>
     </div>
+    <figure class="gang">
+      <div class="gang-scroll"><div class="gang-in">
+      <img src="assets/lineup-group.webp" width="1376" height="420" loading="lazy"
+           alt="All five caps in a row: Blue Banana, Pink Cola, Marlboro Olive, Purple and Grey">
+      <div class="gang-hot" id="gangHot">
+        <a href="cap/blue-banana" style="left:4%;width:21%"><span>blue banana</span></a>
+        <a href="cap/pink-cola" style="left:25%;width:16%"><span>pink cola</span></a>
+        <a href="cap/marlboro-olive" style="left:41.5%;width:17%"><span>marlboro olive</span></a>
+        <a href="cap/purple" style="left:59%;width:17.5%"><span>purple</span></a>
+        <a href="cap/grey" style="left:76.5%;width:19%"><span>grey</span></a>
+      </div>
+      </div></div>
+      <span class="gang-tag"><span class="wide">the whole gang · tap one</span><span class="narrow">swipe the gang →</span></span>
+    </figure>
     <div class="grid" id="grid"><div class="loading-card"></div><div class="loading-card"></div><div class="loading-card"></div></div>
   </div>
 </section>
@@ -638,6 +672,8 @@ async function loadCatalog(){
   if (CAT.xmas_drop_date) startCountdown(CAT.xmas_drop_date);
   renderCart();
   if (capSlug()) renderCap(capSlug());
+  // a cap renamed or removed in HQ: its spot on the group photo stops linking
+  $$('#gangHot a').forEach(a => { a.hidden = !CAT.items.some(i => capHref(i) === a.getAttribute('href')) });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) add(+b.dataset.add) });
 
