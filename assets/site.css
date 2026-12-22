@@ -71,11 +71,6 @@ nav{position:sticky;top:0;z-index:30;background:var(--blue);border-bottom:3px so
 
 /* ---------- hero ---------- */
 .hero{background:var(--blue);color:#fff;position:relative;overflow:hidden;border-bottom:3px solid var(--black)}
-/* looping background video; the shade keeps the yellow headline readable. Without the video the hero is plain blue as before. */
-.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;background:var(--blue)}
-.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(90deg,rgba(35,66,125,.92) 0%,rgba(35,66,125,.65) 45%,rgba(35,66,125,.25) 100%)}
-@media (max-width:760px){.hero-shade{background:linear-gradient(180deg,rgba(35,66,125,.92) 0%,rgba(35,66,125,.8) 45%,rgba(35,66,125,.45) 100%)}}
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;min-height:min(640px,calc(100svh - 71px));padding-top:40px;padding-bottom:60px;position:relative;z-index:2}
 .hero h1{font-size:clamp(52px,8.6vw,118px);color:var(--yellow);transform:rotate(-2deg);text-shadow:5px 5px 0 var(--black)}
 .hero h1 .w{color:#fff}
