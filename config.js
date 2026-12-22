@@ -8,7 +8,7 @@ window.CAPSHIT_CONFIG = {
   IG_URL: "https://www.instagram.com/cap.s.hit/",
   IG_HANDLE: "@cap.s.hit",
 
-  // The scrolling strip at the very top. Edit freely, keep them short.
+  // The scrolling yellow strip under the hero. Edit freely, keep them short.
   STRIP: [
     "pre-orders are open",
     "50% off: 800 → 400 EGP",
@@ -19,6 +19,18 @@ window.CAPSHIT_CONFIG = {
     "got a HIT- code? use it at checkout",
     "zero f*cks given. full caps worn.",
   ],
+  // Photos for each cap's page (capshit.vercel.app/cap/<name>). Upload the pictures to
+  // assets/caps/ on GitHub, then list them under the cap's name, written lowercase with
+  // dashes ("Blue Banana" -> "blue-banana"). The first photo is the main one and also shows
+  // on the lineup card and in the cart. A cap with no photos shows the drawn cap instead.
+  PHOTOS: {
+    "blue-banana":    ["assets/caps/blue-banana-1.webp", "assets/caps/blue-banana-2.webp", "assets/caps/blue-banana-3.webp"],
+    "marlboro-olive": ["assets/caps/marlboro-olive-1.webp", "assets/caps/marlboro-olive-2.webp", "assets/caps/marlboro-olive-3.webp", "assets/caps/marlboro-olive-4.webp"],
+    "pink-cola":      ["assets/caps/pink-cola-1.webp", "assets/caps/pink-cola-2.webp", "assets/caps/pink-cola-3.webp", "assets/caps/pink-cola-4.webp"],
+    "grey":           ["assets/caps/grey-1.webp", "assets/caps/grey-2.webp", "assets/caps/grey-3.webp", "assets/caps/grey-4.webp"],
+    "purple":         ["assets/caps/purple-1.webp", "assets/caps/purple-2.webp", "assets/caps/purple-3.webp", "assets/caps/purple-4.webp"],
+  },
+
   SITE_NAME: "capshit.vercel.app",   // printed on the downloadable tree image
   CLEAN_MODE: false,         // true = no F-word sticker/line (family-heavy crowd)
 

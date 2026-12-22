@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#23427D">
 <title>cap'S,hit · wear your bad influence</title>
@@ -33,7 +34,7 @@
   --r:18px; --shadow:6px 6px 0 var(--black);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:110px}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{font-family:var(--body);color:var(--black);background:var(--light);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{display:block;max-width:100%}
 button{font:inherit;cursor:pointer;color:inherit}
@@ -52,7 +53,7 @@ a{color:inherit}
 .tag{display:inline-block;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:2px solid currentColor}
 
 /* ---------- strip ---------- */
-.strip{background:var(--yellow);border-bottom:3px solid var(--black);overflow:hidden;white-space:nowrap;position:relative;z-index:31}
+.strip{background:var(--yellow);border-bottom:3px solid var(--black);overflow:hidden;white-space:nowrap;position:relative;z-index:2}
 .strip-track{display:inline-flex;gap:0;animation:marquee 38s linear infinite;padding:9px 0}
 .strip:hover .strip-track{animation-play-state:paused}
 .strip span{font-family:var(--head);font-size:15px;text-transform:lowercase;padding:0 18px}
@@ -87,7 +88,7 @@ nav{position:sticky;top:0;z-index:30;background:var(--blue);border-bottom:3px so
 
 /* ---------- hero ---------- */
 .hero{background:var(--blue);color:#fff;position:relative;overflow:hidden;border-bottom:3px solid var(--black)}
-.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;min-height:min(640px,calc(100svh - 110px));padding-top:40px;padding-bottom:60px;position:relative;z-index:2}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;min-height:min(640px,calc(100svh - 71px));padding-top:40px;padding-bottom:60px;position:relative;z-index:2}
 .hero h1{font-size:clamp(52px,8.6vw,118px);color:var(--yellow);transform:rotate(-2deg);text-shadow:5px 5px 0 var(--black)}
 .hero h1 .w{color:#fff}
 .hero p.lead{font-size:clamp(17px,1.8vw,21px);line-height:1.5;max-width:520px;margin:26px 0 30px;color:#dfe9f5}
@@ -134,12 +135,71 @@ section{padding:90px 0;position:relative}
 .card .pic .sale{position:absolute;top:14px;right:14px;background:var(--red);color:#fff;font:20px var(--head);padding:8px 10px;border-radius:12px;border:3px solid var(--black);transform:rotate(8deg);box-shadow:3px 3px 0 var(--black)}
 .saved{background:var(--yellow);border:2px solid var(--black);border-radius:10px;padding:8px 10px;font-weight:800;font-size:14px;margin-top:10px}
 .card .desc{font-size:14px;line-height:1.45;opacity:.75}
+.card .open{color:inherit;text-decoration:none}
+.card .open:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.card h3 .open:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.card .pic img.photo,.line .thumb img.photo,.more .pic img.photo{width:100%;height:100%;object-fit:cover}
+.card .pic .view{position:absolute;left:14px;bottom:14px;background:#fff;border:2px solid var(--black);border-radius:999px;padding:5px 10px;font:800 11px var(--body);letter-spacing:.1em;text-transform:uppercase;opacity:0;translate:0 6px;transition:.2s}
+.card:hover .pic .view,.card .open:focus-visible .view{opacity:1;translate:0 0}
+@media (hover:none){.card .pic .view{opacity:1;translate:0 0}}
 .card.soon{background:var(--black);color:#fff}
 .card.soon .pic{background:radial-gradient(circle at 50% 45%,#2a2a2a,#070707)}
 .card.soon .pic svg{filter:drop-shadow(0 0 22px rgba(252,252,98,.35)) brightness(.18);}
 .card.soon .q{position:absolute;font:120px var(--head);color:var(--yellow);text-shadow:4px 4px 0 var(--red)}
 .loading-card{height:380px;border-radius:22px;border:3px dashed rgba(0,0,0,.25);animation:shimmer 1.2s infinite alternate}
 @keyframes shimmer{to{opacity:.4}}
+
+/* ---------- cap pages (/cap/<name>) ---------- */
+body:not(.on-cap) #capView{display:none}
+body.on-cap .hero,body.on-cap .strip,body.on-cap section{display:none}
+.cap-view{background:var(--light);padding:28px 0 90px;min-height:70vh}
+.back{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;margin-bottom:22px}
+.back:hover{text-decoration:underline;text-underline-offset:4px}
+.cap-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:start}
+.gal-main{position:relative}
+.gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border:3px solid var(--black);border-radius:26px;box-shadow:var(--shadow);background:#fff;scrollbar-width:none}
+.gal-track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;aspect-ratio:1;scroll-snap-align:start;display:grid;place-items:center;position:relative;overflow:hidden}
+.slide img{width:100%;height:100%;object-fit:cover}
+.slide svg{width:78%;filter:drop-shadow(8px 9px 0 rgba(0,0,0,.28))}
+.slide.mystery{background:radial-gradient(circle at 50% 45%,#2a2a2a,#070707)}
+.slide.mystery svg{filter:drop-shadow(0 0 22px rgba(252,252,98,.35)) brightness(.18)}
+.slide.mystery .q{position:absolute;font:180px var(--head);color:var(--yellow);text-shadow:5px 5px 0 var(--red)}
+.gal .arrow{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:3px solid var(--black);background:var(--yellow);box-shadow:3px 3px 0 var(--black);font:22px var(--head);display:grid;place-items:center}
+.gal .arrow.prev{left:14px}.gal .arrow.next{right:14px}
+.gal .arrow[disabled]{opacity:0;pointer-events:none}
+.gal .counter{position:absolute;right:16px;bottom:16px;background:var(--black);color:var(--yellow);font:800 12px var(--body);letter-spacing:.1em;padding:6px 10px;border-radius:999px}
+.thumbs{display:flex;gap:10px;margin-top:14px;overflow-x:auto;padding:4px 2px 8px}
+.thumbs button{flex:0 0 74px;height:74px;border-radius:14px;border:3px solid transparent;padding:0;overflow:hidden;background:#fff;opacity:.6;transition:.15s}
+.thumbs button.on{border-color:var(--black);opacity:1;box-shadow:3px 3px 0 var(--black)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.cap-info h1{font-size:clamp(48px,6.4vw,86px);color:var(--blue);transform:rotate(-1.5deg);text-shadow:4px 4px 0 var(--yellow)}
+.cap-info .price{font-size:34px;margin:22px 0 4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cap-info .price .was{font-size:22px}
+.cap-info .off{background:var(--red);color:#fff;font:18px var(--head);padding:6px 10px;border-radius:12px;border:3px solid var(--black);transform:rotate(4deg);box-shadow:3px 3px 0 var(--black)}
+.cap-info .about{font-size:17px;line-height:1.55;margin:16px 0 24px;max-width:460px}
+.cap-info .buy{display:flex;gap:12px;flex-wrap:wrap}
+.cap-info .buy .btn{justify-content:center}
+.cap-info .buy .btn:first-child{flex:1}
+.facts{list-style:none;margin-top:26px;display:grid;gap:10px;background:#fff;border:3px solid var(--black);border-radius:18px;padding:16px 18px;box-shadow:4px 4px 0 var(--black)}
+.facts li{display:flex;gap:10px;font-size:15px;line-height:1.45}
+.facts li b{font-family:var(--head);text-transform:lowercase;min-width:84px}
+.more{margin-top:70px}
+.more h2{font-size:clamp(34px,5vw,56px);margin-bottom:22px}
+.more-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.more a{display:block;background:#fff;border:3px solid var(--black);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:4px 4px 0 var(--black);transition:transform .15s}
+.more a:hover{transform:translateY(-3px) rotate(-.6deg)}
+.more .pic{aspect-ratio:1.15;display:grid;place-items:center;border-bottom:3px solid var(--black);overflow:hidden}
+.more .pic svg{width:76%;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.25))}
+.more .pic.mystery{background:radial-gradient(circle at 50% 45%,#2a2a2a,#070707)}
+.more .pic.mystery svg{filter:brightness(.18)}
+.more .name{padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.more .name b{font:17px var(--head);text-transform:lowercase}
+.more .name span{font-weight:800;font-size:14px}
+.cap-missing{text-align:center;padding:60px 10px}
+.cap-missing .h{font-size:clamp(40px,7vw,72px);margin-bottom:12px}
+@media (max-width:860px){.cap-layout{grid-template-columns:minmax(0,1fr);gap:26px}.gal .arrow{width:42px;height:42px}}
+@media (max-width:420px){.more-grid{grid-template-columns:1fr 1fr;gap:12px}.more .name{flex-direction:column;gap:2px}}
 
 /* xmas */
 #xmas{background:var(--black);color:#fff;overflow:hidden}
@@ -273,9 +333,6 @@ section{padding:90px 0;position:relative}
 </head>
 <body>
 
-<!-- ======================= STRIP ======================= -->
-<div class="strip" aria-label="announcements"><div class="strip-track" id="stripTrack"></div></div>
-
 <!-- ======================= NAV ======================= -->
 <nav>
   <div class="wrap nav">
@@ -292,6 +349,9 @@ section{padding:90px 0;position:relative}
     </button>
   </div>
 </nav>
+
+<!-- ======================= CAP PAGE (/cap/<name>, filled in by script) ======================= -->
+<main class="cap-view" id="capView"></main>
 
 <!-- ======================= HERO ======================= -->
 <canvas class="snow" id="snowAll" aria-hidden="true"></canvas>
@@ -317,6 +377,9 @@ section{padding:90px 0;position:relative}
     </div>
   </div>
 </header>
+
+<!-- ======================= STRIP (between the hero and the lineup) ======================= -->
+<div class="strip" aria-label="announcements"><div class="strip-track" id="stripTrack"></div></div>
 
 <!-- ======================= LINEUP ======================= -->
 <section id="lineup">
@@ -484,6 +547,16 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const store = { get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } },
                 set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} } };
 const egp = n => Number(n).toLocaleString('en-US') + ' EGP';
+// "Blue Banana" -> "blue-banana": the cap's page lives at /cap/blue-banana
+const slugify = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'cap';
+const capHref = it => 'cap/' + slugify(it.name);
+// Photos for a cap: the list in config.js (PHOTOS), else the photo saved in HQ, else none (the drawn cap is used)
+function photosOf(it){ if (!it || it.status === 'coming_soon') return [];
+  const listed = (C.PHOTOS || {})[slugify(it.name)];
+  if (Array.isArray(listed) && listed.length) return listed.filter(Boolean);
+  return it.photo_url ? [it.photo_url] : [] }
+function capPic(it, opts){ const ph = photosOf(it)[0];
+  return ph ? `<img class="photo" src="${esc(ph)}" alt="" loading="lazy">` : capSVG(it.color, opts) }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200) }
 
@@ -551,19 +624,20 @@ async function loadCatalog(){
   const g = $('#grid');
   g.innerHTML = CAT.items.map(it => it.status === 'coming_soon' ? `
     <article class="card soon">
-      <div class="pic">${capSVG(it.color, {logo:false})}<span class="q">?</span><span class="ribbon">coming soon</span></div>
-      <div class="body"><h3>${esc(it.name)}</h3><p class="desc">${esc(it.description || 'Dropping soon.')}</p>
+      <a class="pic open" href="${capHref(it)}" aria-label="${esc(it.name)}: see details">${capSVG(it.color, {logo:false})}<span class="q">?</span><span class="ribbon">coming soon</span><span class="view">peek →</span></a>
+      <div class="body"><h3><a class="open" href="${capHref(it)}">${esc(it.name)}</a></h3><p class="desc">${esc(it.description || 'Dropping soon.')}</p>
         <div class="row"><span class="price">TBA</span><button class="btn small" data-add="${it.id}">reserve 🎁</button></div></div>
     </article>` : `
     <article class="card">
-      <div class="pic" style="background:${shade(it.color, 120)}">${capSVG(it.color)}${it.compare_at_price ? `<span class="sale">−${Math.round(100 - it.price / it.compare_at_price * 100)}%</span>` : ''}</div>
-      <div class="body"><h3>${esc(it.name)}</h3>
+      <a class="pic open" href="${capHref(it)}" aria-label="${esc(it.name)}: see photos" style="background:${shade(it.color, 120)}">${capPic(it)}${it.compare_at_price ? `<span class="sale">−${Math.round(100 - it.price / it.compare_at_price * 100)}%</span>` : ''}<span class="view">see it →</span></a>
+      <div class="body"><h3><a class="open" href="${capHref(it)}">${esc(it.name)}</a></h3>
         <div class="row"><span class="price">${it.compare_at_price ? `<s class="was">${it.compare_at_price}</s> ` : ''}${it.price} <small>EGP</small></span><button class="btn small" data-add="${it.id}">add +</button></div></div>
     </article>`).join('');
   const xm = CAT.items.find(i => i.status === 'coming_soon');
   $('#reserveXmas').hidden = !xm; if (xm) $('#reserveXmas').onclick = () => add(xm.id);
   if (CAT.xmas_drop_date) startCountdown(CAT.xmas_drop_date);
   renderCart();
+  if (capSlug()) renderCap(capSlug());
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) add(+b.dataset.add) });
 
@@ -608,7 +682,7 @@ function renderCart(){
     foot.innerHTML = ''; return;
   }
   body.innerHTML = cart.map(l => { const it = itemById(l.id) || { name:'Cap', color:'#23427D' };
-    return `<div class="line"><div class="thumb" style="background:${it.status === 'coming_soon' ? '#070707' : shade(it.color, 120)}">${capSVG(it.color, {logo: it.status !== 'coming_soon'})}</div>
+    return `<div class="line"><div class="thumb" style="background:${it.status === 'coming_soon' ? '#070707' : shade(it.color, 120)}">${capPic(it, {logo: it.status !== 'coming_soon'})}</div>
       <div><h4>${esc(it.name)}</h4><div class="sub">${it.price == null ? 'reserve · price TBA' : (it.compare_at_price ? `<s>${it.compare_at_price}</s> ` : '') + egp(it.price) + ' each'}</div><button class="rm" data-rm="${l.id}">remove</button></div>
       <div class="qty"><button data-dec="${l.id}" aria-label="less">−</button><span>${l.qty}</span><button data-inc="${l.id}" aria-label="more">+</button></div></div>` }).join('') + `
     <div style="margin-top:18px">
@@ -710,6 +784,104 @@ $('#tGo').onclick = async () => {
     m.className = 'msg ok'; m.textContent = r.ref + ': ' + (words[r.state] || r.state);
   }catch(e){ m.className = 'msg err'; m.textContent = 'connection problem, try again' }
 };
+
+/* ---------------- cap pages: /cap/<name> ---------------- */
+const HOME_TITLE = document.title;
+let homeY = 0;
+const capSlug = () => { const m = location.pathname.match(/^\/cap\/([^/]+)\/?$/); return m ? decodeURIComponent(m[1]).toLowerCase() : null };
+const priceHTML = it => it.price == null ? 'TBA' : (it.compare_at_price ? `<s class="was">${it.compare_at_price}</s> ` : '') + `${it.price} <small>EGP</small>`;
+function renderCap(slug){
+  const v = $('#capView');
+  if (!CAT.items.length){ v.innerHTML = `<div class="wrap"><div class="loading-card" style="height:520px"></div></div>`; return }
+  const it = CAT.items.find(i => slugify(i.name) === slug);
+  if (!it){
+    document.title = "cap not found · cap'S,hit";
+    v.innerHTML = `<div class="wrap cap-missing"><div class="h">no cap here.</div><p class="muted" style="font-size:16px">That cap doesn't exist (or it sold out of existence).</p><br><a class="btn" href="#lineup">see the lineup →</a></div>`;
+    return;
+  }
+  const soon = it.status === 'coming_soon', photos = photosOf(it), name = esc(it.name);
+  document.title = it.name.toLowerCase() + " · cap'S,hit";
+  const slides = soon
+    ? [`<div class="slide mystery">${capSVG(it.color, {logo:false})}<span class="q">?</span></div>`]
+    : photos.length
+      ? photos.map((src, i) => `<div class="slide" style="background:${shade(it.color, 120)}"><img src="${esc(src)}" alt="${name}, photo ${i + 1} of ${photos.length}" ${i ? 'loading="lazy"' : ''}></div>`)
+      : [`<div class="slide" style="background:${shade(it.color, 120)}">${capSVG(it.color)}</div>`];
+  const many = slides.length > 1;
+  const off = it.compare_at_price ? Math.round(100 - it.price / it.compare_at_price * 100) : 0;
+  const closed = !CAT.preorders_open;
+  const others = CAT.items.filter(o => o !== it);
+  v.innerHTML = `<div class="wrap">
+    <a class="back" href="#lineup">← all caps</a>
+    <div class="cap-layout">
+      <div class="gal" aria-roledescription="carousel" aria-label="${name} photos">
+        <div class="gal-main"><div class="gal-track" id="galTrack" tabindex="0">${slides.join('')}</div>
+        ${many ? `<button class="arrow prev" id="galPrev" aria-label="Previous photo" disabled>‹</button><button class="arrow next" id="galNext" aria-label="Next photo">›</button>
+          <span class="counter" id="galCount">1 / ${slides.length}</span>` : ''}</div>
+        ${many ? `<div class="thumbs" id="galThumbs">${photos.map((src, i) => `<button class="${i ? '' : 'on'}" data-go="${i}" aria-label="Photo ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      </div>
+      <div class="cap-info">
+        <span class="kicker">${soon ? 'coming soon' : 'the lineup'}</span>
+        <h1 class="h">${name}</h1>
+        <div class="price">${priceHTML(it)}${off ? `<span class="off">−${off}%</span>` : ''}</div>
+        <p class="about">${esc(it.description || (soon
+          ? "A limited cap we're keeping under wraps. Reserve one now and you're first in line when it drops; price confirmed at launch."
+          : "One size, adjustable strap, zero seriousness. Built for people who'd rather have a good time than behave."))}</p>
+        <div class="buy">
+          <button class="btn" data-add="${it.id}" ${closed ? 'disabled' : ''}>${closed ? 'pre-orders closed' : soon ? 'reserve it 🎁' : 'add to cart +'}</button>
+          <button class="btn blue" data-open-cart>view cart</button>
+        </div>
+        <ul class="facts">
+          <li><b>fit</b><span>One size, adjustable strap.</span></li>
+          <li><b>pay</b><span>Nothing online. We call to confirm, you pay on pickup or delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</span></li>
+          <li><b>codes</b><span>Got a <b style="font-family:inherit">HIT-</b> code from the game? Add it in the cart.</span></li>
+        </ul>
+      </div>
+    </div>
+    ${others.length ? `<div class="more"><span class="kicker">keep scrolling, keep shopping</span><h2 class="h">more bad influence.</h2>
+      <div class="more-grid">${others.map(o => { const s = o.status === 'coming_soon';
+        return `<a href="${capHref(o)}"><div class="pic${s ? ' mystery' : ''}" style="${s ? '' : `background:${shade(o.color, 120)}`}">${s ? capSVG(o.color, {logo:false}) : capPic(o)}</div>
+          <div class="name"><b>${esc(o.name)}</b><span>${o.price == null ? 'TBA' : o.price + ' EGP'}</span></div></a>` }).join('')}</div></div>` : ''}
+  </div>`;
+  if (many) setupGallery(slides.length);
+}
+function setupGallery(n){
+  const track = $('#galTrack'), prev = $('#galPrev'), next = $('#galNext'), count = $('#galCount'), thumbs = $$('#galThumbs button');
+  let cur = 0;
+  const go = i => { i = Math.max(0, Math.min(n - 1, i)); track.scrollTo({ left:i * track.clientWidth }) };
+  const sync = () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i === cur) return; cur = i;
+    prev.disabled = i === 0; next.disabled = i === n - 1; count.textContent = (i + 1) + ' / ' + n;
+    thumbs.forEach((b, k) => b.classList.toggle('on', k === i)); thumbs[i] && thumbs[i].scrollIntoView({ block:'nearest', inline:'nearest' }) };
+  track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive:true });
+  prev.onclick = () => go(cur - 1); next.onclick = () => go(cur + 1);
+  thumbs.forEach(b => b.onclick = () => go(+b.dataset.go));
+  track.addEventListener('keydown', e => { if (e.key === 'ArrowLeft'){ e.preventDefault(); go(cur - 1) } else if (e.key === 'ArrowRight'){ e.preventDefault(); go(cur + 1) } });
+  addEventListener('resize', () => track.scrollTo({ left:cur * track.clientWidth, behavior:'instant' }));
+}
+function route(fromHistory){
+  const slug = capSlug(), wasCap = document.body.classList.contains('on-cap');
+  if (slug){
+    if (!wasCap) homeY = scrollY;
+    document.body.classList.add('on-cap'); renderCap(slug);
+    if (!fromHistory || !wasCap) scrollTo({ top:0, behavior:'instant' });
+    return;
+  }
+  document.body.classList.remove('on-cap'); document.title = HOME_TITLE;
+  const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  requestAnimationFrame(() => target ? target.scrollIntoView() : wasCap && scrollTo({ top:homeY, behavior:'instant' }));
+}
+// moving between the home page and cap pages without reloading
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+  const u = new URL(a.href, location.href); if (u.origin !== location.origin) return;
+  const toCap = /^\/cap\/[^/]+\/?$/.test(u.pathname);
+  if (!toCap && !(u.pathname === '/' && document.body.classList.contains('on-cap'))) return;  // normal in-page links on the home page
+  e.preventDefault(); closeAll(); $('#links').classList.remove('open');
+  history.pushState(null, '', u.pathname + u.hash); route();
+});
+addEventListener('popstate', () => route(true));
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+route();
 
 /* ---------------- snow ---------------- */
 function snow(id){
