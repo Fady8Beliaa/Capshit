@@ -18,6 +18,15 @@ and the other caps underneath. Caps, prices and descriptions still come from HQ.
 
 A cap with no photos keeps showing the drawn cap. The Xmas cap stays a mystery until it goes live.
 
+Phones load smaller copies of each photo from `assets/caps/480/`, `768/` and `200/` (thumbnails).
+If a new photo has no small copies yet, the site quietly uses the full-size photo instead, so nothing
+breaks; the small copies just make phones faster. Ask Claude to "make the phone sizes for the new cap photos".
+
+## Phones
+
+Everything phone-specific lives in the `@media (max-width:767px)` block at the end of `assets/site.css`
+and in the `PHONE` branches of `assets/site.js`; desktop uses the rules above it and is unchanged.
+
 ## Pages
 
 | Page | File | What's on it |
