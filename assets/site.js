@@ -15,10 +15,23 @@ function photosOf(it){ if (!it || it.status === 'coming_soon') return [];
   const listed = (C.PHOTOS || {})[slugify(it.name)];
   if (Array.isArray(listed) && listed.length) return listed.filter(Boolean);
   return it.photo_url ? [it.photo_url] : [] }
-function capPic(it, opts){ const ph = photosOf(it)[0];
-  return ph ? `<img class="photo" src="${esc(ph)}" alt="" loading="lazy">` : capSVG(it.color, opts) }
+function capPic(it, opts, sizes){ const ph = photosOf(it)[0];
+  return ph ? `<img class="photo" src="${esc(ph)}" width="1024" height="1024"${srcsetAttr(ph, sizes || '50vw')} alt="" loading="lazy">` : capSVG(it.color, opts) }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200) }
+// phones get their own layout and behaviour; desktop keeps the original
+const PHONE = matchMedia('(max-width: 767px)');
+// code prefixes stay in caps (HIT-, PO-) even inside lowercase text
+const codeify = h => h.replace(/\b(HIT|PO)-/gi, m => `<span class="code">${m.toUpperCase()}</span>`);
+// phone-sized copies of the cap photos live in assets/caps/480|768|200/
+const sizedSrc = (src, w) => /^assets\/caps\/[^/]+\.webp$/.test(src) ? src.replace('assets/caps/', `assets/caps/${w}/`) : null;
+const srcsetAttr = (src, sizes) => { const a = sizedSrc(src, 480);
+  return a && PHONE.matches ? ` srcset="${esc(a)} 480w, ${esc(sizedSrc(src, 768))} 768w, ${esc(src)} 1024w" sizes="${sizes}" data-full="${esc(src)}"` : '' };
+// a missing small copy falls back to the original photo
+document.addEventListener('error', e => { const i = e.target;
+  if (i && i.tagName === 'IMG' && i.dataset.full && !i.dataset.fellBack){ i.dataset.fellBack = '1'; i.removeAttribute('srcset'); i.src = i.dataset.full } }, true);
+function toast(t, withCart){ const el = $('#toast'), top = PHONE.matches;
+  el.innerHTML = esc(t) + (top && withCart ? '<button type="button" class="toast-act" data-open-cart>view cart</button>' : '');
+  el.classList.toggle('top', top); el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), top ? 2500 : 2200) }
 
 /* ---------------- API (Supabase RPC, or demo) ---------------- */
 async function rpc(fn, body = {}){
@@ -69,16 +82,30 @@ const STRIP = C.STRIP || ['pre-orders are open', '50% off: 800 → 400 EGP', 'xm
   'wear your bad influence', 'got a HIT- code? use it at checkout', C.CLEAN_MODE ? 'sorry, we don\'t do serious' : 'zero f*cks given. full caps worn.'];
 const setText = (sel, v) => { const el = $(sel); if (el) el.textContent = v };
 // tapes: four copies so the loop never runs short on wide screens (the animation moves by half)
-const tapeHTML = list => [...list, ...list, ...list, ...list].map(t => `<span>${esc(t)}</span>`).join('');
+const tapeHTML = list => [...list, ...list, ...list, ...list].map(t => `<span>${codeify(esc(t))}</span>`).join('');
 if ($('#stripTrack')) $('#stripTrack').innerHTML = tapeHTML(STRIP);
 if ($('#stripTrackB')) $('#stripTrackB').innerHTML = tapeHTML([...STRIP].reverse());
-$$('#igLink, #igFoot, #aboutIg').forEach(a => a.href = C.IG_URL); setText('#igHandle', C.IG_HANDLE); setText('#igFootHandle', C.IG_HANDLE);
+$$('#igLink, #igFoot, #aboutIg, .ig-link').forEach(a => a.href = C.IG_URL); setText('#igHandle', C.IG_HANDLE); setText('#igFootHandle', C.IG_HANDLE);
 if (C.CLEAN_MODE) $$('#taglines [data-loud]').forEach(el => el.remove());
 $('#footYear').textContent = new Date().getFullYear();
 if ($('#heroCapA')){ $('#heroCapA').innerHTML = capSVG('#2F5FB3'); $('#heroCapB').innerHTML = capSVG('#F49AC1') }
 if ($('#peekCap')) $('#peekCap').innerHTML = capSVG('#FCFC62', {logo:false});
-$('#menuBtn').onclick = () => $('#links').classList.toggle('open');
-$$('#links a').forEach(a => a.addEventListener('click', () => $('#links').classList.remove('open')));
+// menu: a dropdown on tablets, a full-screen sheet on phones. ×, Esc, a link or the back gesture close it.
+let menuState = false, menuViaBack = false;
+function setMenu(open, keepHistory){
+  const links = $('#links'), btn = $('#menuBtn'); if (!links || open === menuState) return;
+  menuState = open; links.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('menu-open', open && PHONE.matches);
+  if (!PHONE.matches) return;
+  if (open){ history.pushState({ menu:true }, ''); setTimeout(() => { const f = $('#menuClose'); f && f.focus({ preventScroll:true }) }, 60) }
+  else if (!keepHistory && history.state && history.state.menu){ menuViaBack = true; history.back() }
+  if (!open) btn.focus({ preventScroll:true });
+}
+$('#menuBtn').onclick = () => setMenu(!menuState);
+if ($('#menuClose')) $('#menuClose').onclick = () => setMenu(false);
+$$('#links a').forEach(a => a.addEventListener('click', () => setMenu(false, true)));
+addEventListener('popstate', () => { if (menuState){ menuViaBack = true; setMenu(false, true) } });
+PHONE.addEventListener('change', () => setMenu(false, true));
 
 /* ---------------- catalog ---------------- */
 let CAT = { items:[], preorders_open:true, promo_pct:0 };
@@ -94,7 +121,7 @@ async function loadCatalog(){
         <div class="row"><span class="price">TBA</span><button class="btn small" data-add="${it.id}">reserve 🎁</button></div></div>
     </article>` : `
     <article class="card">
-      <a class="pic open" href="${capHref(it)}" aria-label="${esc(it.name)}: see photos" style="background:${shade(it.color, 120)}">${capPic(it)}${it.compare_at_price ? `<span class="sale">−${Math.round(100 - it.price / it.compare_at_price * 100)}%</span>` : ''}<span class="view">see it →</span></a>
+      <a class="pic open" href="${capHref(it)}" aria-label="${esc(it.name)}: see photos" style="background:${shade(it.color, 120)}">${capPic(it, undefined, '46vw')}${it.compare_at_price ? `<span class="sale">−${Math.round(100 - it.price / it.compare_at_price * 100)}%</span>` : ''}<span class="view">see it →</span></a>
       <div class="body"><h3><a class="open" href="${capHref(it)}">${esc(it.name)}</a></h3>
         <div class="row"><span class="price">${it.compare_at_price ? `<s class="was">${it.compare_at_price}</s> ` : ''}${it.price} <small>EGP</small></span><button class="btn small" data-add="${it.id}">add +</button></div></div>
     </article>`).join('');
@@ -102,11 +129,31 @@ async function loadCatalog(){
   if ($('#reserveXmas')){ $('#reserveXmas').hidden = !xm; if (xm) $('#reserveXmas').onclick = () => add(xm.id) }
   if (CAT.xmas_drop_date && $('#countdown')) startCountdown(CAT.xmas_drop_date);
   renderCart();
+  renderReel();
   if ($('#capView') && capSlug()) renderCap(capSlug());
   // a cap renamed or removed in HQ: its spot on the group photo stops linking
   $$('#gangHot a').forEach(a => { a.hidden = !CAT.items.some(i => capHref(i) === a.getAttribute('href')) });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) add(+b.dataset.add) });
+
+// home page on phones: a swipeable row of caps (name, price, add +) with dots
+function renderReel(){
+  const t = $('#reelTrack'), dots = $('#reelDots'); if (!t || !PHONE.matches) return;
+  t.innerHTML = CAT.items.map(it => { const soon = it.status === 'coming_soon';
+    return `<article class="reel-card${soon ? ' soon' : ''}">
+      <a class="pic" href="${capHref(it)}" aria-label="${esc(it.name)}: see photos" style="${soon ? '' : `background:${shade(it.color, 120)}`}">${soon ? capSVG(it.color, {logo:false}) + '<span class="q">?</span>' : capPic(it, undefined, '85vw')}</a>
+      <div class="body"><h3><a href="${capHref(it)}">${esc(it.name)}</a></h3>
+        <div class="row"><span class="price">${priceHTML(it)}</span><button class="btn small" data-add="${it.id}">${soon ? 'reserve 🎁' : 'add +'}</button></div></div>
+    </article>` }).join('');
+  const cards = [...t.children];
+  dots.innerHTML = CAT.items.map((it, i) => `<button type="button" data-i="${i}" aria-label="${esc(it.name)}"${i ? '' : ' aria-current="true"'}></button>`).join('');
+  dots.onclick = e => { const b = e.target.closest('[data-i]'); if (b) t.scrollTo({ left:cards[+b.dataset.i].offsetLeft - 20, behavior:'smooth' }) };
+  let cur = 0;
+  t.addEventListener('scroll', () => requestAnimationFrame(() => {
+    const step = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 1;
+    const i = Math.min(cards.length - 1, Math.round(t.scrollLeft / step)); if (i === cur) return; cur = i;
+    $$('#reelDots button').forEach((b, k) => b.toggleAttribute('aria-current', k === i)) }), { passive:true });
+}
 
 function startCountdown(dateStr){
   const end = new Date(dateStr + 'T00:00:00+02:00').getTime(); const el = $('#countdown');
@@ -130,7 +177,8 @@ function add(id){
   if (cartQty() >= MAX_QTY){ toast('max ' + MAX_QTY + ' caps per pre-order'); return }
   const l = cart.find(x => x.id === id); l ? l.qty++ : cart.push({ id, qty:1 });
   saveCart(); renderCart(); const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
-  toast('added: ' + (itemById(id)?.name || 'cap').toLowerCase() + ' 🧢');
+  const bd = $('#cartCount'); bd.classList.remove('pop'); void bd.offsetWidth; bd.classList.add('pop');
+  toast('added: ' + (itemById(id)?.name || 'cap').toLowerCase() + ' 🧢', true);
 }
 function totals(){
   let sub = 0, tba = false, was = 0;
@@ -154,7 +202,7 @@ function renderCart(){
       <div class="qty"><button data-dec="${l.id}" aria-label="less">−</button><span>${l.qty}</span><button data-inc="${l.id}" aria-label="more">+</button></div></div>` }).join('') + `
     <div style="margin-top:18px">
       <label class="field" style="margin-bottom:4px"><span>promo code (from the game)</span>
-        <div class="promo-row"><input id="promoIn" placeholder="HIT-XXXXX" value="${esc(promo?.code || '')}" autocomplete="off"><button class="btn small blue" id="promoBtn">${promo ? 'remove' : 'apply'}</button></div></label>
+        <div class="promo-row"><input id="promoIn" placeholder="HIT-XXXXX" value="${esc(promo?.code || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn small blue" id="promoBtn">${promo ? 'remove' : 'apply'}</button></div></label>
       <p class="msg ${promo ? 'ok' : ''}" id="promoMsg">${promo ? (promo.pct ? `✓ ${promo.code}: ${promo.pct}% off` : `✓ ${promo.code} saved: your discount is confirmed when we call`) : ''}</p>
     </div>`;
   const t = totals();
@@ -194,7 +242,7 @@ function renderForm(){
     <form id="poForm" novalidate>
       <label class="field" id="fName"><span>name</span><input name="name" autocomplete="name" required maxlength="80" value="${esc(saved.name || '')}"></label>
       <label class="field" id="fPhone"><span>phone / whatsapp</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required value="${esc(saved.phone || '')}"></label>
-      <label class="field"><span>instagram (optional)</span><input name="ig" autocomplete="off" placeholder="@yourhandle" maxlength="60" value="${esc(saved.ig || '')}"></label>
+      <label class="field"><span>instagram (optional)</span><input name="ig" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@yourhandle" maxlength="60" value="${esc(saved.ig || '')}"></label>
       <label class="field"><span>anything we should know? (optional)</span><textarea name="note" rows="3" maxlength="500" placeholder="e.g. pickup at the next event, or delivery to Nasr City"></textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="muted">We only use this to confirm your pre-order and tell you about drops. ${promo ? `Code <b>${esc(promo.code)}</b> is attached.` : ''}</p>
@@ -207,15 +255,30 @@ function renderForm(){
   $('#backBtn').onclick = () => { step = 'cart'; renderCart() };
   $('#sendBtn').onclick = submit;
   $('#poForm').onsubmit = e => { e.preventDefault(); submit() };
+  if (PHONE.matches){   // phones: tidy the phone number and the instagram handle as people type
+    const f = $('#poForm');
+    f.phone.value = fmtPhone(f.phone.value);
+    f.phone.addEventListener('input', () => { const end = f.phone.selectionStart === f.phone.value.length;
+      f.phone.value = fmtPhone(f.phone.value); if (end) f.phone.setSelectionRange(f.phone.value.length, f.phone.value.length) });
+    f.ig.addEventListener('blur', () => { f.ig.value = igHandle(f.ig.value) });
+  }
 }
+// "+20 10 1234 5678", "1012345678" -> "01012345678"
+function normPhone(v){ let d = String(v).replace(/\D/g, ''); if (/^20\d{10}$/.test(d)) d = '0' + d.slice(2); else if (/^1\d{9}$/.test(d)) d = '0' + d; return d }
+function fmtPhone(v){ const d = normPhone(v); if (!/^0/.test(d)) return String(v).replace(/[^\d+ ]/g, '');
+  const x = d.slice(0, 11); return [x.slice(0, 3), x.slice(3, 7), x.slice(7)].filter(Boolean).join(' ') }
+// "@name", "instagram.com/name/" -> "name"
+const igHandle = v => String(v).trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^instagram\.com\//i, '').replace(/^@+/, '').replace(/[/?#].*$/, '');
 async function submit(){
   const f = $('#poForm'), name = f.name.value.trim(), phone = f.phone.value.trim(), m = $('#formMsg');
-  $('#fName').classList.toggle('bad', name.length < 2); $('#fPhone').classList.toggle('bad', phone.replace(/\D/g, '').length < 10);
-  if (name.length < 2 || phone.replace(/\D/g, '').length < 10){ m.textContent = 'add your name and a real phone number'; return }
+  const eg = PHONE.matches, pd = normPhone(phone);
+  const phoneOk = eg ? /^01[0125]\d{8}$/.test(pd) : phone.replace(/\D/g, '').length >= 10;
+  $('#fName').classList.toggle('bad', name.length < 2); $('#fPhone').classList.toggle('bad', !phoneOk);
+  if (name.length < 2 || !phoneOk){ m.textContent = eg && name.length >= 2 ? 'use an egyptian mobile number, like 010 1234 5678' : 'add your name and a real phone number'; return }
   const btn = $('#sendBtn'); btn.disabled = true; btn.textContent = 'sending…'; m.textContent = '';
   store.set('capshit_me', { name, phone, ig:f.ig.value.trim() });
   try{
-    const r = await rpc('preorder_submit', { p_name:name, p_phone:phone, p_instagram:f.ig.value.trim(), p_lines:cart.map(l => ({ item_id:l.id, qty:l.qty })),
+    const r = await rpc('preorder_submit', { p_name:name, p_phone:eg ? pd : phone, p_instagram:eg ? igHandle(f.ig.value) : f.ig.value.trim(), p_lines:cart.map(l => ({ item_id:l.id, qty:l.qty })),
                                             p_promo_code:promo?.code || null, p_note:f.note.value.trim(), p_hp:f.website.value });
     const errs = { invalid:'check your details', too_many:'you already sent a few pre-orders today. DM us on Instagram.', busy:'we\'re swamped, try again in a minute',
       closed:'pre-orders just closed. follow us for the next drop.', promo_used:'your code was already used, remove it and try again',
@@ -234,14 +297,18 @@ async function submit(){
 }
 
 /* drawer / modal open-close */
-function openDrawer(){ if (step === 'done'){ step = 'cart' } if (step === 'cart') renderCart(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false') }
-function closeAll(){ $('#drawer').classList.remove('on'); $('#trackModal').classList.remove('on'); $('#scrim').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); if (step === 'form') { step = 'cart'; renderCart() } }
+function openDrawer(){ if (PHONE.matches) $('#toast').classList.remove('on'); if (step === 'done'){ step = 'cart' } if (step === 'cart') renderCart(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#drawer').inert = false }
+function closeAll(){ if (PHONE.matches) $('#drawer').inert = true; $('#drawer').classList.remove('on'); $('#trackModal').classList.remove('on'); $('#scrim').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); if (step === 'form') { step = 'cart'; renderCart() } }
 $('#cartBtn').onclick = openDrawer;
 document.addEventListener('click', e => { if (e.target.closest('[data-open-cart]')) openDrawer() }); $('#scrim').onclick = closeAll;
 document.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeAll();
   const o = e.target.closest('[data-open="track"]'); if (o){ e.preventDefault(); const last = store.get('capshit_orders', [])[0]; if (last) $('#tRef').value = last.ref;
     const me = store.get('capshit_me', {}); if (me.phone) $('#tPhone').value = me.phone; $('#trackModal').classList.add('on'); $('#scrim').classList.add('on') } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll() });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeAll(); setMenu(false) } });
+// phones: promo codes in caps, and keep the focused field above the keyboard
+document.addEventListener('input', e => { if (PHONE.matches && e.target.id === 'promoIn'){ const i = e.target, at = i.selectionStart; i.value = i.value.toUpperCase(); i.setSelectionRange(at, at) } });
+document.addEventListener('focusin', e => { const el = e.target;
+  if (PHONE.matches && el.matches('input, textarea') && el.closest('.drawer, .modal')) setTimeout(() => el.scrollIntoView({ block:'center', behavior:'smooth' }), 320) });
 $('#tGo').onclick = async () => {
   const m = $('#tMsg'); m.className = 'msg'; m.textContent = 'checking…';
   try{ const r = await rpc('preorder_track', { p_ref:$('#tRef').value.trim(), p_phone:$('#tPhone').value.trim() });
@@ -271,7 +338,7 @@ function renderCap(slug){
   const slides = soon
     ? [`<div class="slide mystery">${capSVG(it.color, {logo:false})}<span class="q">?</span></div>`]
     : photos.length
-      ? photos.map((src, i) => `<div class="slide" style="background:${shade(it.color, 120)}"><img src="${esc(src)}" alt="${name}, photo ${i + 1} of ${photos.length}" ${i ? 'loading="lazy"' : ''}></div>`)
+      ? photos.map((src, i) => `<div class="slide" style="background:${shade(it.color, 120)}"><img src="${esc(src)}" width="1024" height="1024"${srcsetAttr(src, '(max-width: 767px) 100vw, 640px')} alt="${name}, photo ${i + 1} of ${photos.length}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`)
       : [`<div class="slide" style="background:${shade(it.color, 120)}">${capSVG(it.color)}</div>`];
   const many = slides.length > 1;
   const off = it.compare_at_price ? Math.round(100 - it.price / it.compare_at_price * 100) : 0;
@@ -284,7 +351,7 @@ function renderCap(slug){
         <div class="gal-main"><div class="gal-track" id="galTrack" tabindex="0">${slides.join('')}</div>
         ${many ? `<button class="arrow prev" id="galPrev" aria-label="Previous photo" disabled>‹</button><button class="arrow next" id="galNext" aria-label="Next photo">›</button>
           <span class="counter" id="galCount">1 / ${slides.length}</span>` : ''}</div>
-        ${many ? `<div class="thumbs" id="galThumbs">${photos.map((src, i) => `<button class="${i ? '' : 'on'}" data-go="${i}" aria-label="Photo ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+        ${many ? `<div class="thumbs" id="galThumbs">${photos.map((src, i) => `<button class="${i ? '' : 'on'}" data-go="${i}" aria-label="Photo ${i + 1}"><img src="${esc(PHONE.matches && sizedSrc(src, 200) || src)}" data-full="${esc(src)}" width="200" height="200" alt="" loading="eager"></button>`).join('')}</div>` : ''}
       </div>
       <div class="cap-info">
         <span class="kicker">${soon ? 'coming soon' : 'the lineup'}</span>
@@ -299,17 +366,29 @@ function renderCap(slug){
         </div>
         <ul class="facts">
           <li><b>fit</b><span>One size, adjustable strap.</span></li>
-          <li><b>pay</b><span>Nothing online. We call to confirm, you pay on pickup or delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</span></li>
-          <li><b>codes</b><span>Got a <b style="font-family:inherit">HIT-</b> code from the game? Add it in the cart.</span></li>
+          <li><b>pay</b><span><span class="d-only">Nothing online. We call to confirm, you pay on pickup or delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</span><span class="m-only">pay on pickup/delivery · cash, instapay, vodafone cash, orange cash, card</span></span></li>
+          <li><b>codes</b><span>Got a <b class="code" style="font-family:inherit">HIT-</b> code from the game? Add it in the cart.</span></li>
         </ul>
       </div>
     </div>
     ${others.length ? `<div class="more"><span class="kicker">keep scrolling, keep shopping</span><h2 class="h">more bad influence.</h2>
       <div class="more-grid">${others.map(o => { const s = o.status === 'coming_soon';
-        return `<a href="${capHref(o)}"><div class="pic${s ? ' mystery' : ''}" style="${s ? '' : `background:${shade(o.color, 120)}`}">${s ? capSVG(o.color, {logo:false}) : capPic(o)}</div>
+        return `<a href="${capHref(o)}"><div class="pic${s ? ' mystery' : ''}" style="${s ? '' : `background:${shade(o.color, 120)}`}">${s ? capSVG(o.color, {logo:false}) : capPic(o, undefined, '46vw')}</div>
           <div class="name"><b>${esc(o.name)}</b><span>${o.price == null ? 'TBA' : o.price + ' EGP'}</span></div></a>` }).join('')}</div></div>` : ''}
   </div>`;
   if (many) setupGallery(slides.length);
+  setupBuyBar(it, closed, soon);
+}
+// phones: a buy bar pinned to the bottom while the inline "add to cart" is off screen
+let buyObs;
+function setupBuyBar(it, closed, soon){
+  const old = $('#buyBar'); if (old) old.remove(); if (buyObs) buyObs.disconnect();
+  if (!PHONE.matches || !('IntersectionObserver' in window)) return;
+  const bar = document.createElement('div'); bar.id = 'buyBar'; bar.className = 'buybar';
+  bar.innerHTML = `<div class="buybar-price">${priceHTML(it)}</div><button class="btn" data-add="${it.id}" ${closed ? 'disabled' : ''}>${closed ? 'closed' : soon ? 'reserve it 🎁' : 'add to cart +'}</button>`;
+  document.body.appendChild(bar);
+  buyObs = new IntersectionObserver(([e]) => bar.classList.toggle('on', e.intersectionRatio < .98), { threshold:[0, .98] });
+  buyObs.observe($('.cap-info .buy'));
 }
 function setupGallery(n){
   const track = $('#galTrack'), prev = $('#galPrev'), next = $('#galNext'), count = $('#galCount'), thumbs = $$('#galThumbs button');
@@ -347,7 +426,7 @@ if ($('#capView')){
     if (u.pathname + u.hash !== location.pathname + location.hash) history.pushState(null, '', u.pathname + u.hash);
     route();
   });
-  addEventListener('popstate', () => route(true));
+  addEventListener('popstate', () => { if (menuViaBack){ menuViaBack = false; return } route(true) });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   route(true);
 }
@@ -357,14 +436,23 @@ function snow(id){
   // one snowfall over the whole site; it stays put while the page scrolls under it
   const cv = document.getElementById(id); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) { cv && cv.remove(); return; }
   const ctx = cv.getContext('2d'); let W, H, d, flakes = [];
-  const size = () => { d = Math.min(2, devicePixelRatio || 1); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d;
-    const n = Math.round(Math.min(140, Math.max(45, innerWidth * innerHeight / 9000)));
+  const size = () => { d = PHONE.matches ? 1 : Math.min(2, devicePixelRatio || 1); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d;
+    const n = Math.round(Math.min(140, Math.max(45, innerWidth * innerHeight / 9000)) * (PHONE.matches ? .4 : 1));
     flakes = Array.from({ length:n }, () => ({ x:Math.random() * W, y:Math.random() * H, r:(Math.random() * 2.2 + .8) * d, s:Math.random() * .6 + .3, w:Math.random() * 6 })) };
   size(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(size, 150) });
-  (function loop(){ if (!document.hidden){ ctx.clearRect(0, 0, W, H);
+  let live = true, running = false;
+  if (PHONE.matches && 'IntersectionObserver' in window){
+    const seen = new Set(); live = false;
+    const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+      live = seen.size > 0; if (!live) ctx.clearRect(0, 0, W, H); else if (!running) loop() });
+    $$('.hero, #xmas, .site-foot, .about-hero').forEach(el => io.observe(el));
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && live && !running) loop() });
+  loop();
+  function loop(){ if (!live || document.hidden){ running = false; return } running = true; { ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.shadowColor = 'rgba(35,66,125,.45)'; ctx.shadowBlur = 3 * d;
     for (const f of flakes){ f.y += f.s * d; f.w += .02; f.x += Math.sin(f.w) * .4; if (f.y > H){ f.y = -5; f.x = Math.random() * W }
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill() } } requestAnimationFrame(loop) })();
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill() } } requestAnimationFrame(loop) }
 }
 snow('snowAll');
 
@@ -489,6 +577,17 @@ if (navigator.canShare && navigator.canShare({ files:[new File([''], 'x.png', { 
       await navigator.share({ files:[new File([blob], 'my-capshit-tree.png', { type:'image/png' })], text:'my cap\'S,hit tree 🎄 ' + C.IG_HANDLE }) }catch(e){} };
 }
 
+}
+
+if (PHONE.matches){
+  $$('#faq details').forEach(d => d.addEventListener('toggle', () => { if (d.open) $$('#faq details').forEach(o => { if (o !== d) o.open = false }) }));
+  $$('.foot-col').forEach(col => { const h = col.querySelector('h2'); if (!h) return;
+    col.classList.add('acc');
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'foot-toggle'; btn.textContent = h.textContent; btn.setAttribute('aria-expanded', 'false');
+    h.textContent = ''; h.appendChild(btn);
+    btn.addEventListener('click', () => btn.setAttribute('aria-expanded', String(col.classList.toggle('open')))) });
+  // the closed cart can't be reached with a keyboard or a screen reader
+  $('#drawer').inert = true;
 }
 
 if (DEMO) document.body.insertAdjacentHTML('beforeend', '<div class="demo">demo mode · nothing is saved</div>');

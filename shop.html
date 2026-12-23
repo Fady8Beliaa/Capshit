@@ -33,11 +33,13 @@
 <!-- ======================= NAV ======================= -->
 <nav>
   <div class="wrap nav">
-    <a class="logo" href="#top" aria-label="cap'S,hit home"><img src="logo-96.png" alt=""><b>cap'S,hit</b></a>
+    <a class="logo" href="#top" aria-label="cap'S,hit home"><img src="logo-96.png" width="96" height="96" alt=""><b>cap'S,hit</b></a>
     <div class="links" id="links">
-      <a href="shop" aria-current="page">Shop</a><a href="#tree">Decorate</a><a href="about">About</a><a href="#" data-open="track">Track order</a>
+      <div class="sheet-head m-only"><span class="sheet-title">menu</span><button class="x sheet-x" type="button" id="menuClose" aria-label="Close menu">×</button></div>
+      <a href="shop" aria-current="page">Shop</a><a href="#tree"><span class="d-only">Decorate</span><span class="m-only">decorate the tree</span></a><a class="m-only" href="#xmas">xmas drop</a><a href="about">About</a><a href="#" data-open="track"><span class="d-only">Track order</span><span class="m-only">track my pre-order</span></a>
+      <a class="m-only sheet-ig ig-link" href="https://www.instagram.com/cap.s.hit/" target="_blank" rel="noopener">follow us on instagram</a>
     </div>
-    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <a class="icon-btn ig" id="igLink" href="https://www.instagram.com/cap.s.hit/" target="_blank" rel="noopener" aria-label="Instagram">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a>
     <button class="icon-btn" id="cartBtn" aria-label="Open cart">
@@ -58,6 +60,7 @@
       <div><span class="kicker">the shop</span><h1 class="h">pick your poison.</h1></div>
       <p>One size, adjustable strap, zero seriousness. Tap a cap for photos, add it to your cart, send the pre-order, and we'll call you to confirm. No payment online.</p>
     </div>
+    <h2 class="sr-only">all caps</h2>
     <div class="grid" id="grid"><div class="loading-card"></div><div class="loading-card"></div><div class="loading-card"></div></div>
     <p class="shop-note">Got a <b>HIT-</b> code from our festival game? Add it in the cart. <a href="#how">How pre-orders work →</a></p>
   </div>
@@ -68,24 +71,24 @@
     <div class="big" aria-hidden="true">cap'S,hit</div>
     <div class="foot-grid">
       <div class="foot-brand">
-        <a class="logo" href="#top" aria-label="cap'S,hit, back to top"><img src="logo-96.png" alt=""><b>cap'S,hit</b></a>
+        <a class="logo" href="#top" aria-label="cap'S,hit, back to top"><img src="logo-96.png" width="96" height="96" alt=""><b>cap'S,hit</b></a>
         <p>Caps for people who'd rather have a good time than behave. Head's up. Standards down.</p>
         <a class="foot-ig" id="igFoot" href="https://www.instagram.com/cap.s.hit/" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
           <span id="igFootHandle">@cap.s.hit</span></a>
       </div>
       <div class="foot-col" role="navigation" aria-label="Shop">
-        <h4>Shop</h4>
+        <h2>Shop</h2>
         <ul><li><a href="shop">The lineup</a></li><li><a href="#xmas">Xmas drop</a></li>
           <li><button type="button" data-open-cart>Your cart</button></li><li><a href="#" data-open="track">Track my pre-order</a></li></ul>
       </div>
       <div class="foot-col" role="navigation" aria-label="Explore">
-        <h4>Explore</h4>
+        <h2>Explore</h2>
         <ul><li><a href="#tree">Decorate the tree</a></li><li><a href="#how">How pre-orders work</a></li><li><a href="#faq">FAQ</a></li><li><a href="about">About us</a></li></ul>
       </div>
       <div class="foot-col">
-        <h4>Help</h4>
-        <p>Questions, changes or a cancel? DM us on Instagram with your <b>PO-</b> code.</p>
+        <h2>Help</h2>
+        <p>Questions, changes or a cancel? DM us on Instagram with your <b class="code">PO-</b> code.</p>
         <p style="margin-top:10px">Nothing to pay online. You pay on pickup or delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</p>
       </div>
     </div>
