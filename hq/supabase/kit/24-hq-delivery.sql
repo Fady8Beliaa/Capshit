@@ -41,8 +41,8 @@ on conflict do nothing;
 
 insert into public.app_settings (key, value) values
   ('delivery_enabled',        'true'),
-  ('delivery_fee_mode',       'zone'),   -- 'zone' = fee per area · 'flat' = one fee · 'free' = no fee
-  ('delivery_flat_fee',       '60'),
+  ('delivery_fee_mode',       'flat'),   -- 'flat' = one fee (80 EGP) · 'zone' = fee per area · 'free' = no fee
+  ('delivery_flat_fee',       '80'),
   ('delivery_free_over_qty',  '0'),      -- e.g. '2' = free delivery from 2 caps; 0 = off
   ('delivery_cash_alert_egp', '1500'),   -- alert when a courier holds more than this …
   ('delivery_cash_alert_hrs', '24'),     -- … for longer than this
@@ -54,7 +54,7 @@ create table if not exists public.delivery_zones (
   id          serial primary key,
   governorate text not null check (governorate in ('Cairo', 'Giza')),
   name        text not null check (char_length(name) between 2 and 60),
-  fee         int  not null default 60 check (fee between 0 and 5000),
+  fee         int  not null default 80 check (fee between 0 and 5000),
   eta         text check (char_length(eta) <= 40),            -- shown to customers, e.g. '1–2 days'
   sort        int  not null default 0,
   archived_at timestamptz
@@ -62,11 +62,11 @@ create table if not exists public.delivery_zones (
 create unique index if not exists delivery_zones_name_uniq on public.delivery_zones (governorate, lower(name));
 
 insert into public.delivery_zones (governorate, name, fee, eta, sort) values
-  ('Cairo', 'Nasr City', 50, '1–2 days', 1), ('Cairo', 'Heliopolis', 50, '1–2 days', 2),
-  ('Cairo', 'New Cairo / Fifth Settlement', 60, '1–2 days', 3), ('Cairo', 'Maadi', 60, '1–2 days', 4),
-  ('Cairo', 'Downtown / Zamalek', 60, '1–2 days', 5), ('Cairo', 'Shorouk / Madinaty / Rehab', 70, '2–3 days', 6),
-  ('Cairo', 'Mokattam', 60, '1–2 days', 7), ('Cairo', 'Other Cairo', 70, '2–3 days', 8),
-  ('Giza', 'Dokki / Mohandessin / Agouza', 60, '1–2 days', 10), ('Giza', 'Haram / Faisal', 70, '2–3 days', 11),
+  ('Cairo', 'Nasr City', 80, '1–2 days', 1), ('Cairo', 'Heliopolis', 80, '1–2 days', 2),
+  ('Cairo', 'New Cairo / Fifth Settlement', 80, '1–2 days', 3), ('Cairo', 'Maadi', 80, '1–2 days', 4),
+  ('Cairo', 'Downtown / Zamalek', 80, '1–2 days', 5), ('Cairo', 'Shorouk / Madinaty / Rehab', 80, '2–3 days', 6),
+  ('Cairo', 'Mokattam', 80, '1–2 days', 7), ('Cairo', 'Other Cairo', 80, '2–3 days', 8),
+  ('Giza', 'Dokki / Mohandessin / Agouza', 80, '1–2 days', 10), ('Giza', 'Haram / Faisal', 80, '2–3 days', 11),
   ('Giza', '6th of October', 80, '2–3 days', 12), ('Giza', 'Sheikh Zayed', 80, '2–3 days', 13),
   ('Giza', 'Other Giza', 80, '2–3 days', 14)
 on conflict do nothing;
