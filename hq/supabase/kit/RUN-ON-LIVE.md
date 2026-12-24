@@ -95,3 +95,9 @@ the new delivery checkout, tracking steps and HQ screens switch on as soon as it
 Run `25-returns-windows.sql`. Production defects: 30 days from delivery. Change of mind,
 wrong cap and damaged in delivery: 14 days. It replaces one function and changes no
 numbers, so no verify run is needed. Safe to re-run.
+
+## My profile (any time)
+
+Run `26-hq-profile.sql`. It adds three optional profile fields (bio, phone, avatar colour)
+and two functions so each member can edit their own profile in HQ → My profile (tap your
+name). Changes no numbers. Safe to re-run.

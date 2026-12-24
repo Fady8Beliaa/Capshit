@@ -10,6 +10,7 @@ import { Bell } from "@/components/bell";
 import { InstallApp } from "@/components/install-app";
 import { signOut } from "@/app/login/actions";
 import { cn } from "@/lib/utils";
+import { Avatar } from "@/components/profile";
 import type { Me } from "@/lib/types";
 
 type NavItem = { href: string; label: string; icon: React.ElementType; admin?: boolean; courier?: boolean; soon?: string };
@@ -38,7 +39,7 @@ const NAV: NavGroup[] = [
 const isActive = (href: string, path: string) => (href === "/" ? path === "/" : path.startsWith(href));
 const CLOSED_KEY = "hq_nav_closed";
 
-export function Shell({ me, siteUrl, courier = false, children }: { me: Me; siteUrl: string; courier?: boolean; children: React.ReactNode }) {
+export function Shell({ me, siteUrl, courier = false, avatarColor = null, children }: { me: Me; siteUrl: string; courier?: boolean; avatarColor?: string | null; children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const groups = NAV.map((g) => ({ ...g, items: g.items
@@ -114,15 +115,14 @@ export function Shell({ me, siteUrl, courier = false, children }: { me: Me; site
   );
 
   const who = (
-    <div className="flex items-center gap-2.5">
-      <span className="grid h-9 w-9 place-items-center rounded-full bg-blue font-head text-sm ring-2 ring-light">
-        {me.display_name.slice(0, 1).toUpperCase()}
-      </span>
-      <span className="leading-tight">
-        <span className="block font-extrabold">{me.display_name}</span>
+    <Link href="/profile" onClick={() => setOpen(false)} title="My profile" aria-label={`My profile: ${me.display_name}`}
+      className={cn("-m-1.5 flex items-center gap-2.5 rounded-xl p-1.5 hover:bg-white/5", path.startsWith("/profile") && "bg-white/5")}>
+      <Avatar name={me.display_name} color={avatarColor} size={36} />
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate font-extrabold">{me.display_name}</span>
         <span className="block text-xs text-muted">{me.role === "admin" ? "Admin" : "Staff"}{me.titles.length ? " · " + me.titles.join(", ") : ""}</span>
       </span>
-    </div>
+    </Link>
   );
 
   return (
