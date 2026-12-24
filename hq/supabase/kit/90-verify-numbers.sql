@@ -37,3 +37,22 @@ select i.name as cap,
 from public.inventory_items i
 left join public.inventory_moves m on m.item_id = i.id
 group by i.id order by i.sort, i.id;
+
+-- 3) HQ money + orders (added with 24-hq-delivery). Same rule: run before
+--    and right after a migration; every number must be identical.
+select
+  (select count(*) from public.orders)                                         as orders,
+  (select count(*) from public.orders where voided_at is not null)             as orders_voided,
+  (select count(*) from public.preorders)                                      as preorders,
+  (select coalesce(string_agg(status || ':' || n, ' ' order by status), '')
+     from (select status, count(*) n from public.preorders group by status) x) as preorders_by_status,
+  (select coalesce(sum(amount), 0) from public.expenses where voided_at is null)     as expenses_egp,
+  (select coalesce(sum(amount), 0) from public.other_income where voided_at is null) as other_income_egp,
+  (select coalesce(sum(qty), 0) from public.stock_restocks where voided_at is null)  as restocked,
+  (select coalesce(sum(qty), 0) from public.stock_adjustments where voided_at is null) as adjusted,
+  (select coalesce(sum(qty * coalesce(m.cost_per_piece, 0)), 0) from public.inventory_moves m
+    where m.kind = 'sold' and m.voided_at is null)                             as cost_of_caps_sold;
+
+-- 4) Money per payment method (what HQ's Money page expects in each)
+select name as payment_method, public.hq_expected_balance(id) as expected_egp
+from public.payment_methods order by sort, id;
