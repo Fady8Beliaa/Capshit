@@ -446,6 +446,7 @@ body.on-cap .hero,body.on-cap .strip,body.on-cap section{display:none}
    desktop and tablets keep the rules above.
    ===================================================================== */
 .m-only{display:none}
+html:not(.show-wa) .wa-only{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* images carry width/height (no layout jump while loading); these keep their original auto height */
 .stage .mark,.stage .st,.polas img{height:auto}

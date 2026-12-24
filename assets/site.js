@@ -87,6 +87,8 @@ if ($('#stripTrack')) $('#stripTrack').innerHTML = tapeHTML(STRIP);
 if ($('#stripTrackB')) $('#stripTrackB').innerHTML = tapeHTML([...STRIP].reverse());
 $$('#igLink, #igFoot, #aboutIg, .ig-link').forEach(a => a.href = C.IG_URL); setText('#igHandle', C.IG_HANDLE); setText('#igFootHandle', C.IG_HANDLE);
 if (C.CLEAN_MODE) $$('#taglines [data-loud]').forEach(el => el.remove());
+// WhatsApp shows only when config.js says SHOW_WHATSAPP: true
+if (C.SHOW_WHATSAPP) document.documentElement.classList.add('show-wa');
 // footer contact links follow config.js
 if (C.WHATSAPP){ const d = String(C.WHATSAPP).replace(/\D/g, ''), intl = d.startsWith('0') ? '2' + d : d;
   $$('.wa-link').forEach(a => a.href = 'https://wa.me/' + intl); $$('.wa-num').forEach(s => s.textContent = C.WHATSAPP) }
