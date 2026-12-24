@@ -34,6 +34,11 @@ window.CAPSHIT_CONFIG = {
   // The caps shown on the home page as best sellers, by name (lowercase, dashes), in order.
   BEST_SELLERS: ["grey", "marlboro-olive"],
 
+  // Shown in the FAQ, terms, privacy and returns pages. Fill these in before those pages go live.
+  LEGAL_NAME: "Cap'S,hit",
+  BUSINESS_EMAIL: "info@capshit-eg.com",
+  WHATSAPP: "+201557979161",   // phone + WhatsApp
+
   SITE_NAME: "capshit.vercel.app",   // printed on the downloadable tree image
   CLEAN_MODE: false,         // true = no F-word sticker/line (family-heavy crowd)
 
