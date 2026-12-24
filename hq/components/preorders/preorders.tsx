@@ -52,7 +52,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
   const count = (t: (typeof TABS)[number]) => t === "open" ? ["new", "contacted", "confirmed"].reduce((a, s) => a + (data?.counts?.[s] ?? 0), 0) : data?.counts?.[t] ?? 0;
 
   function csv() {
-    downloadCsv(`capshit-preorders-${cairoDay()}.csv`, [
+    downloadCsv(`capshit-online-orders-${cairoDay()}.csv`, [
       ["ref", "date", "time", "status", "name", "phone", "instagram", "promo_code", "caps", "total_egp", "price_tba", "note", "cancel_reason", "sale_order", "handled_by"],
       ...shown.map((p) => [p.ref, cairoDay(p.created_at), cairoTime(p.created_at), STATUS[p.status].label, p.name, p.phone, p.instagram ?? "", p.promo_code ?? "",
         p.lines.map((l) => `${l.qty}× ${l.item}`).join("; "), p.total ?? "", p.lines.some((l) => l.unit_price == null) ? "yes" : "", p.note ?? "", p.cancel_reason ?? "", p.order_id ?? "", p.handled_by ?? ""]),
@@ -64,7 +64,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
       {error && <p className="mb-4 rounded-xl bg-bad/15 p-3 font-bold text-bad">{error}</p>}
       <div className="mb-4 grid gap-3 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardTitle>Wanted by open pre-orders</CardTitle>
+          <CardTitle>Wanted by open online orders</CardTitle>
           {!data?.demand.length ? <p className="text-sm text-muted">Nothing waiting.</p> : (
             <div className="grid gap-2 sm:grid-cols-2">
               {data.demand.map((d) => (
@@ -75,7 +75,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
         </Card>
         <Card>
           <CardTitle>At pickup</CardTitle>
-          <p className="text-sm text-muted">Open the Cashier, search the <b className="text-white">PO-</b> code or phone under “Pre-order pickup”, and complete the sale there.</p>
+          <p className="text-sm text-muted">Open the Cashier, search the <b className="text-white">PO-</b> code or phone under “Online order pickup”, and complete the sale there.</p>
           <Link href="/cashier" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-yellow px-4 py-2.5 font-extrabold text-ink shadow-[3px_3px_0_#000]"><ShoppingBag size={17} /> Open Cashier</Link>
         </Card>
       </div>
@@ -88,7 +88,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
         ))}
       </div>
       <div className="mb-3 flex gap-2">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search PO- code, name, phone, Instagram, game code…" aria-label="Search pre-orders" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search PO- code, name, phone, Instagram, game code…" aria-label="Search online orders" />
         <Button variant="outline" size="sm" className="h-11" onClick={csv}>⬇ CSV</Button>
       </div>
 
@@ -127,7 +127,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
             </div>
           );
         })}
-        {data && !shown.length && <p className="py-8 text-center text-muted">{all.length ? "Nothing here." : "No pre-orders yet. They show up here (and in the 🔔) the moment someone sends one."}</p>}
+        {data && !shown.length && <p className="py-8 text-center text-muted">{all.length ? "Nothing here." : "No online orders yet. They show up here (and in the 🔔) the moment someone sends one."}</p>}
       </div>
 
       {toast && <div role="status" className="fixed left-1/2 top-20 z-50 -translate-x-1/2 -rotate-1 rounded-xl border-2 border-ink bg-yellow px-4 py-2.5 font-extrabold text-ink shadow-[4px_4px_0_#000]">{toast}</div>}
@@ -147,7 +147,7 @@ function CancelSheet({ po, onClose, onDone }: { po: PO; onClose: () => void; onD
       <Input className="mt-2" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="Or type the reason" aria-label="Cancel reason" />
       <p className="mt-2 text-xs text-muted">Their game code becomes free again. They see “cancelled” if they track it.</p>
       {error && <p role="alert" className="mt-3 font-bold text-bad">{error}</p>}
-      <Button variant="danger" size="lg" className="mt-5 w-full" onClick={() => (reason.trim().length < 2 ? setError("Give a reason.") : onDone(reason.trim()))}>CANCEL PRE-ORDER</Button>
+      <Button variant="danger" size="lg" className="mt-5 w-full" onClick={() => (reason.trim().length < 2 ? setError("Give a reason.") : onDone(reason.trim()))}>CANCEL ORDER</Button>
     </Sheet>
   );
 }

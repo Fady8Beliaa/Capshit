@@ -16,7 +16,7 @@ type NavItem = { href: string; label: string; icon: React.ElementType; admin?: b
 const NAV: NavItem[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/cashier", label: "Cashier", icon: ShoppingBag },
-  { href: "/preorders", label: "Pre-orders", icon: ClipboardList, admin: true },
+  { href: "/preorders", label: "Online orders", icon: ClipboardList, admin: true },
   { href: "/stock", label: "Stock", icon: Boxes, admin: true },
   { href: "/money", label: "Money", icon: Wallet, admin: true },
   { href: "/pipeline", label: "Pipeline", icon: KanbanSquare, admin: true },

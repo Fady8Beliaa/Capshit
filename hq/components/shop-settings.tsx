@@ -51,7 +51,7 @@ export function ShopSettings() {
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => save({ preorders_open: open ? "false" : "true" })} disabled={busy} aria-pressed={open} data-k="preorders"
           className={cn("rounded-xl border-2 px-4 py-2.5 font-extrabold", open ? "border-good bg-good/20 text-good" : "border-bad bg-bad/15 text-bad")}>
-          {open ? "● Pre-orders OPEN" : "● Pre-orders CLOSED"}</button>
+          {open ? "● Online orders OPEN" : "● Online orders CLOSED"}</button>
         <span className="text-sm text-muted">Tap to {open ? "close" : "open"} the checkout on the website.</span>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -77,5 +77,5 @@ export function ShopSettings() {
 }
 
 const LABEL: Record<keyof S, string> = {
-  preorders_open: "Pre-orders", new_codes_enabled: "New game codes", promo_pct: "Game code discount (%)", xmas_drop_date: "Xmas drop date", notify_big_expense_egp: "Big expense alert (EGP)",
+  preorders_open: "Online orders", new_codes_enabled: "New game codes", promo_pct: "Game code discount (%)", xmas_drop_date: "Xmas drop date", notify_big_expense_egp: "Big expense alert (EGP)",
 };
