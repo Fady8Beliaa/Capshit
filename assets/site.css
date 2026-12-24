@@ -46,7 +46,7 @@ a{color:inherit}
 nav{position:sticky;top:0;z-index:30;background:var(--blue);border-bottom:3px solid var(--black)}
 .nav{display:flex;align-items:center;gap:18px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--yellow)}
-.logo img{width:40px;height:40px;border-radius:50%;border:2px solid var(--black);background:#fff;transform:rotate(-8deg)}
+.logo img{width:40px;height:40px;border-radius:11px;border:2px solid var(--black);background:var(--yellow);transform:rotate(-8deg)}
 .logo b{font-family:var(--head);font-size:24px;letter-spacing:-.02em}
 .links{display:flex;gap:4px;margin-left:auto}
 .links a{color:#fff;text-decoration:none;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;border-radius:10px}
@@ -373,6 +373,19 @@ body.on-cap .hero,body.on-cap .strip,body.on-cap section{display:none}
 .shop-note{margin-top:30px;font-size:15px}
 .shop-note a{font-weight:800}
 
+/* ---------- footer: wordmark band, four columns, bottom row ---------- */
+.site-foot .foot-top{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding:48px 0 28px;border-bottom:2px solid rgba(255,255,255,.18)}
+.site-foot .foot-top .big{font-size:clamp(56px,9vw,124px);padding:0}
+.foot-tag{max-width:330px;color:#dfe9f5;line-height:1.55;font-size:15px;padding-bottom:10px}
+.site-foot .foot-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:34px;padding:34px 0 30px}
+.foot-note{margin-top:14px;color:#cfd9e6;font-size:13px;line-height:1.5}
+.foot-social{display:flex;gap:10px}
+.foot-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--yellow);color:var(--black)!important;border:2px solid var(--black);box-shadow:3px 3px 0 var(--black)}
+.foot-icon:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--black)}
+.foot-icon svg{width:22px;height:22px}
+.foot-up{white-space:nowrap}
+@media (max-width:860px){.site-foot .foot-grid{grid-template-columns:1fr 1fr}.site-foot .foot-top{flex-direction:column;align-items:flex-start;gap:10px}}
+
 /* ---------- faq + policy pages ---------- */
 .faq-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:34px}
 .faq-head + .faq{margin-top:12px}
@@ -504,7 +517,6 @@ body.on-cap .hero,body.on-cap .strip,body.on-cap section{display:none}
   #lineup{padding-top:58px}
   #lineup .sec-head p,.teaser-cta .muted{display:none}
   #lineup .sec-head{margin-bottom:14px}
-    background:#fff;border:3px solid var(--black);border-radius:20px;box-shadow:4px 4px 0 var(--black)}
   .teaser-cta{gap:8px}
   .teaser-cta .btn{flex:1 1 100%;justify-content:center;min-height:52px}
   .gang-tag{font-size:12px}
@@ -656,6 +668,11 @@ body.on-cap .hero,body.on-cap .strip,body.on-cap section{display:none}
   .foot-bottom{padding:10px 0 18px;gap:4px}
   .foot-bottom a{display:inline-flex;align-items:center;min-height:44px}
   .foot-bottom{flex-direction:column;align-items:flex-start}
+  .site-foot .foot-top{padding:28px 0 18px}
+  .site-foot .foot-top .big{font-size:clamp(48px,16vw,72px);padding:0}
+  .foot-tag{font-size:15px;padding-bottom:0}
+  .site-foot .foot-grid{grid-template-columns:1fr;gap:0;padding:6px 0 12px}
+  .foot-icon{width:44px;height:44px}
   .foot-legal{gap:0 18px}
   .foot-ig-icon{width:44px;height:44px}
   .faq-all{display:inline-flex;align-items:center;min-height:44px}

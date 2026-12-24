@@ -87,6 +87,10 @@ if ($('#stripTrack')) $('#stripTrack').innerHTML = tapeHTML(STRIP);
 if ($('#stripTrackB')) $('#stripTrackB').innerHTML = tapeHTML([...STRIP].reverse());
 $$('#igLink, #igFoot, #aboutIg, .ig-link').forEach(a => a.href = C.IG_URL); setText('#igHandle', C.IG_HANDLE); setText('#igFootHandle', C.IG_HANDLE);
 if (C.CLEAN_MODE) $$('#taglines [data-loud]').forEach(el => el.remove());
+// footer contact links follow config.js
+if (C.WHATSAPP){ const d = String(C.WHATSAPP).replace(/\D/g, ''), intl = d.startsWith('0') ? '2' + d : d;
+  $$('.wa-link').forEach(a => a.href = 'https://wa.me/' + intl); $$('.wa-num').forEach(s => s.textContent = C.WHATSAPP) }
+if (C.BUSINESS_EMAIL) $$('.mail-link').forEach(a => { a.href = 'mailto:' + C.BUSINESS_EMAIL; a.textContent = C.BUSINESS_EMAIL });
 // policy pages: legal name, email and WhatsApp come from config.js
 $$('[data-fill]').forEach(el => { const v = String(C[el.dataset.fill] || '').trim(); if (!v){ el.classList.add('fill-missing'); return }
   if (el.dataset.fill === 'BUSINESS_EMAIL') el.innerHTML = `<a href="mailto:${esc(v)}">${esc(v)}</a>`;
