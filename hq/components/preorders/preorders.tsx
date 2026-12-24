@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AtSign, Copy, MessageCircle, ShoppingBag } from "lucide-react";
+import { AtSign, Copy, MessageCircle, ShoppingBag, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cairoDay, cairoTime, cn, downloadCsv, egp, niceDay } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,9 @@ import { Chips } from "@/components/ui/chips";
 import { Input, Label } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
 import { CapIcon } from "@/components/cap-icon";
-import { STATUS, igLink, waLink, type PO } from "./types";
+import { PAY_PREF, STATUS, igLink, waLink, type PO } from "./types";
+import { DeliverSheet } from "./deliver";
+import { STATUS as DSTATUS, type DStatus } from "@/components/delivery/types";
 
 type Data = { counts: Record<string, number> | null; demand: { item: string; color: string; qty: number }[]; preorders: PO[] };
 const TABS: (PO["status"] | "open")[] = ["open", "new", "contacted", "confirmed", "fulfilled", "cancelled"];
@@ -22,6 +24,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
   const [q, setQ] = useState("");
   const [error, setError] = useState(""); const [toast, setToast] = useState("");
   const [cancel, setCancel] = useState<PO | null>(null);
+  const [deliver, setDeliver] = useState<PO | null>(null);
 
   const load = useCallback(async () => {
     const { data: d, error: e } = await createClient().rpc("hq_preorders", { p_status: null, p_limit: 2000 });
@@ -41,7 +44,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 3000); };
   async function move(p: PO, to: PO["status"], reason?: string) {
     const { data: r, error: e } = await createClient().rpc("hq_preorder_set_status", { p_id: p.id, p_status: to, p_reason: reason ?? null });
-    if (e || r?.status !== "ok") return setError(e?.message ?? ({ already_fulfilled: "Already fulfilled.", invalid: "Give a reason." } as Record<string, string>)[r?.status] ?? "Couldn't change it.");
+    if (e || r?.status !== "ok") return setError(e?.message ?? ({ already_fulfilled: "Already fulfilled.", invalid: "Give a reason.", delivery_in_progress: "The courier is already out with it. Change it from Delivery.", has_delivery: "It's set up for delivery: change it from Delivery." } as Record<string, string>)[r?.status] ?? "Couldn't change it.");
     flash(`${p.ref} → ${STATUS[to].label}`); load();
   }
   const copy = (t: string) => navigator.clipboard?.writeText(t).then(() => flash(`Copied ${t}`));
@@ -110,6 +113,13 @@ export function Preorders({ focusId }: { focusId: number | null }) {
                     <span className="text-muted">{l.unit_price == null ? "· TBA" : `· ${egp(l.unit_price)}`}</span></span>
                 ))}
               </div>
+              {p.fulfillment === "delivery" && (
+                <div className="mt-2 rounded-lg border-l-4 border-light bg-panel-2 px-3 py-1.5 text-sm">
+                  <b>🛵 {[p.zone, p.governorate].filter(Boolean).join(", ")}</b>{p.delivery_fee != null ? <span className="text-muted"> · fee {egp(p.delivery_fee)}</span> : null}
+                  <div>{p.address}{p.landmark ? ` · ${p.landmark}` : ""}</div>
+                  <div className="text-xs text-muted">{[p.preferred_slot && `🕒 ${p.preferred_slot}`, p.pay_preference && PAY_PREF[p.pay_preference]].filter(Boolean).join(" · ")}
+                    {p.maps_url && <> · <a href={p.maps_url} target="_blank" rel="noopener noreferrer" className="font-bold text-light underline">map</a></>}</div>
+                </div>)}
               {p.note && <p className="mt-2 rounded-lg border-l-4 border-yellow bg-panel-2 px-3 py-1.5 text-sm">{p.note}</p>}
               {p.cancel_reason && <p className="mt-2 text-sm font-bold text-bad">Cancelled: {p.cancel_reason}</p>}
               <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -118,9 +128,14 @@ export function Preorders({ focusId }: { focusId: number | null }) {
                 <span className="text-xs text-muted">{niceDay(cairoDay(p.created_at))}, {cairoTime(p.created_at)}{p.handled_by ? ` · ${p.handled_by}` : ""}</span>
                 <span className="ml-auto flex flex-wrap gap-1.5">
                   {(NEXT[p.status] ?? []).map((to) => <Button key={to} size="sm" variant={to === "confirmed" ? "blue" : "outline"} onClick={() => move(p, to)}>{to === "new" ? "Back to new" : STATUS[to].label}</Button>)}
-                  {["new", "contacted", "confirmed"].includes(p.status) && <>
-                    <Link href={`/cashier?po=${p.ref}`} className="inline-flex items-center rounded-xl bg-yellow px-3 py-1.5 text-sm font-extrabold text-ink">Complete sale</Link>
+                  {p.delivery_id ? (
+                    <Link href={`/delivery?id=${p.delivery_id}`} className="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-sm font-extrabold" style={{ borderColor: DSTATUS[p.delivery_status as DStatus]?.color }}>
+                      <Truck size={15} /> {DSTATUS[p.delivery_status as DStatus]?.label ?? "Delivery"} →</Link>
+                  ) : ["new", "contacted", "confirmed"].includes(p.status) && <>
+                    {p.fulfillment !== undefined && <Button size="sm" variant={p.fulfillment === "delivery" ? "primary" : "outline"} onClick={() => setDeliver(p)}><Truck size={15} /> Deliver this</Button>}
+                    <Link href={`/cashier?po=${p.ref}`} className={p.fulfillment === "delivery" ? "inline-flex items-center rounded-xl border-2 border-line px-3 py-1 text-sm font-bold" : "inline-flex items-center rounded-xl bg-yellow px-3 py-1.5 text-sm font-extrabold text-ink"}>{p.fulfillment === "delivery" ? "Pickup instead" : "Complete sale"}</Link>
                     <Button size="sm" variant="ghost" onClick={() => setCancel(p)}>Cancel</Button></>}
+                  {p.delivery_id && ["confirmed"].includes(p.status) && p.delivery_status && ["confirmed", "processing"].includes(p.delivery_status) && <Button size="sm" variant="ghost" onClick={() => setCancel(p)}>Cancel</Button>}
                   {p.status === "fulfilled" && p.order_id && <span className="text-sm font-bold text-good">Sale #{p.order_id}</span>}
                 </span>
               </div>
@@ -131,6 +146,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
       </div>
 
       {toast && <div role="status" className="fixed left-1/2 top-20 z-50 -translate-x-1/2 -rotate-1 rounded-xl border-2 border-ink bg-yellow px-4 py-2.5 font-extrabold text-ink shadow-[4px_4px_0_#000]">{toast}</div>}
+      {deliver && <DeliverSheet key={deliver.id} po={deliver} onClose={() => setDeliver(null)} onDone={(m) => { setDeliver(null); flash(m); load() }} />}
       {cancel && <CancelSheet key={cancel.id} po={cancel} onClose={() => setCancel(null)} onDone={async (reason) => { await move(cancel, "cancelled", reason); setCancel(null); }} />}
     </div>
   );
@@ -145,7 +161,7 @@ function CancelSheet({ po, onClose, onDone }: { po: PO; onClose: () => void; onD
       <Label>Why? *</Label>
       <Chips size="sm" options={R.map((r) => ({ value: r, label: r }))} value={R.includes(reason) ? reason : ""} onChange={(v) => setReason(v as string)} />
       <Input className="mt-2" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="Or type the reason" aria-label="Cancel reason" />
-      <p className="mt-2 text-xs text-muted">Their game code becomes free again. They see “cancelled” if they track it.</p>
+      <p className="mt-2 text-xs text-muted">Their game code becomes free again. They see “cancelled” if they track it. If it was set up for delivery, that delivery is cancelled too and the caps are free again.</p>
       {error && <p role="alert" className="mt-3 font-bold text-bad">{error}</p>}
       <Button variant="danger" size="lg" className="mt-5 w-full" onClick={() => (reason.trim().length < 2 ? setError("Give a reason.") : onDone(reason.trim()))}>CANCEL ORDER</Button>
     </Sheet>

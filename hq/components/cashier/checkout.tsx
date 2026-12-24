@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { memory } from "@/lib/data";
+import { memory, reservedMessage } from "@/lib/data";
 import { egp } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Chips } from "@/components/ui/chips";
@@ -74,7 +74,7 @@ export function Checkout({
       p_customer_name: customer.trim() || null, p_lead_id: lead?.id ?? null,
     });
     setBusy(false);
-    if (e) return setError("Couldn't save: " + e.message);
+    if (e) return setError(reservedMessage(e.message) ?? "Couldn't save: " + e.message);
     if (data?.status === "ok") {
       if (!lead) memory.set("source", source);
       memory.set("pay", pay); if (event) memory.set("event", event);
@@ -96,13 +96,13 @@ export function Checkout({
               <div className="flex items-center gap-2.5">
                 <CapIcon color={it.color} size={30} />
                 <span className="font-extrabold">{it.name}</span>
-                <span className="text-xs text-muted">{it.left} left</span>
+                <span className="text-xs text-muted">{it.free ?? it.left} free{it.reserved ? ` · ${it.reserved} reserved` : ""}</span>
                 <button type="button" onClick={() => setLines(lines.filter((_, j) => j !== i))} className="ml-auto p-1.5 text-muted hover:text-bad" aria-label={`Remove ${it.name}`}><Trash2 size={18} /></button>
               </div>
               <div className="mt-2.5 flex items-center gap-2">
                 <Button type="button" variant="outline" size="icon" onClick={() => setLine(i, { qty: Math.max(1, l.qty - 1) })} aria-label="One less"><Minus size={18} /></Button>
                 <span className="w-9 text-center font-head text-xl">{l.qty}</span>
-                <Button type="button" variant="outline" size="icon" onClick={() => setLine(i, { qty: Math.min(it.left, l.qty + 1) })} disabled={l.qty >= it.left} aria-label="One more"><Plus size={18} /></Button>
+                <Button type="button" variant="outline" size="icon" onClick={() => setLine(i, { qty: Math.min(it.free ?? it.left, l.qty + 1) })} disabled={l.qty >= (it.free ?? it.left)} aria-label="One more"><Plus size={18} /></Button>
                 <span className="ml-auto text-sm text-muted">EGP / pc</span>
                 <Input type="number" inputMode="numeric" min={0} step={1} value={l.price} onChange={(e) => setLine(i, { price: Math.max(0, Math.round(Number(e.target.value) || 0)) })} className="h-10 w-24 text-right font-bold" aria-label={`${it.name} price`} />
               </div>

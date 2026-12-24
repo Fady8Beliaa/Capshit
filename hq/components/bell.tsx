@@ -15,6 +15,8 @@ function hrefFor(link: string | null, admin: boolean): string {
   switch (area) {
     case "stock": return "/stock";
     case "preorders": return id ? `/preorders?id=${id}` : "/preorders";
+    case "delivery": return id === "cash" ? "/delivery?tab=cash" : id ? `/delivery?id=${id}` : "/delivery";
+    case "returns": return id ? `/returns?id=${id}` : "/returns";
     case "money": return "/money";
     case "sales": return "/cashier";
     case "members": return "/members";
@@ -23,6 +25,11 @@ function hrefFor(link: string | null, admin: boolean): string {
     default: return "/";
   }
 }
+
+/** Icons for the delivery + returns alerts (the others read fine without). */
+const ICON: Record<string, string> = {
+  delivery_failed: "🛵", delivery_returned: "↩️", delivery_done: "✅", courier_cash: "💵", delivery_stuck: "⏳", return_new: "🧢",
+};
 
 const SEV = {
   critical: "border-l-bad bg-bad/10",
@@ -101,6 +108,7 @@ export function Bell() {
               <button key={n.id} onClick={() => go(n)} className={cn("block w-full border-b border-l-4 border-b-line px-4 py-3 text-left hover:bg-white/5", SEV[n.severity])}>
                 <div className="flex items-start gap-2">
                   {!n.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-yellow" aria-label="unread" />}
+                  {ICON[n.kind] && <span className="text-sm" aria-hidden>{ICON[n.kind]}</span>}
                   <span className={cn("text-sm", n.read ? "text-white/70" : "font-extrabold text-white", n.severity === "critical" && "text-bad")}>{n.title}</span>
                 </div>
                 {n.body && <p className="mt-0.5 line-clamp-2 text-xs text-muted">{n.body}</p>}

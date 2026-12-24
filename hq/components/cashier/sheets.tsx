@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { reservedMessage } from "@/lib/data";
 import { egp } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Chips } from "@/components/ui/chips";
@@ -28,7 +29,7 @@ export function KeepSheet({ item, st, onClose, onSaved }: {
       p_kind: "kept", p_lines: [{ item_id: item!.id, qty }], p_tag_ids: picked.map(Number), p_note: note || null,
     });
     setBusy(false);
-    if (e) return setError("Couldn't save: " + e.message);
+    if (e) return setError(reservedMessage(e.message) ?? "Couldn't save: " + e.message);
     if (data?.status === "ok") return onSaved(`Kept ${qty} × ${item!.name} ✓`);
     setError(sellError(data, names));
   }

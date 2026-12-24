@@ -23,7 +23,9 @@ export async function loadRefs(): Promise<Refs> {
   ]);
   const err = p.error || c.error || e.error || m.error || t.error || s.error;
   if (err) throw new Error(err.message);
-  return { pays: p.data as Opt[], categories: c.data as Category[], events: e.data as EventOpt[], members: m.data as Member[], tags: t.data as TagOpt[], sources: s.data as Opt[] };
+  // the delivery method that holds cash collected by couriers reads as "With couriers" everywhere in Money
+  const pays = (p.data as Opt[]).map((x) => (x.name.toLowerCase() === "courier cash (cod)" ? { ...x, name: "With couriers (COD)" } : x));
+  return { pays, categories: c.data as Category[], events: e.data as EventOpt[], members: m.data as Member[], tags: t.data as TagOpt[], sources: s.data as Opt[] };
 }
 
 export const live = <T extends { archived_at?: string | null }>(xs: T[]) => xs.filter((x) => !x.archived_at);

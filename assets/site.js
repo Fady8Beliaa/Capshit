@@ -21,7 +21,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 // phones get their own layout and behaviour; desktop keeps the original
 const PHONE = matchMedia('(max-width: 767px)');
 // code prefixes stay in caps (HIT-, PO-) even inside lowercase text
-const codeify = h => h.replace(/\b(HIT|PO)-/gi, m => `<span class="code">${m.toUpperCase()}</span>`);
+const codeify = h => h.replace(/\b(HIT|PO|DL|RT)-/gi, m => `<span class="code">${m.toUpperCase()}</span>`);
 // phone-sized copies of the cap photos live in assets/caps/480|768|200/
 const sizedSrc = (src, w) => /^assets\/caps\/[^/]+\.webp$/.test(src) ? src.replace('assets/caps/', `assets/caps/${w}/`) : null;
 const srcsetAttr = (src, sizes) => { const a = sizedSrc(src, 480);
@@ -55,6 +55,15 @@ function demo(fn, b){
     else if (fn === 'shop_check_promo') res({status: /^(HIT-)?[A-Z0-9]{5}$/.test((b.p_code||'').toUpperCase()) ? 'valid' : 'not_found', promo_pct:15});
     else if (fn === 'preorder_submit') res({status:'ok', ref:'PO-DEMO' + Math.floor(Math.random()*9), total:0});
     else if (fn === 'preorder_track') res({status:'ok', ref:b.p_ref, state:'new'});
+    else if (fn === 'shop_delivery_options') res({status:'ok', enabled:true, fee_mode:'flat', flat_fee:80, free_over_qty:0, zones:[
+      {id:1,governorate:'Cairo',name:'Nasr City',fee:80,eta:'1–2 days'},{id:4,governorate:'Cairo',name:'Maadi',fee:80,eta:'1–2 days'},
+      {id:8,governorate:'Cairo',name:'Other Cairo',fee:80,eta:'2–3 days'},{id:11,governorate:'Giza',name:'Haram / Faisal',fee:80,eta:'2–3 days'},
+      {id:14,governorate:'Giza',name:'Other Giza',fee:80,eta:'2–3 days'}]});
+    else if (fn === 'preorder_submit_v2') res({status:'ok', ref:'PO-DEMO' + Math.floor(Math.random()*9), total:400, delivery_fee:b.p_fulfillment === 'delivery' ? 80 : undefined, grand_total:b.p_fulfillment === 'delivery' ? 480 : 400});
+    else if (fn === 'preorder_track_v2') res({status:'ok', ref:(b.p_ref || '').toUpperCase(), state:'fulfilled', fulfillment:'delivery', items:[{item_id:1,name:'Blue Banana',qty:1,unit_price:400}],
+      delivery:{status:'delivered', zone:'Maadi', fee:80, attempts:2, timeline:[{status:'confirmed',at:'2026-12-20T10:00:00Z'},{status:'processing',at:'2026-12-20T15:00:00Z'},
+        {status:'out_for_delivery',at:'2026-12-21T11:00:00Z'},{status:'failed',at:'2026-12-21T13:00:00Z'},{status:'out_for_delivery',at:'2026-12-22T11:00:00Z'},{status:'delivered',at:'2026-12-22T12:30:00Z'}]}});
+    else if (fn === 'return_request_submit') res({status:'ok', ref:'RT-DEMO1'});
     else res({status:'error'});
   }, 350));
 }
@@ -243,8 +252,31 @@ const AREAS = {
   giza: ['6th of October', 'Agouza', 'Ard El Lewa', 'Boulaq El Dakrour', 'Dokki', 'Faisal', 'Giza Square', 'Hadayek El Ahram', 'Hadayek October',
          'Haram', 'Imbaba', 'Kit Kat', 'Mohandessin', 'Omraneya', 'Sheikh Zayed', 'Warraq'] };
 const CITY_NAME = { cairo:'Cairo', giza:'Giza' };
-function renderForm(){
+// delivery areas + fees come from HQ (shop_delivery_options). Until HQ has them, the checkout works as before.
+let DLV = null;
+async function deliveryOptions(){
+  if (DLV !== null) return DLV;
+  try{ const r = await rpc('shop_delivery_options'); DLV = r && r.status === 'ok' && Array.isArray(r.zones) ? r : false }catch(e){ DLV = false }
+  return DLV }
+const zoneById = id => DLV ? DLV.zones.find(z => String(z.id) === String(id)) : null;
+function deliveryFee(zoneId){
+  if (!DLV) return 0;
+  if (DLV.fee_mode === 'free') return 0;
+  if (DLV.free_over_qty > 0 && cartQty() >= DLV.free_over_qty) return 0;
+  if (DLV.fee_mode === 'flat') return DLV.flat_fee || 0;
+  const z = zoneById(zoneId); return z ? z.fee : (DLV.flat_fee || 0) }
+const PAY_OPTS = [['cash_on_delivery', '💵 cash on delivery'], ['instapay_on_delivery', '📲 instapay on delivery'],
+                  ['wallet_on_delivery', '👛 wallet on delivery'], ['prepaid_instapay', '⚡ pay now by instapay']];
+async function renderForm(){
+  $('#drawerTitle').textContent = 'almost yours';
+  $('#drawerBody').innerHTML = '<div class="loading-card" style="height:320px"></div>'; $('#drawerFoot').innerHTML = '';
+  const D = await deliveryOptions(); if (step !== 'form') return;
+  const V2 = !!D, canDeliver = !V2 || D.enabled;
   const saved = store.get('capshit_me', {}), addr = store.get('capshit_addr', null) || {};
+  // a saved address from before HQ had areas: match its area name to an HQ area
+  if (V2 && !addr.zone && addr.area){ const a = addr.area.toLowerCase(), g = CITY_NAME[addr.city];
+    const z = D.zones.find(z => z.governorate === g && z.name.toLowerCase().includes(a)) || D.zones.find(z => z.governorate === g && /^other/i.test(z.name)); if (z) addr.zone = String(z.id) }
+  const shipDefault = !canDeliver ? 'pickup' : saved.ship === 'pickup' ? 'pickup' : 'delivery';
   const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
   $('#drawerTitle').textContent = 'almost yours';
   $('#drawerBody').innerHTML = `
@@ -256,9 +288,10 @@ function renderForm(){
       <fieldset class="ship" id="fShip">
         <legend>how do you want it?</legend>
         <div class="ship-pick">
-          <label><input type="radio" name="ship" value="delivery" ${saved.ship === 'pickup' ? '' : 'checked'}><span>🛵 delivery</span></label>
-          <label><input type="radio" name="ship" value="pickup" ${saved.ship === 'pickup' ? 'checked' : ''}><span>🤝 pickup</span></label>
+          <label${canDeliver ? '' : ' hidden'}><input type="radio" name="ship" value="delivery" ${shipDefault === 'delivery' ? 'checked' : ''}><span>🛵 delivery</span></label>
+          <label><input type="radio" name="ship" value="pickup" ${shipDefault === 'pickup' ? 'checked' : ''}><span>🤝 pickup</span></label>
         </div>
+        ${canDeliver ? '' : '<p class="muted ship-note">Delivery is paused right now. Pickup only.</p>'}
         <div class="ship-addr" id="shipAddr">
           ${addr.street ? '<p class="addr-saved">✓ using your saved address. change anything below.</p>' : ''}
           <div class="field-row">
@@ -267,7 +300,7 @@ function renderForm(){
             <label class="field" id="fArea"><span>area</span><select name="area"></select></label>
           </div>
           <label class="field" id="fAreaOther" hidden><span>your area</span><input name="areaOther" maxlength="60" placeholder="type your area" value="${esc(addr.areaOther || '')}"></label>
-          <p class="muted ship-note">We deliver in Cairo and Giza only.</p>
+          <p class="muted ship-note" id="zoneNote">We deliver in Cairo and Giza only.</p>
           <label class="field" id="fStreet"><span>street address</span><input name="street" autocomplete="address-line1" maxlength="120" placeholder="e.g. Abbas El Akkad St" value="${esc(addr.street || '')}"></label>
           <div class="field-row three">
             <label class="field" id="fBldg"><span>building no.</span><input name="bldg" maxlength="20" placeholder="e.g. 12" value="${esc(addr.bldg || '')}"></label>
@@ -275,6 +308,11 @@ function renderForm(){
             <label class="field"><span>apartment no.</span><input name="aptNo" maxlength="20" placeholder="e.g. 7" value="${esc(addr.aptNo || '')}"></label>
           </div>
           <label class="field"><span>extra description (optional)</span><textarea name="extra" rows="2" maxlength="160" placeholder="e.g. next to the pharmacy, blue gate">${esc(addr.extra || '')}</textarea></label>
+          ${V2 ? `<label class="field" id="fMaps"><span>google maps link (optional)</span><input name="maps" type="url" inputmode="url" maxlength="500" placeholder="https://maps.app.goo.gl/…" value="${esc(addr.maps || '')}"></label>
+          <label class="field"><span>best time to deliver (optional)</span><input name="slot" maxlength="60" placeholder="e.g. after 6pm, weekends" value="${esc(addr.slot || '')}"></label>
+          <fieldset class="ship pay" id="fPay"><legend>how will you pay?</legend><div class="pay-pick">
+            ${PAY_OPTS.map(([v, l]) => `<label><input type="radio" name="pay" value="${v}" ${(addr.pay || 'cash_on_delivery') === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
+          </div><p class="muted ship-note" id="payNote"></p></fieldset>` : ''}
           <label class="check"><input type="checkbox" name="saveAddr" ${addr.street || !store.get('capshit_addr_off', false) ? 'checked' : ''}><span>save this address on this phone for next time</span></label>
         </div>
         <div class="ship-pickup" id="shipPickup">
@@ -283,15 +321,21 @@ function renderForm(){
         </div>
       </fieldset>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="check consent" id="fConsent"><input type="checkbox" name="consent"><span>i agree to the <a href="terms" target="_blank" rel="noopener">terms</a> and <a href="privacy" target="_blank" rel="noopener">privacy policy</a>, and to my details being stored by our service providers.</span></label>
       <p class="muted">We only use this to confirm your pre-order and tell you about drops.</p>
       <p class="msg err" id="formMsg"></p>
     </form>`;
-  $('#drawerFoot').innerHTML = `<div class="sum total" id="formTotal"></div>
+  $('#drawerFoot').innerHTML = `<div id="formTotal"></div>
     <div style="display:flex;gap:10px;margin-top:14px"><button class="btn small blue" id="backBtn">← cart</button>
     <button class="btn" id="sendBtn" style="flex:1;justify-content:center">send pre-order</button></div>`;
   const f = $('#poForm');
-  const formTotal = () => { const t = totals();
-    $('#formTotal').innerHTML = `<span>${cartQty()} cap${cartQty() > 1 ? 's' : ''}${t.disc ? ` · −${egp(t.disc)}` : ''}</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span>` };
+  const formTotal = () => { const t = totals(), n = cartQty(), caps = `${n} cap${n > 1 ? 's' : ''}${t.disc ? ` · −${egp(t.disc)}` : ''}`;
+    const del = V2 && f.ship.value === 'delivery', fee = del ? deliveryFee(f.area.value) : 0;
+    $('#formTotal').innerHTML = del
+      ? `<div class="sum"><span>${caps}</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>
+         <div class="sum"><span>delivery${f.area.value ? '' : ' (pick your area)'}</span><span>${fee ? egp(fee) : 'free'}</span></div>
+         <div class="sum total"><span>total</span><span>${egp(t.total + fee)}${t.tba ? ' +' : ''}</span></div>`
+      : `<div class="sum total"><span>${caps}</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>` };
   // promo code: the one from the cart, or add one here
   const promoUI = () => {
     $('#formPromo').innerHTML = promo
@@ -309,19 +353,30 @@ function renderForm(){
       b.disabled = false };
   };
   promoUI(); formTotal();
-  // city -> its areas
-  const fillAreas = keep => { const c = f.city.value, list = AREAS[c] || [];
-    f.area.innerHTML = c ? opt('', 'choose…', '') + list.map(a => opt(a, a, keep)).join('') + opt('other', 'other (type it)', keep) : opt('', 'pick a city first', '');
+  // city -> its areas (HQ's areas with their fee, or the built-in list before HQ has them)
+  const fillAreas = keep => { const c = f.city.value;
+    if (V2){ const zs = D.zones.filter(z => z.governorate === CITY_NAME[c]);
+      f.area.innerHTML = c ? opt('', 'choose…', '') + zs.map(z => opt(String(z.id), z.name + ' · ' + (deliveryFee(z.id) ? egp(deliveryFee(z.id)) : 'free delivery'), keep)).join('') : opt('', 'pick a city first', '') }
+    else { const list = AREAS[c] || [];
+      f.area.innerHTML = c ? opt('', 'choose…', '') + list.map(a => opt(a, a, keep)).join('') + opt('other', 'other (type it)', keep) : opt('', 'pick a city first', '') }
     f.area.disabled = !c; showOther() };
-  const showOther = () => { $('#fAreaOther').hidden = f.area.value !== 'other' };
+  const showOther = () => { $('#fAreaOther').hidden = V2 || f.area.value !== 'other';
+    const z = V2 && zoneById(f.area.value); $('#zoneNote').textContent = z ? `${z.name}: delivery ${deliveryFee(z.id) ? egp(deliveryFee(z.id)) : 'is free'}${z.eta ? ', usually ' + z.eta : ''}.` : 'We deliver in Cairo and Giza only.';
+    formTotal() };
   f.city.addEventListener('change', () => fillAreas('')); f.area.addEventListener('change', showOther);
-  fillAreas(addr.area || '');
-  const showShip = () => { const del = f.ship.value === 'delivery'; $('#shipAddr').hidden = !del; $('#shipPickup').hidden = del };
+  fillAreas(V2 ? (addr.zone || '') : (addr.area || ''));
+  const payNote = () => { if (!V2) return; const p = f.pay.value;
+    $('#payNote').textContent = p === 'prepaid_instapay' ? "we'll send you the instapay details when we call to confirm." : p === 'wallet_on_delivery' ? 'vodafone cash, orange cash or etisalat cash, paid when the courier arrives.' : 'paid when the courier arrives.' };
+  if (V2){ $$('#poForm [name=pay]').forEach(r => r.addEventListener('change', payNote)); payNote() }
+  const showShip = () => { const del = f.ship.value === 'delivery'; $('#shipAddr').hidden = !del; $('#shipPickup').hidden = del; formTotal() };
   $$('#poForm [name=ship]').forEach(r => r.addEventListener('change', showShip)); showShip();
+  // the send button waits for the consent tick
+  const syncSend = () => { $('#sendBtn').disabled = !f.consent.checked; $('#fConsent').classList.remove('bad') };
+  f.consent.addEventListener('change', syncSend);
   f.addEventListener('input', e => { const l = e.target.closest('.field'); if (l) l.classList.remove('bad') });
   f.addEventListener('change', e => { const l = e.target.closest('.field'); if (l) l.classList.remove('bad') });
   $('#backBtn').onclick = () => { step = 'cart'; renderCart() };
-  $('#sendBtn').onclick = submit;
+  $('#sendBtn').onclick = submit; syncSend();
   f.onsubmit = e => { e.preventDefault(); submit() };
   if (PHONE.matches){   // phones: tidy the phone number and the instagram handle as people type
     f.phone.value = fmtPhone(f.phone.value);
@@ -343,11 +398,15 @@ async function submit(){
   const phoneOk = eg ? /^01[0125]\d{8}$/.test(pd) : phone.replace(/\D/g, '').length >= 10;
   $('#fName').classList.toggle('bad', name.length < 2); $('#fPhone').classList.toggle('bad', !phoneOk);
   if (name.length < 2 || !phoneOk){ m.textContent = eg && name.length >= 2 ? 'use an egyptian mobile number, like 010 1234 5678' : 'add your name and a real phone number'; return }
-  const ship = f.ship.value, val = k => f[k].value.trim().replace(/\s+/g, ' ');
+  if (!f.consent.checked){ $('#fConsent').classList.add('bad'); m.textContent = 'tick the box to agree to the terms and privacy policy'; return }
+  const V2 = !!DLV, ship = f.ship.value, val = k => f[k] ? f[k].value.trim().replace(/\s+/g, ' ') : '';
   const addr = { city:f.city.value, area:f.area.value, areaOther:val('areaOther'), street:val('street'), bldg:val('bldg'), floor:val('floor'), aptNo:val('aptNo'), extra:val('extra') };
+  if (V2){ Object.assign(addr, { zone:f.area.value, area:(zoneById(f.area.value) || {}).name || '', maps:val('maps'), slot:val('slot'), pay:f.pay ? f.pay.value : 'cash_on_delivery' }) }
   if (ship === 'delivery'){
-    const miss = { fCity:!addr.city, fArea:!addr.area, fAreaOther:addr.area === 'other' && addr.areaOther.length < 2, fStreet:addr.street.length < 3, fBldg:!addr.bldg };
+    const miss = { fCity:!addr.city, fArea:!addr.area, fAreaOther:!V2 && addr.area === 'other' && addr.areaOther.length < 2, fStreet:addr.street.length < 3, fBldg:!addr.bldg };
+    if (V2) miss.fMaps = !!addr.maps && !/^https:\/\/\S+$/i.test(addr.maps);
     Object.entries(miss).forEach(([id, bad]) => $('#' + id).classList.toggle('bad', bad));
+    if (miss.fMaps && Object.values(miss).filter(Boolean).length === 1){ m.textContent = 'the maps link should start with https:// (or leave it empty)'; return }
     if (Object.values(miss).some(Boolean)){ m.textContent = 'add your city, area, street and building number so we can deliver'; return }
   }
   // HQ shows this note on each pre-order (and in the CSV)
@@ -357,22 +416,31 @@ async function submit(){
       + (addr.extra ? ' · ' + addr.extra : '')
     : 'PICKUP' + (val('note') ? ' · ' + val('note') : '');
   const note = where.slice(0, 500);
+  const street = [addr.street, 'bldg ' + addr.bldg, addr.floor && 'floor ' + addr.floor, addr.aptNo && 'apt ' + addr.aptNo].filter(Boolean).join(', ');
   const btn = $('#sendBtn'); btn.disabled = true; btn.textContent = 'sending…'; m.textContent = '';
   store.set('capshit_me', { name, phone, ig:f.ig.value.trim(), ship });
   if (ship === 'delivery'){ if (f.saveAddr.checked){ store.set('capshit_addr', addr); store.set('capshit_addr_off', false) } else { localStorage.removeItem('capshit_addr'); store.set('capshit_addr_off', true) } }
   try{
-    const r = await rpc('preorder_submit', { p_name:name, p_phone:eg ? pd : phone, p_instagram:eg ? igHandle(f.ig.value) : f.ig.value.trim(), p_lines:cart.map(l => ({ item_id:l.id, qty:l.qty })),
-                                            p_promo_code:promo?.code || null, p_note:note, p_hp:f.website.value });
+    const base = { p_name:name, p_phone:eg ? pd : phone, p_instagram:eg ? igHandle(f.ig.value) : f.ig.value.trim(), p_lines:cart.map(l => ({ item_id:l.id, qty:l.qty })),
+                   p_promo_code:promo?.code || null, p_hp:f.website.value };
+    const r = !V2 ? await rpc('preorder_submit', { ...base, p_note:note })
+      : await rpc('preorder_submit_v2', ship === 'delivery'
+          ? { ...base, p_note:null, p_fulfillment:'delivery', p_zone_id:Number(addr.zone), p_address:street.slice(0, 300), p_landmark:addr.extra || null,
+              p_maps_url:addr.maps || null, p_slot:addr.slot || null, p_pay:addr.pay }
+          : { ...base, p_note:val('note') ? val('note').slice(0, 500) : null, p_fulfillment:'pickup' });
     const errs = { invalid:'check your details', too_many:'you already sent a few pre-orders today. DM us on Instagram.', busy:'we\'re swamped, try again in a minute',
       closed:'pre-orders just closed. follow us for the next drop.', promo_used:'your code was already used, remove it and try again',
-      promo_reserved:'your code is already on another pre-order, remove it and try again', promo_not_found:'your code is not valid, remove it and try again' };
-    if (r.status !== 'ok'){ m.textContent = r.field === 'phone' ? 'that phone number looks off' : (errs[r.status] || 'something went wrong, try again'); btn.disabled = false; btn.textContent = 'send pre-order'; return }
+      promo_reserved:'your code is already on another pre-order, remove it and try again', promo_not_found:'your code is not valid, remove it and try again',
+      delivery_off:'delivery is paused right now. pick pickup, or try again later.' };
+    const fields = { phone:'that phone number looks off', zone:'pick your area again', address:'add your street and building number', pay:'pick how you\'ll pay' };
+    if (r.status !== 'ok'){ m.textContent = fields[r.field] || errs[r.status] || 'something went wrong, try again'; btn.disabled = false; btn.textContent = 'send pre-order'; return }
     const mine = store.get('capshit_orders', []); mine.unshift({ ref:r.ref, at:Date.now() }); store.set('capshit_orders', mine.slice(0, 5));
     cart = []; promo = null; saveCart(); renderCart(); step = 'done';
     $('#drawerTitle').textContent = 'locked in';
     $('#drawerBody').innerHTML = `<div class="success"><div style="font-size:54px">🧢</div><div class="h">that's a hit.</div>
       <p>your pre-order code</p><div class="ref">${esc(r.ref)}</div>
-      <p class="muted">Screenshot this. We'll call or WhatsApp you on <b>${esc(phone)}</b> to confirm. Nothing to pay yet.</p><br>
+      ${r.grand_total != null ? `<p class="grand">total <b>${egp(r.grand_total)}</b>${r.delivery_fee ? ` <span class="muted">(incl. ${egp(r.delivery_fee)} delivery)</span>` : ''}${r.has_tba ? ' + the xmas cap' : ''}</p>` : ''}
+      <p class="muted">Screenshot this. We'll call you on <b>${esc(phone)}</b> to confirm. Nothing to pay yet.</p><br>
       <a class="btn small blue" href="${esc(C.IG_URL)}" target="_blank" rel="noopener">follow ${esc(C.IG_HANDLE)}</a></div>`;
     $('#drawerFoot').innerHTML = `<button class="btn" data-close style="width:100%;justify-content:center">back to the site</button>`;
     confetti();
@@ -392,15 +460,70 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeAll();
 document.addEventListener('input', e => { if (PHONE.matches && e.target.id === 'promoIn'){ const i = e.target, at = i.selectionStart; i.value = i.value.toUpperCase(); i.setSelectionRange(at, at) } });
 document.addEventListener('focusin', e => { const el = e.target;
   if (PHONE.matches && el.matches('input, textarea') && el.closest('.drawer, .modal')) setTimeout(() => el.scrollIntoView({ block:'center', behavior:'smooth' }), 320) });
+const trackOut = () => { let o = $('#tOut'); if (!o){ $('#tMsg').insertAdjacentHTML('afterend', '<div id="tOut" class="t-out"></div>'); o = $('#tOut') } return o };
+const shortDate = iso => new Date(iso).toLocaleDateString('en-GB', { day:'numeric', month:'short', timeZone:'Africa/Cairo' }).toLowerCase();
+let tracked = null;
 $('#tGo').onclick = async () => {
-  const m = $('#tMsg'); m.className = 'msg'; m.textContent = 'checking…';
-  try{ const r = await rpc('preorder_track', { p_ref:$('#tRef').value.trim(), p_phone:$('#tPhone').value.trim() });
+  const m = $('#tMsg'), out = trackOut(); m.className = 'msg'; m.textContent = 'checking…'; out.innerHTML = '';
+  const body = { p_ref:$('#tRef').value.trim(), p_phone:$('#tPhone').value.trim() };
+  try{
+    let r; try{ r = await rpc('preorder_track_v2', body) }catch(e){ r = await rpc('preorder_track', body) }   // older HQ: no delivery tracking yet
     const words = { new:'received ✓ we\'ll contact you soon', contacted:'we reached out, check your phone/DMs', confirmed:'confirmed ✓ see you soon',
                     fulfilled:'done. enjoy your bad influence 🧢', cancelled:'cancelled. DM us if that\'s a mistake' };
-    if (r.status !== 'ok'){ m.className = 'msg err'; m.textContent = 'no pre-order with that code and phone'; return }
-    m.className = 'msg ok'; m.textContent = r.ref + ': ' + (words[r.state] || r.state);
+    if (r.status !== 'ok'){ m.className = 'msg err'; m.textContent = 'no order with that code and phone'; tracked = null; return }
+    tracked = { ...r, phone:body.p_phone };
+    const d = r.delivery;
+    if (!d){ m.className = 'msg ok'; m.innerHTML = codeify(esc(r.ref + ': ' + (words[r.state] || r.state))) }
+    else {
+      m.className = 'msg ok'; m.innerHTML = codeify(esc(r.ref)) + (d.zone ? ' · ' + esc(d.zone.toLowerCase()) : '');
+      const tl = d.timeline || [], at = st => { const e = tl.filter(x => x.status === st).pop(); return e ? shortDate(e.at) : '' };
+      const STEPS = [['confirmed', 'confirmed'], ['processing', 'packing'], ['out_for_delivery', 'on the way'], ['delivered', 'delivered']];
+      const order = ['confirmed', 'processing', 'out_for_delivery', 'delivered'], reached = d.status === 'failed' ? 2 : order.indexOf(d.status);
+      const fails = tl.filter(x => x.status === 'failed');
+      out.innerHTML = (['returned', 'cancelled'].includes(d.status)
+          ? `<p class="t-end">${d.status === 'returned' ? 'this one came back to us. DM us and we\'ll sort it out.' : 'cancelled. DM us if that\'s a mistake.'}</p>`
+          : `<ol class="t-steps">${STEPS.map(([st, label], i) => `<li class="${i <= reached ? 'done' : ''}${i === reached ? ' now' : ''}"><b>${label}</b><small>${at(st)}</small></li>`).join('')}</ol>`)
+        + (fails.length ? `<p class="t-fail">${fails.map(x => `<span class="dot"></span>we tried on ${shortDate(x.at)} and couldn't reach you.`).join('<br>')}${d.status === 'failed' ? ' we\'ll try again.' : ''}</p>` : '')
+        + (d.status === 'out_for_delivery' ? '<p class="muted">the courier will call you before arriving.</p>' : '');
+    }
+    if (r.state === 'fulfilled' && r.items) out.insertAdjacentHTML('beforeend', `<button class="btn small blue" id="rpOpen" type="button" style="margin-top:12px">report a problem</button>`);
   }catch(e){ m.className = 'msg err'; m.textContent = 'connection problem, try again' }
 };
+// report a problem with a delivered / picked-up order (PO- code + phone already checked above)
+document.addEventListener('click', async e => {
+  if (e.target.id === 'rpOpen' && tracked){
+    const items = tracked.items || [];
+    e.target.outerHTML = `<form id="rpForm" class="rp" novalidate>
+      <label class="field"><span>what happened?</span><select name="reason">
+        <option value="production_defect">something's wrong with the cap (defect)</option><option value="wrong_item">i got the wrong cap</option>
+        <option value="damaged_in_delivery">it arrived damaged</option><option value="change_of_mind">i changed my mind (unworn)</option></select></label>
+      ${items.length > 1 ? `<label class="field"><span>which cap?</span><select name="item">${items.map(i => `<option value="${i.item_id}">${esc(i.name)}</option>`).join('')}</select></label>` : ''}
+      <label class="field" id="rpDesc"><span>tell us more</span><textarea name="desc" rows="3" maxlength="1000" placeholder="what's wrong, and since when?"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" type="submit" style="width:100%;justify-content:center">send</button><p class="msg" id="rpMsg"></p></form>`;
+    return;
+  }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'rpForm') return;
+  e.preventDefault();
+  const f = e.target, m = $('#rpMsg'), items = tracked.items || [], desc = f.desc.value.trim();
+  if (desc.length < 10){ $('#rpDesc').classList.add('bad'); m.className = 'msg err'; m.textContent = 'a few more words please (at least 10 characters)'; return }
+  const b = f.querySelector('button'); b.disabled = true; m.className = 'msg'; m.textContent = 'sending…';
+  try{
+    const r = await rpc('return_request_submit', { p_ref:tracked.ref, p_phone:tracked.phone, p_reason:f.reason.value, p_description:desc,
+      p_item_id:f.item ? Number(f.item.value) : (items[0] ? items[0].item_id : null), p_qty:1, p_hp:f.website.value });
+    if (r.status === 'ok'){
+      f.outerHTML = `<div class="rp-ok"><p>got it. your return code</p><div class="ref">${esc(r.ref)}</div>
+        <p class="muted">send 2–3 photos to <a href="${esc(C.IG_URL)}" target="_blank" rel="noopener">${esc(C.IG_HANDLE)}</a> on instagram<span class="wa-only"> or whatsapp</span> with your <span class="code">RT-</span> code. we'll get back to you.</p></div>`;
+      return }
+    const msgs = { too_late:`sorry, it's been more than ${r.days} days, so this one is outside our return window. DM us anyway.`,
+      not_received_yet:'this order hasn\'t been delivered yet. track it above.', too_many:'you sent a few reports today already. DM us on instagram.',
+      not_found:'we couldn\'t find that order. check the code and phone.', invalid:r.field === 'description' ? 'a few more words please' : 'check the form' };
+    m.className = 'msg err'; m.textContent = msgs[r.status] || 'something went wrong, try again';
+  }catch(err){ m.className = 'msg err'; m.textContent = 'connection problem, try again' }
+  b.disabled = false;
+});
 
 /* ---------------- cap pages: /cap/<name> ---------------- */
 const HOME_TITLE = document.title;

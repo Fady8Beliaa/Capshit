@@ -23,6 +23,8 @@ export type StockItem = {
   kept: number;
   low_stock_at: number;
   cost_per_piece: number | null;
+  reserved?: number; // held for open deliveries
+  free?: number;     // left − reserved: what the stand can sell
 };
 
 export type Source = { id: number; name: string; needs_event: boolean };
