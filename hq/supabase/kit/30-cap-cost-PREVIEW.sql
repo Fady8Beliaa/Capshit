@@ -1,18 +1,19 @@
 -- =====================================================================
 -- cap'S,hit HQ: 30 CAP COST · PREVIEW  (read-only, changes nothing)
 --
--- Shows what 31-cap-cost-APPLY.sql would change when every cap's
--- production cost is set to 220 EGP and past sales, gifts and stock
--- losses are re-costed at 220.
+-- Shows what 31-cap-cost-APPLY.sql would change when the cost of every
+-- current cap is set to 208.5 EGP and their past sales, gifts and stock
+-- losses are re-costed at 208.5. Caps marked "coming soon" (e.g. the Xmas
+-- Edition) are left out: new caps get their own cost when they're added.
 --
 -- Why: when a cap is sold, HQ stamps the cap's cost on that sale. If the
 -- cost was wrong at the time (0, or an old number), those past sales keep
 -- the wrong cost, and "Real profit" is off. Changing the cost in HQ's
 -- Stock page only fixes FUTURE sales (and old ones stamped at 0).
 --
--- To use another cost, change 220 below (one place).
+-- To use another cost, change 208.5 below (one place).
 -- =====================================================================
-with params as (select 220::numeric as new_cost),
+with params as (select 208.5::numeric as new_cost),
 per_cap as (
   select i.id, i.name, round(i.cost_per_piece, 2) as cost_now,
          coalesce(sum(m.qty) filter (where m.kind = 'sold'), 0) as caps_sold,
@@ -21,6 +22,7 @@ per_cap as (
          coalesce(sum(round(m.qty * coalesce(m.cost_per_piece, i.cost_per_piece), 2)), 0) as cost_booked_now
   from public.inventory_items i
   left join public.inventory_moves m on m.item_id = i.id and m.voided_at is null
+  where i.shop_status is distinct from 'coming_soon'
   group by i.id, i.name, i.cost_per_piece
 ),
 adj as (
