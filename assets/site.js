@@ -224,13 +224,23 @@ $('#drawerBody').addEventListener('click', async e => {
 });
 $('#drawerFoot').addEventListener('click', e => { if (e.target.id === 'toCheckout'){ step = 'form'; renderForm() } });
 
+// delivery areas we serve (Cairo and Giza); "other" lets people type theirs
+const AREAS = {
+  cairo: ['Abbassia', 'Ain Shams', 'Downtown', 'El Marg', 'El Obour', 'El Rehab', 'El Salam', 'El Shorouk', 'Garden City', 'Hadayek El Kobba', 'Heliopolis',
+          'Helwan', 'Katameya', 'Maadi', 'Madinaty', 'Manial', 'Mokattam', 'Mostakbal City', 'Nasr City', 'New Cairo (5th Settlement)', 'Nozha',
+          'Sayeda Zeinab', 'Sheraton', 'Shubra', 'Zahraa El Maadi', 'Zamalek'],
+  giza: ['6th of October', 'Agouza', 'Ard El Lewa', 'Boulaq El Dakrour', 'Dokki', 'Faisal', 'Giza Square', 'Hadayek El Ahram', 'Hadayek October',
+         'Haram', 'Imbaba', 'Kit Kat', 'Mohandessin', 'Omraneya', 'Sheikh Zayed', 'Warraq'] };
+const CITY_NAME = { cairo:'Cairo', giza:'Giza' };
 function renderForm(){
-  const saved = store.get('capshit_me', {});
+  const saved = store.get('capshit_me', {}), addr = store.get('capshit_addr', null) || {};
+  const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
   $('#drawerTitle').textContent = 'almost yours';
   $('#drawerBody').innerHTML = `
     <form id="poForm" novalidate>
       <label class="field" id="fName"><span>name</span><input name="name" autocomplete="name" required maxlength="80" value="${esc(saved.name || '')}"></label>
       <label class="field" id="fPhone"><span>phone / whatsapp</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required value="${esc(saved.phone || '')}"></label>
+      <div class="field" id="fPromo"><span>promo code (optional)</span><div id="formPromo"></div></div>
       <label class="field"><span>instagram (optional)</span><input name="ig" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@yourhandle" maxlength="60" value="${esc(saved.ig || '')}"></label>
       <fieldset class="ship" id="fShip">
         <legend>how do you want it?</legend>
@@ -239,37 +249,75 @@ function renderForm(){
           <label><input type="radio" name="ship" value="pickup" ${saved.ship === 'pickup' ? 'checked' : ''}><span>🤝 pickup</span></label>
         </div>
         <div class="ship-addr" id="shipAddr">
-          <label class="field" id="fArea"><span>area / city</span><input name="area" autocomplete="address-level2" maxlength="60" placeholder="e.g. Nasr City, Cairo" value="${esc(saved.area || '')}"></label>
-          <label class="field" id="fStreet"><span>street + building</span><input name="street" autocomplete="address-line1" maxlength="120" placeholder="e.g. 12 Abbas El Akkad St, building 5" value="${esc(saved.street || '')}"></label>
+          ${addr.street ? '<p class="addr-saved">✓ using your saved address. change anything below.</p>' : ''}
           <div class="field-row">
-            <label class="field"><span>floor / apt (optional)</span><input name="apt" autocomplete="address-line2" maxlength="40" placeholder="e.g. 3rd floor, apt 7" value="${esc(saved.apt || '')}"></label>
-            <label class="field"><span>landmark (optional)</span><input name="landmark" maxlength="80" placeholder="e.g. next to the pharmacy" value="${esc(saved.landmark || '')}"></label>
+            <label class="field" id="fCity"><span>city</span><select name="city" autocomplete="address-level1">
+              ${opt('', 'choose…', addr.city || '')}${opt('cairo', 'Cairo', addr.city)}${opt('giza', 'Giza', addr.city)}</select></label>
+            <label class="field" id="fArea"><span>area</span><select name="area"></select></label>
           </div>
+          <label class="field" id="fAreaOther" hidden><span>your area</span><input name="areaOther" maxlength="60" placeholder="type your area" value="${esc(addr.areaOther || '')}"></label>
+          <p class="muted ship-note">We deliver in Cairo and Giza only.</p>
+          <label class="field" id="fStreet"><span>street address</span><input name="street" autocomplete="address-line1" maxlength="120" placeholder="e.g. Abbas El Akkad St" value="${esc(addr.street || '')}"></label>
+          <div class="field-row three">
+            <label class="field" id="fBldg"><span>building no.</span><input name="bldg" maxlength="20" placeholder="e.g. 12" value="${esc(addr.bldg || '')}"></label>
+            <label class="field"><span>floor no.</span><input name="floor" maxlength="20" placeholder="e.g. 3" value="${esc(addr.floor || '')}"></label>
+            <label class="field"><span>apartment no.</span><input name="aptNo" maxlength="20" placeholder="e.g. 7" value="${esc(addr.aptNo || '')}"></label>
+          </div>
+          <label class="field"><span>extra description (optional)</span><textarea name="extra" rows="2" maxlength="160" placeholder="e.g. next to the pharmacy, blue gate">${esc(addr.extra || '')}</textarea></label>
+          <label class="check"><input type="checkbox" name="saveAddr" ${addr.street || !store.get('capshit_addr_off', false) ? 'checked' : ''}><span>save this address on this phone for next time</span></label>
         </div>
-        <p class="muted ship-pickup" id="shipPickup">We'll agree on the place and time when we call you.</p>
+        <div class="ship-pickup" id="shipPickup">
+          <p class="muted">We'll agree on the place and time when we call you.</p>
+          <label class="field"><span>anything we should know? (optional)</span><textarea name="note" rows="2" maxlength="160" placeholder="e.g. call me after 6pm"></textarea></label>
+        </div>
       </fieldset>
-      <label class="field"><span>anything else? (optional)</span><textarea name="note" rows="2" maxlength="180" placeholder="e.g. call me after 6pm"></textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <p class="muted">We only use this to confirm your pre-order and tell you about drops. ${promo ? `Code <b>${esc(promo.code)}</b> is attached.` : ''}</p>
+      <p class="muted">We only use this to confirm your pre-order and tell you about drops.</p>
       <p class="msg err" id="formMsg"></p>
     </form>`;
-  const t = totals();
-  $('#drawerFoot').innerHTML = `<div class="sum total"><span>${cartQty()} cap${cartQty() > 1 ? 's' : ''}</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>
+  $('#drawerFoot').innerHTML = `<div class="sum total" id="formTotal"></div>
     <div style="display:flex;gap:10px;margin-top:14px"><button class="btn small blue" id="backBtn">← cart</button>
     <button class="btn" id="sendBtn" style="flex:1;justify-content:center">send pre-order</button></div>`;
+  const f = $('#poForm');
+  const formTotal = () => { const t = totals();
+    $('#formTotal').innerHTML = `<span>${cartQty()} cap${cartQty() > 1 ? 's' : ''}${t.disc ? ` · −${egp(t.disc)}` : ''}</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span>` };
+  // promo code: the one from the cart, or add one here
+  const promoUI = () => {
+    $('#formPromo').innerHTML = promo
+      ? `<div class="promo-on"><b class="code">${esc(promo.code)}</b><span>${promo.pct ? promo.pct + '% off ✓' : 'attached ✓'}</span><button type="button" class="rm" id="promoDrop">remove</button></div>`
+      : `<div class="promo-row"><input id="formPromoIn" placeholder="HIT-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"><button type="button" class="btn small blue" id="formPromoBtn">apply</button></div><p class="msg" id="formPromoMsg"></p>`;
+    if (promo) $('#promoDrop').onclick = () => { promo = null; saveCart(); promoUI(); formTotal() };
+    else $('#formPromoBtn').onclick = async () => {
+      const code = $('#formPromoIn').value.trim(), m = $('#formPromoMsg'); if (!code) return;
+      const b = $('#formPromoBtn'); b.disabled = true; m.className = 'msg'; m.textContent = 'checking…';
+      try{ const r = await rpc('shop_check_promo', { p_code:code });
+        const msgs = { not_found:"that code doesn't exist. typo?", used:'that code was already used at the stand', reserved:'that code is already on another pre-order' };
+        if (r.status === 'valid'){ promo = { code:(r.code || code).toUpperCase(), pct:r.promo_pct || 0 }; saveCart(); promoUI(); formTotal(); toast('code applied ✓'); return }
+        m.className = 'msg err'; m.textContent = msgs[r.status] || 'could not check the code';
+      }catch(err){ m.className = 'msg err'; m.textContent = 'connection problem, try again' }
+      b.disabled = false };
+  };
+  promoUI(); formTotal();
+  // city -> its areas
+  const fillAreas = keep => { const c = f.city.value, list = AREAS[c] || [];
+    f.area.innerHTML = c ? opt('', 'choose…', '') + list.map(a => opt(a, a, keep)).join('') + opt('other', 'other (type it)', keep) : opt('', 'pick a city first', '');
+    f.area.disabled = !c; showOther() };
+  const showOther = () => { $('#fAreaOther').hidden = f.area.value !== 'other' };
+  f.city.addEventListener('change', () => fillAreas('')); f.area.addEventListener('change', showOther);
+  fillAreas(addr.area || '');
+  const showShip = () => { const del = f.ship.value === 'delivery'; $('#shipAddr').hidden = !del; $('#shipPickup').hidden = del };
+  $$('#poForm [name=ship]').forEach(r => r.addEventListener('change', showShip)); showShip();
+  f.addEventListener('input', e => { const l = e.target.closest('.field'); if (l) l.classList.remove('bad') });
+  f.addEventListener('change', e => { const l = e.target.closest('.field'); if (l) l.classList.remove('bad') });
   $('#backBtn').onclick = () => { step = 'cart'; renderCart() };
   $('#sendBtn').onclick = submit;
-  $('#poForm').onsubmit = e => { e.preventDefault(); submit() };
-  const showShip = () => { const del = $('#poForm').ship.value === 'delivery';
-    $('#shipAddr').hidden = !del; $('#shipPickup').hidden = del };
-  $$('#poForm [name=ship]').forEach(r => r.addEventListener('change', showShip)); showShip();
-  $('#poForm').addEventListener('input', e => { const l = e.target.closest('.field'); if (l) l.classList.remove('bad') });
+  f.onsubmit = e => { e.preventDefault(); submit() };
   if (PHONE.matches){   // phones: tidy the phone number and the instagram handle as people type
-    const f = $('#poForm');
     f.phone.value = fmtPhone(f.phone.value);
     f.phone.addEventListener('input', () => { const end = f.phone.selectionStart === f.phone.value.length;
       f.phone.value = fmtPhone(f.phone.value); if (end) f.phone.setSelectionRange(f.phone.value.length, f.phone.value.length) });
     f.ig.addEventListener('blur', () => { f.ig.value = igHandle(f.ig.value) });
+    $('#formPromo').addEventListener('input', e => { if (e.target.id === 'formPromoIn'){ const i = e.target, at = i.selectionStart; i.value = i.value.toUpperCase(); i.setSelectionRange(at, at) } });
   }
 }
 // "+20 10 1234 5678", "1012345678" -> "01012345678"
@@ -285,17 +333,22 @@ async function submit(){
   $('#fName').classList.toggle('bad', name.length < 2); $('#fPhone').classList.toggle('bad', !phoneOk);
   if (name.length < 2 || !phoneOk){ m.textContent = eg && name.length >= 2 ? 'use an egyptian mobile number, like 010 1234 5678' : 'add your name and a real phone number'; return }
   const ship = f.ship.value, val = k => f[k].value.trim().replace(/\s+/g, ' ');
-  const addr = { area:val('area'), street:val('street'), apt:val('apt'), landmark:val('landmark') };
+  const addr = { city:f.city.value, area:f.area.value, areaOther:val('areaOther'), street:val('street'), bldg:val('bldg'), floor:val('floor'), aptNo:val('aptNo'), extra:val('extra') };
   if (ship === 'delivery'){
-    $('#fArea').classList.toggle('bad', addr.area.length < 2); $('#fStreet').classList.toggle('bad', addr.street.length < 4);
-    if (addr.area.length < 2 || addr.street.length < 4){ m.textContent = 'add your area and street so we can deliver'; return }
+    const miss = { fCity:!addr.city, fArea:!addr.area, fAreaOther:addr.area === 'other' && addr.areaOther.length < 2, fStreet:addr.street.length < 3, fBldg:!addr.bldg };
+    Object.entries(miss).forEach(([id, bad]) => $('#' + id).classList.toggle('bad', bad));
+    if (Object.values(miss).some(Boolean)){ m.textContent = 'add your city, area, street and building number so we can deliver'; return }
   }
+  // HQ shows this note on each pre-order (and in the CSV)
+  const areaName = addr.area === 'other' ? addr.areaOther : addr.area;
   const where = ship === 'delivery'
-    ? 'DELIVERY: ' + [addr.street, addr.apt, addr.area].filter(Boolean).join(', ') + (addr.landmark ? ' (near ' + addr.landmark + ')' : '')
-    : 'PICKUP';
-  const note = [where, f.note.value.trim()].filter(Boolean).join(' · ').slice(0, 500);
+    ? 'DELIVERY: ' + [CITY_NAME[addr.city] + ' · ' + areaName, addr.street, 'bldg ' + addr.bldg, addr.floor && 'floor ' + addr.floor, addr.aptNo && 'apt ' + addr.aptNo].filter(Boolean).join(', ')
+      + (addr.extra ? ' · ' + addr.extra : '')
+    : 'PICKUP' + (val('note') ? ' · ' + val('note') : '');
+  const note = where.slice(0, 500);
   const btn = $('#sendBtn'); btn.disabled = true; btn.textContent = 'sending…'; m.textContent = '';
-  store.set('capshit_me', { name, phone, ig:f.ig.value.trim(), ship, ...addr });
+  store.set('capshit_me', { name, phone, ig:f.ig.value.trim(), ship });
+  if (ship === 'delivery'){ if (f.saveAddr.checked){ store.set('capshit_addr', addr); store.set('capshit_addr_off', false) } else { localStorage.removeItem('capshit_addr'); store.set('capshit_addr_off', true) } }
   try{
     const r = await rpc('preorder_submit', { p_name:name, p_phone:eg ? pd : phone, p_instagram:eg ? igHandle(f.ig.value) : f.ig.value.trim(), p_lines:cart.map(l => ({ item_id:l.id, qty:l.qty })),
                                             p_promo_code:promo?.code || null, p_note:note, p_hp:f.website.value });
