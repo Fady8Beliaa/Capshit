@@ -36,7 +36,7 @@ window.CAPSHIT_CONFIG = {
 
   // Shown in the FAQ, terms, privacy and returns pages. Fill these in before those pages go live.
   LEGAL_NAME: "Cap'S,hit",
-  BUSINESS_EMAIL: "",    // e.g. "hello@capshit.com" (still needed)
+  BUSINESS_EMAIL: "info@capshit-eg.com",
   WHATSAPP: "+201557979161",   // phone + WhatsApp
 
   SITE_NAME: "capshit.vercel.app",   // printed on the downloadable tree image
