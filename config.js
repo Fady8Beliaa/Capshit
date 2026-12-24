@@ -24,11 +24,11 @@ window.CAPSHIT_CONFIG = {
   // dashes ("Blue Banana" -> "blue-banana"). The first photo is the main one and also shows
   // on the lineup card and in the cart. A cap with no photos shows the drawn cap instead.
   PHOTOS: {
-    "blue-banana":    ["assets/caps/blue-banana-1.webp", "assets/caps/blue-banana-2.webp", "assets/caps/blue-banana-3.webp", "assets/caps/blue-banana-4.webp"],
-    "marlboro-olive": ["assets/caps/marlboro-olive-1.webp", "assets/caps/marlboro-olive-2.webp", "assets/caps/marlboro-olive-3.webp", "assets/caps/marlboro-olive-4.webp"],
-    "pink-cola":      ["assets/caps/pink-cola-1.webp", "assets/caps/pink-cola-2.webp", "assets/caps/pink-cola-3.webp", "assets/caps/pink-cola-4.webp"],
-    "grey":           ["assets/caps/grey-1.webp", "assets/caps/grey-2.webp", "assets/caps/grey-3.webp", "assets/caps/grey-4.webp"],
-    "purple":         ["assets/caps/purple-1.webp", "assets/caps/purple-2.webp", "assets/caps/purple-3.webp", "assets/caps/purple-4.webp"],
+    "blue-banana":    ["assets/caps/blue-banana-1.webp", "assets/caps/blue-banana-2.webp"],
+    "marlboro-olive": ["assets/caps/marlboro-olive-1.webp", "assets/caps/marlboro-olive-2.webp"],
+    "pink-cola":      ["assets/caps/pink-cola-1.webp", "assets/caps/pink-cola-2.webp"],
+    "grey":           ["assets/caps/grey-1.webp", "assets/caps/grey-2.webp"],
+    "purple":         ["assets/caps/purple-1.webp", "assets/caps/purple-2.webp"],
   },
 
   SITE_NAME: "capshit.vercel.app",   // printed on the downloadable tree image
