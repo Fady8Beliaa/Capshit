@@ -89,3 +89,9 @@ Safe to run twice. For a different cost, change `208.5` at the top of both files
 
 The website and HQ both work before this is run (the old checkout and no Delivery section);
 the new delivery checkout, tracking steps and HQ screens switch on as soon as it's in.
+
+## Return windows (run after 24)
+
+Run `25-returns-windows.sql`. Production defects: 30 days from delivery. Change of mind,
+wrong cap and damaged in delivery: 14 days. It replaces one function and changes no
+numbers, so no verify run is needed. Safe to re-run.

@@ -13,7 +13,7 @@ const KEYS = ["delivery_enabled", "delivery_fee_mode", "delivery_flat_fee", "del
 type Key = (typeof KEYS)[number];
 const LABEL: Record<Key, string> = {
   delivery_enabled: "Delivery on the website", delivery_fee_mode: "Delivery fee", delivery_flat_fee: "Flat fee (EGP)", delivery_free_over_qty: "Free from (caps)",
-  delivery_cash_alert_egp: "Cash alert above (EGP)", delivery_cash_alert_hrs: "…held longer than (hours)", return_defect_days: "Defect returns (days)", return_change_days: "Change of mind (days)",
+  delivery_cash_alert_egp: "Cash alert above (EGP)", delivery_cash_alert_hrs: "…held longer than (hours)", return_defect_days: "Defect returns (days)", return_change_days: "Other returns (days)",
 };
 const SAVE_ERR: Record<string, string> = { duplicate: "That name already exists.", invalid: "Check the values.", forbidden: "Admins only.", not_found: "Not found. Refresh." };
 
@@ -85,7 +85,7 @@ function Switches({ settings, onSaved }: { settings: Record<string, string>; onS
           <div key={k}><Label htmlFor={k} className="mt-1 text-xs">{LABEL[k]}</Label><Input id={k} type="number" min={0} value={s[k] ?? ""} onChange={(e) => setS({ ...s, [k]: e.target.value })} /></div>
         ))}
       </div>
-      <p className="mt-1 text-xs text-muted">“Free from” 0 = off. Cash alert: the 🔔 pings when a courier holds more than this for longer than that.</p>
+      <p className="mt-1 text-xs text-muted">“Free from” 0 = off. Cash alert: the 🔔 pings when a courier holds more than this for longer than that. Returns: production defects get the defect window (30 days by law); change of mind, wrong cap and damaged in delivery get the other window (14 days).</p>
       <Button className="mt-2" size="sm" onClick={() => save()} disabled={busy || !dirty}>{busy ? "Saving…" : "SAVE"}</Button>
     </div>
   );
