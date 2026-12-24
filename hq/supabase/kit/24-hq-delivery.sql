@@ -391,7 +391,7 @@ language sql stable security definer set search_path = public as $$
   select coalesce((
     select json_build_object('status', 'ok', 'ref', p.ref, 'state', p.status, 'created_at', p.created_at,
              'fulfillment', p.fulfillment,
-             'items', (select json_agg(json_build_object('name', i.name, 'qty', l.qty, 'unit_price', l.unit_price))
+             'items', (select json_agg(json_build_object('item_id', l.item_id, 'name', i.name, 'qty', l.qty, 'unit_price', l.unit_price))
                        from preorder_lines l join inventory_items i on i.id = l.item_id where l.preorder_id = p.id),
              'delivery', (select json_build_object(
                                 'status', d.status, 'zone', z.name, 'scheduled_for', d.scheduled_for,
@@ -406,7 +406,7 @@ language sql stable security definer set search_path = public as $$
     (select json_build_object('status', 'ok', 'ref', d.ref,
              'state', case d.status when 'delivered' then 'fulfilled' when 'returned' then 'cancelled' when 'cancelled' then 'cancelled' else 'confirmed' end,
              'created_at', d.created_at, 'fulfillment', 'delivery',
-             'items', (select json_agg(json_build_object('name', i.name, 'qty', l.qty, 'unit_price', l.unit_price))
+             'items', (select json_agg(json_build_object('item_id', l.item_id, 'name', i.name, 'qty', l.qty, 'unit_price', l.unit_price))
                        from delivery_lines l join inventory_items i on i.id = l.item_id where l.delivery_id = d.id),
              'delivery', json_build_object('status', d.status, 'zone', z.name, 'scheduled_for', d.scheduled_for,
                                 'fee', d.fee_charged, 'attempts', d.attempts,
@@ -809,12 +809,12 @@ begin
     if r.held > coalesce(nullif(shop_setting('delivery_cash_alert_egp'), '')::numeric, 1500)
        and r.oldest < now() - make_interval(hours => coalesce(nullif(shop_setting('delivery_cash_alert_hrs'), '')::int, 24)) then
       perform hq_notify('courier_cash', 'warning', r.name || ' is holding ' || hq_egp(r.held),
-                        'Collected on deliveries and not handed over yet.', '/delivery?tab=cash', 'admins', 'courier_cash:' || r.id);
+                        'Collected on deliveries and not handed over yet.', 'delivery/cash', 'admins', 'courier_cash:' || r.id);
     end if;
   end loop;
   for r in select id, ref from deliveries where status in ('confirmed', 'processing')
                                      and coalesce(updated_at, created_at) < now() - interval '48 hours' loop
-    perform hq_notify('delivery_stuck', 'info', r.ref || ' has not moved for 2 days', null, '/delivery?id=' || r.id, 'admins', 'stuck:' || r.id);
+    perform hq_notify('delivery_stuck', 'info', r.ref || ' has not moved for 2 days', null, 'delivery/' || r.id, 'admins', 'stuck:' || r.id);
   end loop;
 
   return json_build_object('status', 'ok', 'from', v_from, 'to', v_to,
@@ -938,13 +938,13 @@ begin
   if tg_op = 'UPDATE' and new.status is distinct from old.status then
     if new.status = 'failed' then
       perform hq_notify('delivery_failed', 'warning', new.ref || ' delivery failed', new.last_fail_reason,
-                        '/delivery?id=' || new.id, 'admins', null);
+                        'delivery/' || new.id, 'admins', null);
     elsif new.status = 'returned' then
       perform hq_notify('delivery_returned', 'warning', new.ref || ' came back to us', 'Caps are free to sell again.',
-                        '/delivery?id=' || new.id, 'admins', null);
+                        'delivery/' || new.id, 'admins', null);
     elsif new.status = 'delivered' then
       perform hq_notify('delivery_done', 'info', new.ref || ' delivered 🛵',
-                        'Collected ' || hq_egp(coalesce(new.collected, 0)), '/delivery?id=' || new.id, 'admins', null);
+                        'Collected ' || hq_egp(coalesce(new.collected, 0)), 'delivery/' || new.id, 'admins', null);
     end if;
   end if;
   return null;
@@ -957,7 +957,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   perform hq_notify('return_new', case when new.reason = 'production_defect' then 'warning' else 'info' end,
                     'Return request ' || new.ref || ': ' || replace(new.reason, '_', ' '),
-                    left(new.description, 140), '/returns?id=' || new.id, 'admins', null);
+                    left(new.description, 140), 'returns/' || new.id, 'admins', null);
   return null;
 end $$;
 drop trigger if exists hq_n_returns on public.return_requests;
@@ -1089,6 +1089,124 @@ do $$ begin
 end $$;
 
 -- ---------------------------------------------------------------------
+-- 9c) What the HQ screens read
+-- ---------------------------------------------------------------------
+-- Online orders list: now with the delivery details and the delivery's status
+create or replace function public.hq_preorders(p_status text default null, p_limit int default 500) returns json
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not hq_is_admin() then return json_build_object('status', 'forbidden'); end if;
+  return json_build_object('status', 'ok',
+    'counts', (select json_object_agg(s, n) from (select status s, count(*) n from preorders group by status) x),
+    'demand', (select coalesce(json_agg(json_build_object('item', i.name, 'color', i.color, 'qty', q) order by q desc), '[]'::json)
+               from (select l.item_id, sum(l.qty) q from preorder_lines l join preorders p on p.id = l.preorder_id
+                     where p.status in ('new', 'contacted', 'confirmed') group by 1) d
+               join inventory_items i on i.id = d.item_id),
+    'preorders', coalesce((
+      select json_agg(x order by x.created_at desc) from (
+        select p.id, p.ref, p.name, p.phone, p.instagram, p.promo_code, p.note, p.status, p.channel,
+               p.cancel_reason, p.order_id, p.created_at, p.updated_at, h.display_name as handled_by,
+               p.fulfillment, p.zone_id, z.name as zone, z.governorate, p.address, p.landmark, p.maps_url,
+               p.preferred_slot, p.pay_preference, p.delivery_fee,
+               d.id as delivery_id, d.status as delivery_status,
+               (select json_agg(json_build_object('item_id', l.item_id, 'item', i.name, 'color', i.color,
+                                                  'qty', l.qty, 'unit_price', l.unit_price) order by l.id)
+                  from preorder_lines l join inventory_items i on i.id = l.item_id where l.preorder_id = p.id) as lines,
+               (select sum(l.qty * l.unit_price) from preorder_lines l where l.preorder_id = p.id) as total
+        from preorders p left join profiles h on h.id = p.handled_by
+        left join delivery_zones z on z.id = p.zone_id
+        left join deliveries d on d.preorder_id = p.id
+        where p_status is null or p.status = p_status
+        order by p.created_at desc limit greatest(1, least(coalesce(p_limit, 500), 2000))) x), '[]'::json));
+end $$;
+
+-- Cashier: caps held for deliveries, per cap (only caps with something reserved)
+create or replace function public.hq_reserved_caps() returns json
+language sql stable security definer set search_path = public as $$
+  select case when not hq_is_member() then json_build_object('status', 'not_signed_in')
+    else json_build_object('status', 'ok', 'items', coalesce((
+      select json_agg(json_build_object('item_id', l.item_id, 'reserved', sum_q)) from (
+        select l.item_id, sum(l.qty)::int sum_q from delivery_lines l join deliveries d on d.id = l.delivery_id
+         where d.status in ('confirmed', 'processing', 'out_for_delivery', 'failed') group by l.item_id) l), '[]'::json)) end;
+$$;
+
+-- Settings → Delivery + the forms: zones, methods, couriers (with their logins) and the delivery settings
+create or replace function public.hq_delivery_refs() returns json
+language plpgsql stable security definer set search_path = public as $$
+declare v_admin boolean := hq_is_admin();
+begin
+  if not hq_is_member() then return json_build_object('status', 'not_signed_in'); end if;
+  return json_build_object('status', 'ok', 'admin', v_admin,
+    'zones', coalesce((select json_agg(json_build_object('id', id, 'governorate', governorate, 'name', name, 'fee', fee,
+                         'eta', eta, 'sort', sort, 'archived', archived_at is not null) order by governorate, sort, id)
+                       from delivery_zones), '[]'::json),
+    'methods', coalesce((select json_agg(json_build_object('id', id, 'name', name, 'kind', kind,
+                           'default_cost', case when v_admin then default_cost end, 'sort', sort, 'archived', archived_at is not null) order by sort, id)
+                         from delivery_methods), '[]'::json),
+    'couriers', case when v_admin then coalesce((select json_agg(json_build_object('id', c.id, 'name', c.name, 'phone', c.phone,
+                           'profile_id', c.profile_id, 'login', p.display_name, 'method_id', c.method_id, 'pay_per_run', c.pay_per_run,
+                           'active', c.active) order by c.active desc, c.name) from couriers c left join profiles p on p.id = c.profile_id), '[]'::json)
+                    else '[]'::json end,
+    'my_courier', (select json_build_object('id', id, 'name', name) from couriers where profile_id = auth.uid() and active),
+    'settings', case when v_admin then (select json_object_agg(key, value) from app_settings
+                  where key in ('delivery_enabled', 'delivery_fee_mode', 'delivery_flat_fee', 'delivery_free_over_qty',
+                                'delivery_cash_alert_egp', 'delivery_cash_alert_hrs', 'return_defect_days', 'return_change_days')) end,
+    'cod_method_id', hq_cod_method());
+end $$;
+
+-- Settings → Delivery: add or edit a zone / method / courier (admins). p_id null = new.
+create or replace function public.hq_delivery_save(p_table text, p_id int, p_row jsonb) returns json
+language plpgsql security definer set search_path = public as $$
+declare v_id int;
+begin
+  if not hq_is_admin() then return json_build_object('status', 'forbidden'); end if;
+  if p_table = 'zone' then
+    if p_id is null then
+      insert into delivery_zones (governorate, name, fee, eta, sort)
+      values (p_row->>'governorate', btrim(p_row->>'name'), coalesce((p_row->>'fee')::int, 80), nullif(btrim(coalesce(p_row->>'eta', '')), ''),
+              coalesce((p_row->>'sort')::int, 0)) returning id into v_id;
+    else
+      update delivery_zones set governorate = coalesce(p_row->>'governorate', governorate), name = coalesce(btrim(p_row->>'name'), name),
+             fee = coalesce((p_row->>'fee')::int, fee), eta = case when p_row ? 'eta' then nullif(btrim(coalesce(p_row->>'eta', '')), '') else eta end,
+             archived_at = case when p_row ? 'archived' then case when (p_row->>'archived')::boolean then coalesce(archived_at, now()) end else archived_at end
+       where id = p_id returning id into v_id;
+    end if;
+  elsif p_table = 'method' then
+    if p_id is null then
+      insert into delivery_methods (name, kind, default_cost, sort)
+      values (btrim(p_row->>'name'), p_row->>'kind', coalesce((p_row->>'default_cost')::int, 0), coalesce((p_row->>'sort')::int, 0)) returning id into v_id;
+    else
+      update delivery_methods set name = coalesce(btrim(p_row->>'name'), name), kind = coalesce(p_row->>'kind', kind),
+             default_cost = coalesce((p_row->>'default_cost')::int, default_cost),
+             archived_at = case when p_row ? 'archived' then case when (p_row->>'archived')::boolean then coalesce(archived_at, now()) end else archived_at end
+       where id = p_id returning id into v_id;
+    end if;
+  elsif p_table = 'courier' then
+    if p_id is null then
+      insert into couriers (name, phone, profile_id, method_id, pay_per_run)
+      values (btrim(p_row->>'name'), nullif(btrim(coalesce(p_row->>'phone', '')), ''), nullif(p_row->>'profile_id', '')::uuid,
+              nullif(p_row->>'method_id', '')::int, coalesce((p_row->>'pay_per_run')::int, 0)) returning id into v_id;
+    else
+      update couriers set name = coalesce(btrim(p_row->>'name'), name),
+             phone = case when p_row ? 'phone' then nullif(btrim(coalesce(p_row->>'phone', '')), '') else phone end,
+             profile_id = case when p_row ? 'profile_id' then nullif(p_row->>'profile_id', '')::uuid else profile_id end,
+             method_id = case when p_row ? 'method_id' then nullif(p_row->>'method_id', '')::int else method_id end,
+             pay_per_run = coalesce((p_row->>'pay_per_run')::int, pay_per_run),
+             active = coalesce((p_row->>'active')::boolean, active)
+       where id = p_id returning id into v_id;
+    end if;
+  else
+    return json_build_object('status', 'invalid', 'field', 'table');
+  end if;
+  if v_id is null then return json_build_object('status', 'not_found'); end if;
+  return json_build_object('status', 'ok', 'id', v_id);
+exception
+  when unique_violation then return json_build_object('status', 'duplicate');
+  when check_violation or not_null_violation or invalid_text_representation or foreign_key_violation then
+    return json_build_object('status', 'invalid');
+end $$;
+
+-- ---------------------------------------------------------------------
 -- 10) Security: RLS on, no table access for the public key; RPCs only
 -- ---------------------------------------------------------------------
 do $$
@@ -1108,7 +1226,8 @@ begin
               'hq_delivery_log', 'hq_can_delivery', 'hq_expected_balance', 'shop_delivery_options', 'preorder_submit_v2',
               'preorder_track_v2', 'return_request_submit', 'hq_delivery_from_preorder', 'hq_delivery_create',
               'hq_delivery_assign', 'hq_delivery_set_status', 'hq_courier_settle', 'hq_deliveries', 'hq_delivery_dashboard',
-              'hq_returns', 'hq_return_update', 'hq_return_add_photo', 'hq_n_deliveries', 'hq_n_returns') loop
+              'hq_returns', 'hq_return_update', 'hq_return_add_photo', 'hq_n_deliveries', 'hq_n_returns',
+              'hq_reserved_caps', 'hq_delivery_refs', 'hq_delivery_save') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
   end loop;
 end $$;
@@ -1130,6 +1249,10 @@ grant execute on function public.hq_delivery_dashboard(date, date) to authentica
 grant execute on function public.hq_returns(text) to authenticated;
 grant execute on function public.hq_return_update(bigint, text, text, text, numeric, int, boolean) to authenticated;
 grant execute on function public.hq_return_add_photo(bigint, text) to authenticated;
+grant execute on function public.hq_reserved_caps() to authenticated;
+grant execute on function public.hq_delivery_refs() to authenticated;
+grant execute on function public.hq_delivery_save(text, int, jsonb) to authenticated;
+-- hq_preorders keeps its grant from 20 (same arguments)
 -- hq_expected_balance stays admin-internal (no grant), same as before
 
 -- realtime: the delivery board updates live
