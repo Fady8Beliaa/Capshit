@@ -31,7 +31,7 @@ export function Pickup({ st, initial, onDone }: { st: CashierState; initial?: st
     if (error) return setMsg(error.message);
     if (data?.status !== "ok") return setMsg("Type the full PO- code or phone number.");
     setResults(data.results as PO[]);
-    if (!data.results.length) setMsg("No open pre-order with that code or phone (fulfilled and cancelled ones don't show).");
+    if (!data.results.length) setMsg("No open online order with that code or phone (fulfilled and cancelled ones don't show).");
   }
   // opened from the Pre-orders page with ?po=…
   // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
@@ -39,9 +39,9 @@ export function Pickup({ st, initial, onDone }: { st: CashierState; initial?: st
 
   return (
     <section className="mb-5 rounded-2xl border-2 border-line bg-panel p-4">
-      <div className="flex items-center gap-2 font-head text-lg"><PackageCheck size={20} className="text-yellow" /> Pre-order pickup</div>
+      <div className="flex items-center gap-2 font-head text-lg"><PackageCheck size={20} className="text-yellow" /> Online order pickup</div>
       <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); find(); }}>
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="PO-XXXXX or phone" autoCapitalize="characters" aria-label="Pre-order code or phone" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="PO-XXXXX or phone" autoCapitalize="characters" aria-label="Online order code or phone" />
         <Button type="submit" variant="blue" disabled={busy}><Search size={17} /> Find</Button>
       </form>
       {msg && <p className="mt-2 text-sm font-bold text-muted">{msg}</p>}
@@ -73,7 +73,7 @@ function PickupSheet({ po, st, onClose, onDone }: { po: PO; st: CashierState; on
   const activeEvent = st.events.find((e) => e.status === "active");
   const [event, setEvent] = useState(activeEvent ? String(activeEvent.id) : "");
   const [pay, setPay] = useState("");
-  const [note, setNote] = useState(`Pre-order ${po.ref}`);
+  const [note, setNote] = useState(`Online order ${po.ref}`);
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   const names = useMemo(() => new Map(st.items.map((s) => [s.id, s.name])), [st]);
   const needEvent = !!st.sources.find((s) => String(s.id) === source)?.needs_event;
@@ -82,7 +82,7 @@ function PickupSheet({ po, st, onClose, onDone }: { po: PO; st: CashierState; on
 
   async function save() {
     setError("");
-    if (!lines.length) return setError("No caps left in this sale. Cancel the pre-order on the Pre-orders page instead.");
+    if (!lines.length) return setError("No caps left in this sale. Cancel the order on the Online orders page instead.");
     if (lines.some((l) => l.price === "" || !Number.isInteger(Number(l.price)) || Number(l.price) < 0)) return setError("Every cap needs a whole-EGP price (set the TBA ones).");
     if (lines.some((l) => l.qty > l.left)) return setError("Not enough stock for one of the caps. Lower it or remove it.");
     if (!source) return setError("Pick a source.");
@@ -97,7 +97,7 @@ function PickupSheet({ po, st, onClose, onDone }: { po: PO; st: CashierState; on
     if (e) return setError("Couldn't save: " + e.message);
     if (data?.status === "ok") return onDone(`${po.ref} picked up ✓ · ${egp(data.total)} EGP${data.promo_used ? " · game code used" : ""}`);
     if (data?.status === "already_fulfilled") return setError("Already picked up.");
-    if (data?.status === "already_cancelled") return setError("This pre-order was cancelled.");
+    if (data?.status === "already_cancelled") return setError("This order was cancelled.");
     setError(sellError(data, names));
   }
 

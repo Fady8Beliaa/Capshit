@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "cap'S,hit HQ",
     short_name: "HQ",
-    description: "cap'S,hit team app: cashier, stock, pre-orders and money.",
+    description: "cap'S,hit team app: cashier, stock, online orders and money.",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -20,7 +20,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Cashier", url: "/cashier", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
-      { name: "Pre-orders", url: "/preorders", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
+      { name: "Online orders", url: "/preorders", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

@@ -96,7 +96,7 @@ export function Bell() {
             {unread > 0 && <button onClick={() => markRead(null)} className="flex items-center gap-1 text-xs font-bold text-light hover:underline"><CheckCheck size={14} /> Mark all read</button>}
           </div>
           <div className="max-h-[60vh] overflow-y-auto">
-            {!items.length && <p className="p-6 text-center text-sm text-muted">Nothing yet. Low stock, new pre-orders and other news land here.</p>}
+            {!items.length && <p className="p-6 text-center text-sm text-muted">Nothing yet. Low stock, new online orders and other news land here.</p>}
             {items.map((n) => (
               <button key={n.id} onClick={() => go(n)} className={cn("block w-full border-b border-l-4 border-b-line px-4 py-3 text-left hover:bg-white/5", SEV[n.severity])}>
                 <div className="flex items-start gap-2">
