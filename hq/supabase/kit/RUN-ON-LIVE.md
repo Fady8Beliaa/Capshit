@@ -76,3 +76,16 @@ in HQ → Stock only fixes future sales. To fix the past too (SQL Editor, one at
 Not touched: restocks (what you actually paid) and their Stock expenses, prices, quantities, money.
 Safe to run twice. For a different cost, change `208.5` at the top of both files.
 
+
+## Delivery + returns (run after 20–23, staging first)
+
+1. Back up (Table Editor → export CSV): `preorders`, `orders`, `inventory_moves`, `expenses`, `other_income`.
+2. Run `90-verify-numbers.sql` and screenshot the table.
+3. Run `24-hq-delivery.sql`. Safe to re-run.
+4. Run `90-verify-numbers.sql` again. Every row must match the screenshot, except one new
+   row, "4 money · Courier cash (COD) · 0.00".
+5. In HQ → Settings → Delivery: check the areas and the 80 EGP fee, then add your couriers
+   (and link a courier to a staff login so they get "My runs").
+
+The website and HQ both work before this is run (the old checkout and no Delivery section);
+the new delivery checkout, tracking steps and HQ screens switch on as soon as it's in.

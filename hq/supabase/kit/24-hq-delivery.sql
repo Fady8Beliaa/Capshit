@@ -1151,6 +1151,8 @@ begin
     'settings', case when v_admin then (select json_object_agg(key, value) from app_settings
                   where key in ('delivery_enabled', 'delivery_fee_mode', 'delivery_flat_fee', 'delivery_free_over_qty',
                                 'delivery_cash_alert_egp', 'delivery_cash_alert_hrs', 'return_defect_days', 'return_change_days')) end,
+    'pay_methods', coalesce((select json_agg(json_build_object('id', id, 'name', name) order by sort, id)
+                             from payment_methods where archived_at is null and id is distinct from hq_cod_method()), '[]'::json),
     'cod_method_id', hq_cod_method());
 end $$;
 

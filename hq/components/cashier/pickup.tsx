@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PackageCheck, Search, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { reservedMessage } from "@/lib/data";
 import { cairoDay, cn, egp, niceDay } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Chips } from "@/components/ui/chips";
@@ -94,10 +95,11 @@ function PickupSheet({ po, st, onClose, onDone }: { po: PO; st: CashierState; on
       p_source_id: Number(source), p_pay_method_id: Number(pay), p_event_id: needEvent && event ? Number(event) : null, p_note: note.trim() || null,
     });
     setBusy(false);
-    if (e) return setError("Couldn't save: " + e.message);
+    if (e) return setError(reservedMessage(e.message) ?? "Couldn't save: " + e.message);
     if (data?.status === "ok") return onDone(`${po.ref} picked up ✓ · ${egp(data.total)} EGP${data.promo_used ? " · game code used" : ""}`);
     if (data?.status === "already_fulfilled") return setError("Already picked up.");
     if (data?.status === "already_cancelled") return setError("This order was cancelled.");
+    if (data?.status === "has_delivery") return setError("This order is set up for delivery: the courier run books the sale. Change it from Delivery.");
     setError(sellError(data, names));
   }
 

@@ -65,8 +65,9 @@ export function Cashier({ leadId = null, po = null }: { leadId?: number | null; 
 
   function add(it: StockItem) {
     const inBasket = basket.find((l) => l.item === it.id);
+    const free = it.free ?? it.left;
     if (inBasket) {
-      if (inBasket.qty >= it.left) return flash(`Only ${it.left} ${it.name} left`);
+      if (inBasket.qty >= free) return flash(free < it.left ? `Only ${free} ${it.name} free, the rest are reserved for deliveries` : `Only ${it.left} ${it.name} left`);
       setBasket(basket.map((l) => (l.item === it.id ? { ...l, qty: l.qty + 1 } : l)));
     } else setBasket([...basket, { item: it.id, qty: 1, price: it.price }]);
   }
@@ -114,6 +115,7 @@ export function Cashier({ leadId = null, po = null }: { leadId?: number | null; 
                   </div>
                   <div className="text-sm text-muted">{egp(it.price)} EGP{admin ? ` · ${it.sold} sold · ${it.kept} kept · ${egp(revenue.get(it.id) ?? 0)} EGP` : ""}</div>
                   {admin && !it.cost_per_piece && <div className="text-xs font-bold text-yellow">No cost set yet: tap ✎ to add it</div>}
+                  {!!it.reserved && <div className="text-xs font-bold text-light" data-reserved={it.reserved}>🛵 {it.reserved} reserved for deliveries · {it.free} free</div>}
                 </div>
                 <div className="text-right">
                   {it.left <= 0 ? <span className="font-head text-bad">SOLD OUT</span>
@@ -124,8 +126,8 @@ export function Cashier({ leadId = null, po = null }: { leadId?: number | null; 
                 <span className="bg-yellow" style={{ width: pct(it.sold) + "%" }} /><span className="bg-light" style={{ width: pct(it.kept) + "%" }} />
               </div>
               <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
-                <Button onClick={() => add(it)} disabled={it.left <= inB}><Plus size={18} /> {inB ? `In basket: ${inB}` : "SELL"}</Button>
-                <Button variant="blue" onClick={() => setKeep(it)} disabled={it.left < 1} aria-label={`Keep ${it.name}`}><Gift size={18} /> KEEP</Button>
+                <Button onClick={() => add(it)} disabled={(it.free ?? it.left) <= inB}><Plus size={18} /> {inB ? `In basket: ${inB}` : "SELL"}</Button>
+                <Button variant="blue" onClick={() => setKeep(it)} disabled={(it.free ?? it.left) < 1} aria-label={`Keep ${it.name}`}><Gift size={18} /> KEEP</Button>
               </div>
             </div>
           );

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  LayoutDashboard, ShoppingBag, ClipboardList, Boxes, Wallet, KanbanSquare, FileBarChart, Users, History, Settings, LogOut, Menu, X, Store, KeyRound,
+  LayoutDashboard, ShoppingBag, ClipboardList, Boxes, Wallet, KanbanSquare, FileBarChart, Users, History, Settings, LogOut, Menu, X, Store, KeyRound, Truck, Undo2,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { Bell } from "@/components/bell";
@@ -12,11 +12,13 @@ import { signOut } from "@/app/login/actions";
 import { cn } from "@/lib/utils";
 import type { Me } from "@/lib/types";
 
-type NavItem = { href: string; label: string; icon: React.ElementType; admin?: boolean; soon?: string };
+type NavItem = { href: string; label: string; icon: React.ElementType; admin?: boolean; courier?: boolean; soon?: string };
 const NAV: NavItem[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/cashier", label: "Cashier", icon: ShoppingBag },
   { href: "/preorders", label: "Online orders", icon: ClipboardList, admin: true },
+  { href: "/delivery", label: "Delivery", icon: Truck, admin: true, courier: true },
+  { href: "/returns", label: "Returns", icon: Undo2, admin: true },
   { href: "/stock", label: "Stock", icon: Boxes, admin: true },
   { href: "/money", label: "Money", icon: Wallet, admin: true },
   { href: "/pipeline", label: "Pipeline", icon: KanbanSquare, admin: true },
@@ -26,10 +28,11 @@ const NAV: NavItem[] = [
   { href: "/settings", label: "Settings", icon: Settings, admin: true },
 ];
 
-export function Shell({ me, siteUrl, children }: { me: Me; siteUrl: string; children: React.ReactNode }) {
+export function Shell({ me, siteUrl, courier = false, children }: { me: Me; siteUrl: string; courier?: boolean; children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const items = NAV.filter((n) => !n.admin || me.role === "admin");
+  const items = NAV.filter((n) => !n.admin || me.role === "admin" || (n.courier && courier))
+    .map((n) => (n.href === "/delivery" && me.role !== "admin" ? { ...n, label: "My runs" } : n));
 
   const nav = (
     <nav className="flex flex-col gap-1">

@@ -52,7 +52,7 @@ export function Money() {
       const err = e.error || i.error || p.error || s.error || c.error || t.error;
       if (err) throw new Error(err.message);
       setRefs(rf); setExps(e.data as Expense[]); setIncs(i.data as Income[]); setPms(p.data as PartnerMove[]); setCounts(c.data as Count[]);
-      setPartners((s.data?.partners ?? []) as Partner[]); setCash((s.data?.cash_by_method ?? []) as CashRow[]);
+      setPartners((s.data?.partners ?? []) as Partner[]); setCash(((s.data?.cash_by_method ?? []) as CashRow[]).map((m) => (m.name.toLowerCase() === "courier cash (cod)" ? { ...m, name: "With couriers (cash on delivery)" } : m)));
       const m = new Map<number, number[]>(); (t.data ?? []).forEach((x: { tag_id: number; entity_id: number }) => m.set(Number(x.entity_id), [...(m.get(Number(x.entity_id)) ?? []), x.tag_id]));
       setTagMap(m); setError("");
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn't load."); }
