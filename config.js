@@ -38,6 +38,7 @@ window.CAPSHIT_CONFIG = {
   LEGAL_NAME: "Cap'S,hit",
   BUSINESS_EMAIL: "info@capshit-eg.com",
   WHATSAPP: "+201557979161",   // phone + WhatsApp
+  SHOW_WHATSAPP: false,        // true = show the WhatsApp number, links and icon on the site again
 
   SITE_NAME: "capshit.vercel.app",   // printed on the downloadable tree image
   CLEAN_MODE: false,         // true = no F-word sticker/line (family-heavy crowd)
