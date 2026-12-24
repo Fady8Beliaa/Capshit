@@ -87,6 +87,11 @@ if ($('#stripTrack')) $('#stripTrack').innerHTML = tapeHTML(STRIP);
 if ($('#stripTrackB')) $('#stripTrackB').innerHTML = tapeHTML([...STRIP].reverse());
 $$('#igLink, #igFoot, #aboutIg, .ig-link').forEach(a => a.href = C.IG_URL); setText('#igHandle', C.IG_HANDLE); setText('#igFootHandle', C.IG_HANDLE);
 if (C.CLEAN_MODE) $$('#taglines [data-loud]').forEach(el => el.remove());
+// policy pages: legal name, email and WhatsApp come from config.js
+$$('[data-fill]').forEach(el => { const v = String(C[el.dataset.fill] || '').trim(); if (!v){ el.classList.add('fill-missing'); return }
+  if (el.dataset.fill === 'BUSINESS_EMAIL') el.innerHTML = `<a href="mailto:${esc(v)}">${esc(v)}</a>`;
+  else if (el.dataset.fill === 'WHATSAPP'){ const d = v.replace(/\D/g, ''), intl = d.startsWith('0') ? '2' + d : d; el.innerHTML = `<a href="https://wa.me/${intl}" target="_blank" rel="noopener">${esc(v)}</a>` }
+  else el.textContent = v });
 $('#footYear').textContent = new Date().getFullYear();
 if ($('#heroCapA')){ $('#heroCapA').innerHTML = capSVG('#2F5FB3'); $('#heroCapB').innerHTML = capSVG('#F49AC1') }
 if ($('#peekCap')) $('#peekCap').innerHTML = capSVG('#FCFC62', {logo:false});
@@ -652,7 +657,7 @@ if (navigator.canShare && navigator.canShare({ files:[new File([''], 'x.png', { 
 }
 
 if (PHONE.matches){
-  $$('#faq details').forEach(d => d.addEventListener('toggle', () => { if (d.open) $$('#faq details').forEach(o => { if (o !== d) o.open = false }) }));
+  $$('.faq').forEach(g => { const ds = [...g.querySelectorAll('details')]; ds.forEach(d => d.addEventListener('toggle', () => { if (d.open) ds.forEach(o => { if (o !== d) o.open = false }) })) });
   $$('.foot-col').forEach(col => { const h = col.querySelector('h2'); if (!h) return;
     col.classList.add('acc');
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'foot-toggle'; btn.textContent = h.textContent; btn.setAttribute('aria-expanded', 'false');
