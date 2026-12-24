@@ -110,50 +110,39 @@ PHONE.addEventListener('change', () => setMenu(false, true));
 /* ---------------- catalog ---------------- */
 let CAT = { items:[], preorders_open:true, promo_pct:0 };
 const itemById = id => CAT.items.find(i => i.id === id);
-async function loadCatalog(){
-  try{ CAT = await rpc('shop_catalog'); }catch(e){ CAT = { items:DEMO_ITEMS, preorders_open:true, promo_pct:0, offline:true } }
-  if (!CAT.preorders_open && $('#statusPill')){ $('#statusPill').innerHTML = '<i class="dot" style="background:#ff8a8a"></i> pre-orders closed for now'; }
-  const g = $('#grid');
-  if (g) g.innerHTML = CAT.items.map(it => it.status === 'coming_soon' ? `
+function cardHTML(it, best){
+  return it.status === 'coming_soon' ? `
     <article class="card soon">
       <a class="pic open" href="${capHref(it)}" aria-label="${esc(it.name)}: see details">${capSVG(it.color, {logo:false})}<span class="q">?</span><span class="ribbon">coming soon</span><span class="view">peek →</span></a>
       <div class="body"><h3><a class="open" href="${capHref(it)}">${esc(it.name)}</a></h3><p class="desc">${esc(it.description || 'Dropping soon.')}</p>
         <div class="row"><span class="price">TBA</span><button class="btn small" data-add="${it.id}">reserve 🎁</button></div></div>
     </article>` : `
     <article class="card">
-      <a class="pic open" href="${capHref(it)}" aria-label="${esc(it.name)}: see photos" style="background:${shade(it.color, 120)}">${capPic(it, undefined, '46vw')}${it.compare_at_price ? `<span class="sale">−${Math.round(100 - it.price / it.compare_at_price * 100)}%</span>` : ''}<span class="view">see it →</span></a>
+      <a class="pic open" href="${capHref(it)}" aria-label="${esc(it.name)}: see photos" style="background:${shade(it.color, 120)}">${capPic(it, undefined, '46vw')}${best ? '<span class="ribbon">best seller</span>' : ''}${it.compare_at_price ? `<span class="sale">−${Math.round(100 - it.price / it.compare_at_price * 100)}%</span>` : ''}<span class="view">see it →</span></a>
       <div class="body"><h3><a class="open" href="${capHref(it)}">${esc(it.name)}</a></h3>
         <div class="row"><span class="price">${it.compare_at_price ? `<s class="was">${it.compare_at_price}</s> ` : ''}${it.price} <small>EGP</small></span><button class="btn small" data-add="${it.id}">add +</button></div></div>
-    </article>`).join('');
+    </article>`;
+}
+async function loadCatalog(){
+  try{ CAT = await rpc('shop_catalog'); }catch(e){ CAT = { items:DEMO_ITEMS, preorders_open:true, promo_pct:0, offline:true } }
+  if (!CAT.preorders_open && $('#statusPill')){ $('#statusPill').innerHTML = '<i class="dot" style="background:#ff8a8a"></i> pre-orders closed for now'; }
+  const g = $('#grid');
+  if (g) g.innerHTML = CAT.items.map(it => cardHTML(it)).join('');
+  // home page: the best sellers from config.js (falls back to the first two caps on sale if one is renamed)
+  const bg = $('#bestGrid');
+  if (bg){ const live = CAT.items.filter(i => i.status !== 'coming_soon');
+    let picks = (C.BEST_SELLERS || []).map(sl => live.find(i => slugify(i.name) === sl)).filter(Boolean);
+    if (picks.length < 2) picks = [...picks, ...live.filter(i => !picks.includes(i))].slice(0, 2);
+    bg.innerHTML = picks.map(it => cardHTML(it, true)).join('') }
   const xm = CAT.items.find(i => i.status === 'coming_soon');
   if ($('#reserveXmas')){ $('#reserveXmas').hidden = !xm; if (xm) $('#reserveXmas').onclick = () => add(xm.id) }
   if (CAT.xmas_drop_date && $('#countdown')) startCountdown(CAT.xmas_drop_date);
   renderCart();
-  renderReel();
   if ($('#capView') && capSlug()) renderCap(capSlug());
   // a cap renamed or removed in HQ: its spot on the group photo stops linking
   $$('#gangHot a').forEach(a => { a.hidden = !CAT.items.some(i => capHref(i) === a.getAttribute('href')) });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) add(+b.dataset.add) });
-
-// home page on phones: a swipeable row of caps (name, price, add +) with dots
-function renderReel(){
-  const t = $('#reelTrack'), dots = $('#reelDots'); if (!t || !PHONE.matches) return;
-  t.innerHTML = CAT.items.map(it => { const soon = it.status === 'coming_soon';
-    return `<article class="reel-card${soon ? ' soon' : ''}">
-      <a class="pic" href="${capHref(it)}" aria-label="${esc(it.name)}: see photos" style="${soon ? '' : `background:${shade(it.color, 120)}`}">${soon ? capSVG(it.color, {logo:false}) + '<span class="q">?</span>' : capPic(it, undefined, '85vw')}</a>
-      <div class="body"><h3><a href="${capHref(it)}">${esc(it.name)}</a></h3>
-        <div class="row"><span class="price">${priceHTML(it)}</span><button class="btn small" data-add="${it.id}">${soon ? 'reserve 🎁' : 'add +'}</button></div></div>
-    </article>` }).join('');
-  const cards = [...t.children];
-  dots.innerHTML = CAT.items.map((it, i) => `<button type="button" data-i="${i}" aria-label="${esc(it.name)}"${i ? '' : ' aria-current="true"'}></button>`).join('');
-  dots.onclick = e => { const b = e.target.closest('[data-i]'); if (b) t.scrollTo({ left:cards[+b.dataset.i].offsetLeft - 20, behavior:'smooth' }) };
-  let cur = 0;
-  t.addEventListener('scroll', () => requestAnimationFrame(() => {
-    const step = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 1;
-    const i = Math.min(cards.length - 1, Math.round(t.scrollLeft / step)); if (i === cur) return; cur = i;
-    $$('#reelDots button').forEach((b, k) => b.toggleAttribute('aria-current', k === i)) }), { passive:true });
-}
 
 function startCountdown(dateStr){
   const end = new Date(dateStr + 'T00:00:00+02:00').getTime(); const el = $('#countdown');
