@@ -31,6 +31,9 @@ window.CAPSHIT_CONFIG = {
     "purple":         ["assets/caps/purple-1.webp", "assets/caps/purple-2.webp"],
   },
 
+  // The caps shown on the home page as best sellers, by name (lowercase, dashes), in order.
+  BEST_SELLERS: ["grey", "marlboro-olive"],
+
   SITE_NAME: "capshit.vercel.app",   // printed on the downloadable tree image
   CLEAN_MODE: false,         // true = no F-word sticker/line (family-heavy crowd)
 
