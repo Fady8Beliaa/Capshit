@@ -321,8 +321,8 @@ async function renderForm(){
         </div>
       </fieldset>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="check consent" id="fConsent"><input type="checkbox" name="consent"><span>i agree to the <a href="terms" target="_blank" rel="noopener">terms</a> and <a href="privacy" target="_blank" rel="noopener">privacy policy</a>, and to my details being stored by our service providers.</span></label>
-      <p class="muted">We only use this to confirm your pre-order and tell you about drops.</p>
+      <label class="check consent" id="fConsent"><input type="checkbox" name="consent"><span><i class="consent-text">i agree to the <a href="terms" target="_blank" rel="noopener">terms</a> and the <a href="privacy" target="_blank" rel="noopener">privacy policy</a>, and to my details being stored by our service providers.
+        <small>we only use your details to confirm your order and tell you about drops. returns: 14 days, 30 for a production defect (<a href="returns" target="_blank" rel="noopener">return policy</a>).</small></i></span></label>
       <p class="msg err" id="formMsg"></p>
     </form>`;
   $('#drawerFoot').innerHTML = `<div id="formTotal"></div>
