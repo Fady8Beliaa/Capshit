@@ -317,6 +317,19 @@ body.on-cap .hero,body.on-cap .strip,body.on-cap section{display:none}
 .field input,.field textarea{width:100%;font:16px var(--body);padding:13px 14px;border:2.5px solid var(--black);border-radius:12px;background:#fff;outline:none}
 .field input:focus,.field textarea:focus{box-shadow:0 0 0 4px var(--yellow)}
 .field.bad input{border-color:var(--red);box-shadow:0 0 0 4px rgba(178,58,58,.2)}
+/* checkout: delivery or pickup + address */
+.ship{border:0;margin:4px 0 14px;padding:0;min-width:0}
+.ship legend{font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.ship-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ship-pick label{position:relative;cursor:pointer}
+.ship-pick input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.ship-pick span{display:flex;align-items:center;justify-content:center;min-height:48px;border:2.5px solid var(--black);border-radius:12px;background:#fff;font:17px var(--head);text-transform:lowercase;transition:transform .12s,box-shadow .12s}
+.ship-pick input:checked + span{background:var(--yellow);box-shadow:3px 3px 0 var(--black)}
+.ship-pick input:focus-visible + span{outline:3px solid var(--blue);outline-offset:2px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-row .field{min-width:0}
+.ship-pickup{margin:-4px 0 4px}
+.ship [hidden]{display:none}
 .promo-row{display:flex;gap:8px}
 .promo-row input{text-transform:uppercase}
 .msg{font-size:13px;font-weight:600;margin-top:6px}
@@ -521,6 +534,7 @@ body.on-cap .hero,body.on-cap .strip,body.on-cap section{display:none}
   .empty .btn{width:100%;justify-content:center;min-height:52px;margin-top:24px;font-size:18px}
   .muted,.msg{font-size:14px}
   .promo-row .btn{min-height:50px}
+  .field-row{grid-template-columns:1fr}
   .sum{font-size:15px}
   #sendBtn,#backBtn,#toCheckout{min-height:52px}
   .modal{top:12px;translate:-50% -8px;width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:18px}

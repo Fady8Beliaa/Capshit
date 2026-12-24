@@ -232,7 +232,23 @@ function renderForm(){
       <label class="field" id="fName"><span>name</span><input name="name" autocomplete="name" required maxlength="80" value="${esc(saved.name || '')}"></label>
       <label class="field" id="fPhone"><span>phone / whatsapp</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required value="${esc(saved.phone || '')}"></label>
       <label class="field"><span>instagram (optional)</span><input name="ig" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@yourhandle" maxlength="60" value="${esc(saved.ig || '')}"></label>
-      <label class="field"><span>anything we should know? (optional)</span><textarea name="note" rows="3" maxlength="500" placeholder="e.g. pickup at the next event, or delivery to Nasr City"></textarea></label>
+      <fieldset class="ship" id="fShip">
+        <legend>how do you want it?</legend>
+        <div class="ship-pick">
+          <label><input type="radio" name="ship" value="delivery" ${saved.ship === 'pickup' ? '' : 'checked'}><span>🛵 delivery</span></label>
+          <label><input type="radio" name="ship" value="pickup" ${saved.ship === 'pickup' ? 'checked' : ''}><span>🤝 pickup</span></label>
+        </div>
+        <div class="ship-addr" id="shipAddr">
+          <label class="field" id="fArea"><span>area / city</span><input name="area" autocomplete="address-level2" maxlength="60" placeholder="e.g. Nasr City, Cairo" value="${esc(saved.area || '')}"></label>
+          <label class="field" id="fStreet"><span>street + building</span><input name="street" autocomplete="address-line1" maxlength="120" placeholder="e.g. 12 Abbas El Akkad St, building 5" value="${esc(saved.street || '')}"></label>
+          <div class="field-row">
+            <label class="field"><span>floor / apt (optional)</span><input name="apt" autocomplete="address-line2" maxlength="40" placeholder="e.g. 3rd floor, apt 7" value="${esc(saved.apt || '')}"></label>
+            <label class="field"><span>landmark (optional)</span><input name="landmark" maxlength="80" placeholder="e.g. next to the pharmacy" value="${esc(saved.landmark || '')}"></label>
+          </div>
+        </div>
+        <p class="muted ship-pickup" id="shipPickup">We'll agree on the place and time when we call you.</p>
+      </fieldset>
+      <label class="field"><span>anything else? (optional)</span><textarea name="note" rows="2" maxlength="180" placeholder="e.g. call me after 6pm"></textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="muted">We only use this to confirm your pre-order and tell you about drops. ${promo ? `Code <b>${esc(promo.code)}</b> is attached.` : ''}</p>
       <p class="msg err" id="formMsg"></p>
@@ -244,6 +260,10 @@ function renderForm(){
   $('#backBtn').onclick = () => { step = 'cart'; renderCart() };
   $('#sendBtn').onclick = submit;
   $('#poForm').onsubmit = e => { e.preventDefault(); submit() };
+  const showShip = () => { const del = $('#poForm').ship.value === 'delivery';
+    $('#shipAddr').hidden = !del; $('#shipPickup').hidden = del };
+  $$('#poForm [name=ship]').forEach(r => r.addEventListener('change', showShip)); showShip();
+  $('#poForm').addEventListener('input', e => { const l = e.target.closest('.field'); if (l) l.classList.remove('bad') });
   if (PHONE.matches){   // phones: tidy the phone number and the instagram handle as people type
     const f = $('#poForm');
     f.phone.value = fmtPhone(f.phone.value);
@@ -264,11 +284,21 @@ async function submit(){
   const phoneOk = eg ? /^01[0125]\d{8}$/.test(pd) : phone.replace(/\D/g, '').length >= 10;
   $('#fName').classList.toggle('bad', name.length < 2); $('#fPhone').classList.toggle('bad', !phoneOk);
   if (name.length < 2 || !phoneOk){ m.textContent = eg && name.length >= 2 ? 'use an egyptian mobile number, like 010 1234 5678' : 'add your name and a real phone number'; return }
+  const ship = f.ship.value, val = k => f[k].value.trim().replace(/\s+/g, ' ');
+  const addr = { area:val('area'), street:val('street'), apt:val('apt'), landmark:val('landmark') };
+  if (ship === 'delivery'){
+    $('#fArea').classList.toggle('bad', addr.area.length < 2); $('#fStreet').classList.toggle('bad', addr.street.length < 4);
+    if (addr.area.length < 2 || addr.street.length < 4){ m.textContent = 'add your area and street so we can deliver'; return }
+  }
+  const where = ship === 'delivery'
+    ? 'DELIVERY: ' + [addr.street, addr.apt, addr.area].filter(Boolean).join(', ') + (addr.landmark ? ' (near ' + addr.landmark + ')' : '')
+    : 'PICKUP';
+  const note = [where, f.note.value.trim()].filter(Boolean).join(' · ').slice(0, 500);
   const btn = $('#sendBtn'); btn.disabled = true; btn.textContent = 'sending…'; m.textContent = '';
-  store.set('capshit_me', { name, phone, ig:f.ig.value.trim() });
+  store.set('capshit_me', { name, phone, ig:f.ig.value.trim(), ship, ...addr });
   try{
     const r = await rpc('preorder_submit', { p_name:name, p_phone:eg ? pd : phone, p_instagram:eg ? igHandle(f.ig.value) : f.ig.value.trim(), p_lines:cart.map(l => ({ item_id:l.id, qty:l.qty })),
-                                            p_promo_code:promo?.code || null, p_note:f.note.value.trim(), p_hp:f.website.value });
+                                            p_promo_code:promo?.code || null, p_note:note, p_hp:f.website.value });
     const errs = { invalid:'check your details', too_many:'you already sent a few pre-orders today. DM us on Instagram.', busy:'we\'re swamped, try again in a minute',
       closed:'pre-orders just closed. follow us for the next drop.', promo_used:'your code was already used, remove it and try again',
       promo_reserved:'your code is already on another pre-order, remove it and try again', promo_not_found:'your code is not valid, remove it and try again' };
