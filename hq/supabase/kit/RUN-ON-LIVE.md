@@ -58,3 +58,19 @@ After this, in HQ: **Settings → Website shop** (pre-orders open, game-code %, 
 | 1 | `23-no-new-codes.sql` | `no new codes · 200 · <won> · <still usable>` |
 
 Nobody can win a new code after this. Codes already won keep working on the website, at /staff, in the HQ Cashier and at pre-order pickup. Nothing about the codes changes. Switch it in HQ → Settings → Website shop.
+
+## Fix the cap cost (220 EGP) everywhere
+
+If "Real profit" looks too high, past sales were stamped with a wrong cap cost. Changing the cost
+in HQ → Stock only fixes future sales. To fix the past too (SQL Editor, one at a time):
+
+1. Back up: Table Editor → **Export → CSV** for `inventory_items`, `inventory_moves`, `stock_adjustments`.
+2. `30-cap-cost-PREVIEW.sql`: read-only. One row per cap: cost now, caps sold/gifted, the costs on past entries,
+   and `real_profit_change_egp` (how much Real profit goes down). **Screenshot it.**
+3. `31-cap-cost-APPLY.sql`: sets every cap to 220 EGP and re-costs past sales, gifts and stock losses.
+   You should see every cap at **220** with **0** entries at a different cost.
+4. Refresh HQ: Dashboard and Reports now use 220 per cap.
+
+Not touched: restocks (what you actually paid) and their Stock expenses, prices, quantities, money.
+Safe to run twice. For a different cost, change `220` at the top of both files.
+
