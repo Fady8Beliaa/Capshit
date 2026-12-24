@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  LayoutDashboard, ShoppingBag, ClipboardList, Boxes, Wallet, KanbanSquare, FileBarChart, Users, History, Settings, LogOut, Menu, X, Store, KeyRound, Truck, Undo2,
+  LayoutDashboard, ShoppingBag, ClipboardList, Boxes, Wallet, KanbanSquare, FileBarChart, Users, History, Settings, LogOut, Menu, X, Store, KeyRound, Truck, Undo2, ChevronDown,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { Bell } from "@/components/bell";
@@ -13,31 +13,49 @@ import { cn } from "@/lib/utils";
 import type { Me } from "@/lib/types";
 
 type NavItem = { href: string; label: string; icon: React.ElementType; admin?: boolean; courier?: boolean; soon?: string };
-const NAV: NavItem[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/cashier", label: "Cashier", icon: ShoppingBag },
-  { href: "/preorders", label: "Online orders", icon: ClipboardList, admin: true },
-  { href: "/delivery", label: "Delivery", icon: Truck, admin: true, courier: true },
-  { href: "/returns", label: "Returns", icon: Undo2, admin: true },
-  { href: "/stock", label: "Stock", icon: Boxes, admin: true },
-  { href: "/money", label: "Money", icon: Wallet, admin: true },
-  { href: "/pipeline", label: "Pipeline", icon: KanbanSquare, admin: true },
-  { href: "/reports", label: "Reports", icon: FileBarChart, admin: true },
-  { href: "/members", label: "Members", icon: Users, admin: true },
-  { href: "/activity", label: "Activity", icon: History, admin: true },
-  { href: "/settings", label: "Settings", icon: Settings, admin: true },
+type NavGroup = { id: string; label: string | null; items: NavItem[] };
+/** The sidebar, in groups. A group opens and closes; the one you're in is always open. */
+const NAV: NavGroup[] = [
+  { id: "home", label: null, items: [{ href: "/", label: "Dashboard", icon: LayoutDashboard }] },
+  { id: "sell", label: "Sell", items: [
+    { href: "/cashier", label: "Cashier", icon: ShoppingBag },
+    { href: "/preorders", label: "Online orders", icon: ClipboardList, admin: true },
+    { href: "/delivery", label: "Delivery", icon: Truck, admin: true, courier: true },
+    { href: "/returns", label: "Returns", icon: Undo2, admin: true },
+  ] },
+  { id: "money", label: "Stock & money", items: [
+    { href: "/stock", label: "Stock", icon: Boxes, admin: true },
+    { href: "/money", label: "Money", icon: Wallet, admin: true },
+    { href: "/reports", label: "Reports", icon: FileBarChart, admin: true },
+  ] },
+  { id: "grow", label: "Growth", items: [{ href: "/pipeline", label: "Pipeline", icon: KanbanSquare, admin: true }] },
+  { id: "team", label: "Team & setup", items: [
+    { href: "/members", label: "Members", icon: Users, admin: true },
+    { href: "/activity", label: "Activity", icon: History, admin: true },
+    { href: "/settings", label: "Settings", icon: Settings, admin: true },
+  ] },
 ];
+const isActive = (href: string, path: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const CLOSED_KEY = "hq_nav_closed";
 
 export function Shell({ me, siteUrl, courier = false, children }: { me: Me; siteUrl: string; courier?: boolean; children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const items = NAV.filter((n) => !n.admin || me.role === "admin" || (n.courier && courier))
-    .map((n) => (n.href === "/delivery" && me.role !== "admin" ? { ...n, label: "My runs" } : n));
+  const groups = NAV.map((g) => ({ ...g, items: g.items
+    .filter((n) => !n.admin || me.role === "admin" || (n.courier && courier))
+    .map((n) => (n.href === "/delivery" && me.role !== "admin" ? { ...n, label: "My runs" } : n)) }))
+    .filter((g) => g.items.length);
+  // staff see a short menu: no groups, just the links
+  const flat = me.role !== "admin";
+  // which groups are closed is remembered on this device
+  const [closed, setClosed] = useState<string[]>([]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { try { setClosed(JSON.parse(localStorage.getItem(CLOSED_KEY) ?? "[]")) } catch {} }, []);
+  const toggle = (id: string) => setClosed((c) => { const next = c.includes(id) ? c.filter((x) => x !== id) : [...c, id];
+    try { localStorage.setItem(CLOSED_KEY, JSON.stringify(next)) } catch {} return next });
 
-  const nav = (
-    <nav className="flex flex-col gap-1">
-      {items.map((n) => {
-        const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
+  const link = (n: NavItem) => {
+        const active = isActive(n.href, path);
         const Icon = n.icon;
         if (n.soon)
           return (
@@ -53,12 +71,31 @@ export function Shell({ me, siteUrl, courier = false, children }: { me: Me; site
             <Icon size={19} /> {n.label}
           </Link>
         );
-      })}
+  };
+  const nav = (
+    <nav className="hq-nav -mx-2 min-h-0 flex-1 overflow-y-auto px-2" aria-label="HQ menu">
+      <div className="flex flex-col gap-1 pb-2">
+        {flat ? groups.flatMap((g) => g.items).map(link) : groups.map((g) => {
+          if (!g.label) return <div key={g.id} className="flex flex-col gap-1">{g.items.map(link)}</div>;
+          const here = g.items.some((n) => isActive(n.href, path));
+          const isOpen = here || !closed.includes(g.id);
+          return (
+            <div key={g.id} className="mt-2" data-group={g.id}>
+              <button type="button" onClick={() => toggle(g.id)} aria-expanded={isOpen} aria-controls={`nav-${g.id}`} disabled={here}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-muted hover:text-white disabled:cursor-default disabled:hover:text-muted">
+                {g.label}
+                <ChevronDown size={15} className={cn("ml-auto transition-transform", !isOpen && "-rotate-90")} aria-hidden />
+              </button>
+              <div id={`nav-${g.id}`} hidden={!isOpen} className="mt-1 flex flex-col gap-1">{g.items.map(link)}</div>
+            </div>
+          );
+        })}
+      </div>
     </nav>
   );
 
   const footer = (
-    <div className="mt-auto space-y-1 border-t-2 border-line pt-3">
+    <div className="mt-auto shrink-0 space-y-1 border-t-2 border-line pt-3">
       <InstallApp />
       {siteUrl && (
         <a href={siteUrl + "/staff"} className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-bold text-light hover:bg-white/5">
@@ -91,7 +128,7 @@ export function Shell({ me, siteUrl, courier = false, children }: { me: Me; site
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
       {/* desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r-2 border-line bg-panel p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r-2 border-line bg-panel p-4 lg:flex">
         <Link href="/"><Brand small /></Link>
         {nav}
         {footer}
