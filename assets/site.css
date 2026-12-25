@@ -709,7 +709,8 @@ html:not(.show-wa) .wa-only{display:none!important}
   .foot-tag{font-size:15px;padding-bottom:0}
   .site-foot .foot-grid{grid-template-columns:1fr;gap:0;padding:6px 0 12px}
   /* footer icons: centred in their squares, with room around them */
-  .foot-bottom{align-items:center;text-align:center;gap:14px;padding:18px 0 calc(84px + env(safe-area-inset-bottom))}
+  .foot-bottom{align-items:center;text-align:center;gap:12px;padding:14px 0 calc(70px + env(safe-area-inset-bottom))}
+  .foot-up{display:none!important}   /* the floating ↑ button does this on phones */
   .foot-social{gap:16px;margin:2px 0}
   .foot-bottom a.foot-icon{display:grid;place-items:center;width:48px;height:48px;min-height:0;padding:0}
   .foot-icon svg{width:24px;height:24px;display:block}
