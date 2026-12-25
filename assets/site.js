@@ -321,8 +321,8 @@ async function renderForm(){
         </div>
       </fieldset>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="check consent" id="fConsent"><input type="checkbox" name="consent"><span><i class="consent-text">i agree to the <a href="terms" target="_blank" rel="noopener">terms</a> and the <a href="privacy" target="_blank" rel="noopener">privacy policy</a>, and to my details being stored by our service providers.
-        <small>we only use your details to confirm your order and tell you about drops. returns: 14 days, 30 for a production defect (<a href="returns" target="_blank" rel="noopener">return policy</a>).</small></i></span></label>
+      <label class="check consent" id="fConsent"><input type="checkbox" name="consent"><span><i class="consent-text">I agree to the <a href="terms" target="_blank" rel="noopener">Terms &amp; Conditions</a> and the <a href="privacy" target="_blank" rel="noopener">Privacy Policy</a>, and to my details being stored by our service providers.
+        <small>We only use your details to confirm your order and tell you about drops. Returns: 14 days, or 30 days for a production defect (see the <a href="returns" target="_blank" rel="noopener">Return Policy</a>).</small></i></span></label>
       <p class="msg err" id="formMsg"></p>
     </form>`;
   $('#drawerFoot').innerHTML = `<div id="formTotal"></div>
@@ -398,7 +398,7 @@ async function submit(){
   const phoneOk = eg ? /^01[0125]\d{8}$/.test(pd) : phone.replace(/\D/g, '').length >= 10;
   $('#fName').classList.toggle('bad', name.length < 2); $('#fPhone').classList.toggle('bad', !phoneOk);
   if (name.length < 2 || !phoneOk){ m.textContent = eg && name.length >= 2 ? 'use an egyptian mobile number, like 010 1234 5678' : 'add your name and a real phone number'; return }
-  if (!f.consent.checked){ $('#fConsent').classList.add('bad'); m.textContent = 'tick the box to agree to the terms and privacy policy'; return }
+  if (!f.consent.checked){ $('#fConsent').classList.add('bad'); m.textContent = 'tick the box to agree to the Terms & Conditions and the Privacy Policy'; return }
   const V2 = !!DLV, ship = f.ship.value, val = k => f[k] ? f[k].value.trim().replace(/\s+/g, ' ') : '';
   const addr = { city:f.city.value, area:f.area.value, areaOther:val('areaOther'), street:val('street'), bldg:val('bldg'), floor:val('floor'), aptNo:val('aptNo'), extra:val('extra') };
   if (V2){ Object.assign(addr, { zone:f.area.value, area:(zoneById(f.area.value) || {}).name || '', maps:val('maps'), slot:val('slot'), pay:f.pay ? f.pay.value : 'cash_on_delivery' }) }
@@ -472,17 +472,29 @@ $('#tGo').onclick = async () => {
                     fulfilled:'done. enjoy your bad influence 🧢', cancelled:'cancelled. DM us if that\'s a mistake' };
     if (r.status !== 'ok'){ m.className = 'msg err'; m.textContent = 'no order with that code and phone'; tracked = null; return }
     tracked = { ...r, phone:body.p_phone };
-    const d = r.delivery;
-    if (!d){ m.className = 'msg ok'; m.innerHTML = codeify(esc(r.ref + ': ' + (words[r.state] || r.state))) }
+    const d = r.delivery, bar = (steps, reached) => `<ol class="t-steps" style="--n:${steps.length}">${steps.map(([label, when], i) =>
+      `<li class="${i <= reached ? 'done' : ''}${i === reached ? ' now' : ''}"><b>${label}</b><small>${when || ''}</small></li>`).join('')}</ol>`;
+    const placed = r.created_at ? shortDate(r.created_at) : '';
+    if (!r.fulfillment || (r.state === 'cancelled' && !d)){   // older HQ (no step data) or a cancelled order: one line
+      m.className = r.state === 'cancelled' ? 'msg err' : 'msg ok'; m.innerHTML = codeify(esc(r.ref + ': ' + (words[r.state] || r.state))) }
+    else if (!d && r.fulfillment === 'pickup'){
+      m.className = 'msg ok'; m.innerHTML = codeify(esc(r.ref)) + ' · pickup';
+      out.innerHTML = bar([['received', placed], ['confirmed', ''], ['picked up', '']], { new:0, contacted:0, confirmed:1, fulfilled:2 }[r.state] ?? 0)
+        + `<p class="muted">${r.state === 'fulfilled' ? 'picked up. enjoy your bad influence 🧢' : r.state === 'confirmed' ? 'confirmed ✓ bring your PO- code to the stand or the meetup.' : 'we\'ll call you to agree on the place and time.'}</p>`.replace('PO-', '<span class="code">PO-</span>');
+    }
+    else if (!d){   // delivery order HQ hasn't confirmed yet
+      m.className = 'msg ok'; m.innerHTML = codeify(esc(r.ref)) + ' · delivery';
+      out.innerHTML = bar([['received', placed], ['confirmed', ''], ['packing', ''], ['on the way', ''], ['delivered', '']], r.state === 'confirmed' ? 1 : 0)
+        + `<p class="muted">${r.state === 'contacted' ? 'we reached out, check your phone.' : 'we\'ll call you to confirm, then it\'s on its way.'}</p>`;
+    }
     else {
       m.className = 'msg ok'; m.innerHTML = codeify(esc(r.ref)) + (d.zone ? ' · ' + esc(d.zone.toLowerCase()) : '');
       const tl = d.timeline || [], at = st => { const e = tl.filter(x => x.status === st).pop(); return e ? shortDate(e.at) : '' };
-      const STEPS = [['confirmed', 'confirmed'], ['processing', 'packing'], ['out_for_delivery', 'on the way'], ['delivered', 'delivered']];
-      const order = ['confirmed', 'processing', 'out_for_delivery', 'delivered'], reached = d.status === 'failed' ? 2 : order.indexOf(d.status);
+      const order = ['confirmed', 'processing', 'out_for_delivery', 'delivered'], reached = (d.status === 'failed' ? 2 : order.indexOf(d.status)) + 1;
       const fails = tl.filter(x => x.status === 'failed');
       out.innerHTML = (['returned', 'cancelled'].includes(d.status)
           ? `<p class="t-end">${d.status === 'returned' ? 'this one came back to us. DM us and we\'ll sort it out.' : 'cancelled. DM us if that\'s a mistake.'}</p>`
-          : `<ol class="t-steps">${STEPS.map(([st, label], i) => `<li class="${i <= reached ? 'done' : ''}${i === reached ? ' now' : ''}"><b>${label}</b><small>${at(st)}</small></li>`).join('')}</ol>`)
+          : bar([['received', placed], ['confirmed', at('confirmed')], ['packing', at('processing')], ['on the way', at('out_for_delivery')], ['delivered', at('delivered')]], reached))
         + (fails.length ? `<p class="t-fail">${fails.map(x => `<span class="dot"></span>we tried on ${shortDate(x.at)} and couldn't reach you.`).join('<br>')}${d.status === 'failed' ? ' we\'ll try again.' : ''}</p>` : '')
         + (d.status === 'out_for_delivery' ? '<p class="muted">the courier will call you before arriving.</p>' : '');
     }
@@ -495,8 +507,8 @@ document.addEventListener('click', async e => {
     const items = tracked.items || [];
     e.target.outerHTML = `<form id="rpForm" class="rp" novalidate>
       <label class="field"><span>what happened?</span><select name="reason">
-        <option value="production_defect">something's wrong with the cap (defect)</option><option value="wrong_item">i got the wrong cap</option>
-        <option value="damaged_in_delivery">it arrived damaged</option><option value="change_of_mind">i changed my mind (unworn)</option></select></label>
+        <option value="production_defect">something's wrong with the cap (defect)</option><option value="wrong_item">I got the wrong cap</option>
+        <option value="damaged_in_delivery">it arrived damaged</option><option value="change_of_mind">I changed my mind (unworn)</option></select></label>
       ${items.length > 1 ? `<label class="field"><span>which cap?</span><select name="item">${items.map(i => `<option value="${i.item_id}">${esc(i.name)}</option>`).join('')}</select></label>` : ''}
       <label class="field" id="rpDesc"><span>tell us more</span><textarea name="desc" rows="3" maxlength="1000" placeholder="what's wrong, and since when?"></textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
