@@ -30,7 +30,7 @@ const srcsetAttr = (src, sizes) => { const a = sizedSrc(src, 480);
 document.addEventListener('error', e => { const i = e.target;
   if (i && i.tagName === 'IMG' && i.dataset.full && !i.dataset.fellBack){ i.dataset.fellBack = '1'; i.removeAttribute('srcset'); i.src = i.dataset.full } }, true);
 function toast(t, withCart){ const el = $('#toast'), top = PHONE.matches;
-  el.innerHTML = esc(t) + (top && withCart ? '<button type="button" class="toast-act" data-open-cart>view cart</button>' : '');
+  el.innerHTML = esc(t) + (top && withCart ? '<button type="button" class="toast-act" data-open-cart>View cart</button>' : '');
   el.classList.toggle('top', top); el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), top ? 2500 : 2200) }
 
 /* ---------------- API (Supabase RPC, or demo) ---------------- */
@@ -87,8 +87,8 @@ function capSVG(color, opts = {}){
 }
 
 /* ---------------- strip ---------------- */
-const STRIP = C.STRIP || ['pre-orders are open', '50% off: 800 → 400 EGP', 'xmas edition dropping soon', "head's up. standards down.", 'decorate our tree, post it, tag us',
-  'wear your bad influence', 'got a HIT- code? use it at checkout', C.CLEAN_MODE ? 'sorry, we don\'t do serious' : 'zero f*cks given. full caps worn.'];
+const STRIP = C.STRIP || ['pre-orders are open', '50% off: 800 → 400 EGP', 'xmas edition dropping soon', "Head's up. Standards down.", 'decorate our tree, post it, tag us',
+  'wear your bad influence', 'Got a HIT- code? Use it at checkout', C.CLEAN_MODE ? 'sorry, we don\'t do serious' : 'Zero f*cks given. Full caps worn.'];
 const setText = (sel, v) => { const el = $(sel); if (el) el.textContent = v };
 // tapes: four copies so the loop never runs short on wide screens (the animation moves by half)
 const tapeHTML = list => [...list, ...list, ...list, ...list].map(t => `<span>${codeify(esc(t))}</span>`).join('');
@@ -135,12 +135,12 @@ function cardHTML(it, best){
     <article class="card soon">
       <a class="pic open" href="${capHref(it)}" aria-label="${esc(it.name)}: see details">${capSVG(it.color, {logo:false})}<span class="q">?</span><span class="ribbon">coming soon</span><span class="view">peek →</span></a>
       <div class="body"><h3><a class="open" href="${capHref(it)}">${esc(it.name)}</a></h3><p class="desc">${esc(it.description || 'Dropping soon.')}</p>
-        <div class="row"><span class="price">TBA</span><button class="btn small" data-add="${it.id}">reserve 🎁</button></div></div>
+        <div class="row"><span class="price">TBA</span><button class="btn small" data-add="${it.id}">Reserve 🎁</button></div></div>
     </article>` : `
     <article class="card">
       <a class="pic open" href="${capHref(it)}" aria-label="${esc(it.name)}: see photos" style="background:${shade(it.color, 120)}">${capPic(it, undefined, '46vw')}${best ? '<span class="ribbon">best seller</span>' : ''}${it.compare_at_price ? `<span class="sale">−${Math.round(100 - it.price / it.compare_at_price * 100)}%</span>` : ''}<span class="view">see it →</span></a>
       <div class="body"><h3><a class="open" href="${capHref(it)}">${esc(it.name)}</a></h3>
-        <div class="row"><span class="price">${it.compare_at_price ? `<s class="was">${it.compare_at_price}</s> ` : ''}${it.price} <small>EGP</small></span><button class="btn small" data-add="${it.id}">add +</button></div></div>
+        <div class="row"><span class="price">${it.compare_at_price ? `<s class="was">${it.compare_at_price}</s> ` : ''}${it.price} <small>EGP</small></span><button class="btn small" data-add="${it.id}">Add +</button></div></div>
     </article>`;
 }
 async function loadCatalog(){
@@ -187,7 +187,7 @@ function add(id){
   const l = cart.find(x => x.id === id); l ? l.qty++ : cart.push({ id, qty:1 });
   saveCart(); renderCart(); const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
   const bd = $('#cartCount'); bd.classList.remove('pop'); void bd.offsetWidth; bd.classList.add('pop');
-  toast('added: ' + (itemById(id)?.name || 'cap').toLowerCase() + ' 🧢', true);
+  toast('Added: ' + (itemById(id)?.name || 'cap') + ' 🧢', true);
 }
 function totals(){
   let sub = 0, tba = false, was = 0;
@@ -202,16 +202,16 @@ function renderCart(){
   $('#drawerTitle').textContent = 'your cart';
   const body = $('#drawerBody'), foot = $('#drawerFoot');
   if (!n){
-    body.innerHTML = `<div class="empty"><div class="h">empty. suspicious.</div><p class="muted">Your head deserves better.</p><br><a class="btn small" href="shop" data-close>see the lineup</a></div>`;
+    body.innerHTML = `<div class="empty"><div class="h">Empty. Suspicious.</div><p class="muted">Your head deserves better.</p><br><a class="btn small" href="shop" data-close>See the lineup</a></div>`;
     foot.innerHTML = ''; return;
   }
   body.innerHTML = cart.map(l => { const it = itemById(l.id) || { name:'Cap', color:'#23427D' };
     return `<div class="line"><div class="thumb" style="background:${it.status === 'coming_soon' ? '#070707' : shade(it.color, 120)}">${capPic(it, {logo: it.status !== 'coming_soon'})}</div>
-      <div><h4>${esc(it.name)}</h4><div class="sub">${it.price == null ? 'reserve · price TBA' : (it.compare_at_price ? `<s>${it.compare_at_price}</s> ` : '') + egp(it.price) + ' each'}</div><button class="rm" data-rm="${l.id}">remove</button></div>
+      <div><h4>${esc(it.name)}</h4><div class="sub">${it.price == null ? 'reserve · price TBA' : (it.compare_at_price ? `<s>${it.compare_at_price}</s> ` : '') + egp(it.price) + ' each'}</div><button class="rm" data-rm="${l.id}">Remove</button></div>
       <div class="qty"><button data-dec="${l.id}" aria-label="less">−</button><span>${l.qty}</span><button data-inc="${l.id}" aria-label="more">+</button></div></div>` }).join('') + `
     <div style="margin-top:18px">
       <label class="field" style="margin-bottom:4px"><span>promo code (from the game)</span>
-        <div class="promo-row"><input id="promoIn" placeholder="HIT-XXXXX" value="${esc(promo?.code || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn small blue" id="promoBtn">${promo ? 'remove' : 'apply'}</button></div></label>
+        <div class="promo-row"><input id="promoIn" placeholder="HIT-XXXXX" value="${esc(promo?.code || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn small blue" id="promoBtn">${promo ? 'Remove' : 'Apply'}</button></div></label>
       <p class="msg ${promo ? 'ok' : ''}" id="promoMsg">${promo ? (promo.pct ? `✓ ${promo.code}: ${promo.pct}% off` : `✓ ${promo.code} saved: your discount is confirmed when we call`) : ''}</p>
     </div>`;
   const t = totals();
@@ -222,7 +222,7 @@ function renderCart(){
     <div class="sum total"><span>total</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>
     ${t.saved > 0 ? `<p class="saved">you're saving ${egp(t.saved)} 🔥</p>` : ''}
     <p class="muted" style="margin:8px 0 14px">Nothing to pay now. We confirm by phone, then you pay on pickup or delivery.</p>
-    <button class="btn" id="toCheckout" style="width:100%;justify-content:center">checkout →</button>`;
+    <button class="btn" id="toCheckout" style="width:100%;justify-content:center">Checkout →</button>`;
 }
 $('#drawerBody').addEventListener('click', async e => {
   const t = e.target;
@@ -265,8 +265,8 @@ function deliveryFee(zoneId){
   if (DLV.free_over_qty > 0 && cartQty() >= DLV.free_over_qty) return 0;
   if (DLV.fee_mode === 'flat') return DLV.flat_fee || 0;
   const z = zoneById(zoneId); return z ? z.fee : (DLV.flat_fee || 0) }
-const PAY_OPTS = [['cash_on_delivery', '💵 cash on delivery'], ['instapay_on_delivery', '📲 instapay on delivery'],
-                  ['wallet_on_delivery', '👛 wallet on delivery'], ['prepaid_instapay', '⚡ pay now by instapay']];
+const PAY_OPTS = [['cash_on_delivery', '💵 Cash on delivery'], ['instapay_on_delivery', '📲 InstaPay on delivery'],
+                  ['wallet_on_delivery', '👛 Wallet on delivery'], ['prepaid_instapay', '⚡ Pay now by InstaPay']];
 async function renderForm(){
   $('#drawerTitle').textContent = 'almost yours';
   $('#drawerBody').innerHTML = '<div class="loading-card" style="height:320px"></div>'; $('#drawerFoot').innerHTML = '';
@@ -288,15 +288,15 @@ async function renderForm(){
       <fieldset class="ship" id="fShip">
         <legend>how do you want it?</legend>
         <div class="ship-pick">
-          <label${canDeliver ? '' : ' hidden'}><input type="radio" name="ship" value="delivery" ${shipDefault === 'delivery' ? 'checked' : ''}><span>🛵 delivery</span></label>
-          <label><input type="radio" name="ship" value="pickup" ${shipDefault === 'pickup' ? 'checked' : ''}><span>🤝 pickup</span></label>
+          <label${canDeliver ? '' : ' hidden'}><input type="radio" name="ship" value="delivery" ${shipDefault === 'delivery' ? 'checked' : ''}><span>🛵 Delivery</span></label>
+          <label><input type="radio" name="ship" value="pickup" ${shipDefault === 'pickup' ? 'checked' : ''}><span>🤝 Pickup</span></label>
         </div>
         ${canDeliver ? '' : '<p class="muted ship-note">Delivery is paused right now. Pickup only.</p>'}
         <div class="ship-addr" id="shipAddr">
           ${addr.street ? '<p class="addr-saved">✓ using your saved address. change anything below.</p>' : ''}
           <div class="field-row">
             <label class="field" id="fCity"><span>city</span><select name="city" autocomplete="address-level1">
-              ${opt('', 'choose…', addr.city || '')}${opt('cairo', 'Cairo', addr.city)}${opt('giza', 'Giza', addr.city)}</select></label>
+              ${opt('', 'Choose…', addr.city || '')}${opt('cairo', 'Cairo', addr.city)}${opt('giza', 'Giza', addr.city)}</select></label>
             <label class="field" id="fArea"><span>area</span><select name="area"></select></label>
           </div>
           <label class="field" id="fAreaOther" hidden><span>your area</span><input name="areaOther" maxlength="60" placeholder="type your area" value="${esc(addr.areaOther || '')}"></label>
@@ -313,7 +313,7 @@ async function renderForm(){
           <fieldset class="ship pay" id="fPay"><legend>how will you pay?</legend><div class="pay-pick">
             ${PAY_OPTS.map(([v, l]) => `<label><input type="radio" name="pay" value="${v}" ${(addr.pay || 'cash_on_delivery') === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
           </div><p class="muted ship-note" id="payNote"></p></fieldset>` : ''}
-          <label class="check"><input type="checkbox" name="saveAddr" ${addr.street || !store.get('capshit_addr_off', false) ? 'checked' : ''}><span>save this address on this phone for next time</span></label>
+          <label class="check"><input type="checkbox" name="saveAddr" ${addr.street || !store.get('capshit_addr_off', false) ? 'checked' : ''}><span>Save this address on this phone for next time</span></label>
         </div>
         <div class="ship-pickup" id="shipPickup">
           <p class="muted">We'll agree on the place and time when we call you.</p>
@@ -326,8 +326,8 @@ async function renderForm(){
       <p class="msg err" id="formMsg"></p>
     </form>`;
   $('#drawerFoot').innerHTML = `<div id="formTotal"></div>
-    <div style="display:flex;gap:10px;margin-top:14px"><button class="btn small blue" id="backBtn">← cart</button>
-    <button class="btn" id="sendBtn" style="flex:1;justify-content:center">send pre-order</button></div>`;
+    <div style="display:flex;gap:10px;margin-top:14px"><button class="btn small blue" id="backBtn">← Cart</button>
+    <button class="btn" id="sendBtn" style="flex:1;justify-content:center">Send pre-order</button></div>`;
   const f = $('#poForm');
   const formTotal = () => { const t = totals(), n = cartQty(), caps = `${n} cap${n > 1 ? 's' : ''}${t.disc ? ` · −${egp(t.disc)}` : ''}`;
     const del = V2 && f.ship.value === 'delivery', fee = del ? deliveryFee(f.area.value) : 0;
@@ -339,8 +339,8 @@ async function renderForm(){
   // promo code: the one from the cart, or add one here
   const promoUI = () => {
     $('#formPromo').innerHTML = promo
-      ? `<div class="promo-on"><b class="code">${esc(promo.code)}</b><span>${promo.pct ? promo.pct + '% off ✓' : 'attached ✓'}</span><button type="button" class="rm" id="promoDrop">remove</button></div>`
-      : `<div class="promo-row"><input id="formPromoIn" placeholder="HIT-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"><button type="button" class="btn small blue" id="formPromoBtn">apply</button></div><p class="msg" id="formPromoMsg"></p>`;
+      ? `<div class="promo-on"><b class="code">${esc(promo.code)}</b><span>${promo.pct ? promo.pct + '% off ✓' : 'attached ✓'}</span><button type="button" class="rm" id="promoDrop">Remove</button></div>`
+      : `<div class="promo-row"><input id="formPromoIn" placeholder="HIT-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"><button type="button" class="btn small blue" id="formPromoBtn">Apply</button></div><p class="msg" id="formPromoMsg"></p>`;
     if (promo) $('#promoDrop').onclick = () => { promo = null; saveCart(); promoUI(); formTotal() };
     else $('#formPromoBtn').onclick = async () => {
       const code = $('#formPromoIn').value.trim(), m = $('#formPromoMsg'); if (!code) return;
@@ -356,9 +356,9 @@ async function renderForm(){
   // city -> its areas (HQ's areas with their fee, or the built-in list before HQ has them)
   const fillAreas = keep => { const c = f.city.value;
     if (V2){ const zs = D.zones.filter(z => z.governorate === CITY_NAME[c]);
-      f.area.innerHTML = c ? opt('', 'choose…', '') + zs.map(z => opt(String(z.id), z.name + ' · ' + (deliveryFee(z.id) ? egp(deliveryFee(z.id)) : 'free delivery'), keep)).join('') : opt('', 'pick a city first', '') }
+      f.area.innerHTML = c ? opt('', 'Choose…', '') + zs.map(z => opt(String(z.id), z.name + ' · ' + (deliveryFee(z.id) ? egp(deliveryFee(z.id)) : 'free delivery'), keep)).join('') : opt('', 'Pick a city first', '') }
     else { const list = AREAS[c] || [];
-      f.area.innerHTML = c ? opt('', 'choose…', '') + list.map(a => opt(a, a, keep)).join('') + opt('other', 'other (type it)', keep) : opt('', 'pick a city first', '') }
+      f.area.innerHTML = c ? opt('', 'Choose…', '') + list.map(a => opt(a, a, keep)).join('') + opt('other', 'other (type it)', keep) : opt('', 'Pick a city first', '') }
     f.area.disabled = !c; showOther() };
   const showOther = () => { $('#fAreaOther').hidden = V2 || f.area.value !== 'other';
     const z = V2 && zoneById(f.area.value); $('#zoneNote').textContent = z ? `${z.name}: delivery ${deliveryFee(z.id) ? egp(deliveryFee(z.id)) : 'is free'}${z.eta ? ', usually ' + z.eta : ''}.` : 'We deliver in Cairo and Giza only.';
@@ -417,7 +417,7 @@ async function submit(){
     : 'PICKUP' + (val('note') ? ' · ' + val('note') : '');
   const note = where.slice(0, 500);
   const street = [addr.street, 'bldg ' + addr.bldg, addr.floor && 'floor ' + addr.floor, addr.aptNo && 'apt ' + addr.aptNo].filter(Boolean).join(', ');
-  const btn = $('#sendBtn'); btn.disabled = true; btn.textContent = 'sending…'; m.textContent = '';
+  const btn = $('#sendBtn'); btn.disabled = true; btn.textContent = 'Sending…'; m.textContent = '';
   store.set('capshit_me', { name, phone, ig:f.ig.value.trim(), ship });
   if (ship === 'delivery'){ if (f.saveAddr.checked){ store.set('capshit_addr', addr); store.set('capshit_addr_off', false) } else { localStorage.removeItem('capshit_addr'); store.set('capshit_addr_off', true) } }
   try{
@@ -433,7 +433,7 @@ async function submit(){
       promo_reserved:'your code is already on another pre-order, remove it and try again', promo_not_found:'your code is not valid, remove it and try again',
       delivery_off:'delivery is paused right now. pick pickup, or try again later.' };
     const fields = { phone:'that phone number looks off', zone:'pick your area again', address:'add your street and building number', pay:'pick how you\'ll pay' };
-    if (r.status !== 'ok'){ m.textContent = fields[r.field] || errs[r.status] || 'something went wrong, try again'; btn.disabled = false; btn.textContent = 'send pre-order'; return }
+    if (r.status !== 'ok'){ m.textContent = fields[r.field] || errs[r.status] || 'something went wrong, try again'; btn.disabled = false; btn.textContent = 'Send pre-order'; return }
     const mine = store.get('capshit_orders', []); mine.unshift({ ref:r.ref, at:Date.now() }); store.set('capshit_orders', mine.slice(0, 5));
     cart = []; promo = null; saveCart(); renderCart(); step = 'done';
     $('#drawerTitle').textContent = 'locked in';
@@ -441,20 +441,20 @@ async function submit(){
       <p>your pre-order code</p><div class="ref">${esc(r.ref)}</div>
       ${r.grand_total != null ? `<p class="grand">total <b>${egp(r.grand_total)}</b>${r.delivery_fee ? ` <span class="muted">(incl. ${egp(r.delivery_fee)} delivery)</span>` : ''}${r.has_tba ? ' + the xmas cap' : ''}</p>` : ''}
       <p class="muted">Screenshot this. We'll call you on <b>${esc(phone)}</b> to confirm. Nothing to pay yet.</p><br>
-      <a class="btn small blue" href="${esc(C.IG_URL)}" target="_blank" rel="noopener">follow ${esc(C.IG_HANDLE)}</a></div>`;
-    $('#drawerFoot').innerHTML = `<button class="btn" data-close style="width:100%;justify-content:center">back to the site</button>`;
+      <a class="btn small blue" href="${esc(C.IG_URL)}" target="_blank" rel="noopener">Follow ${esc(C.IG_HANDLE)}</a></div>`;
+    $('#drawerFoot').innerHTML = `<button class="btn" data-close style="width:100%;justify-content:center">Back to the site</button>`;
     confetti();
-  }catch(err){ m.textContent = 'connection problem, try again'; btn.disabled = false; btn.textContent = 'send pre-order' }
+  }catch(err){ m.textContent = 'connection problem, try again'; btn.disabled = false; btn.textContent = 'Send pre-order' }
 }
 
 /* drawer / modal open-close */
-function openDrawer(){ if (PHONE.matches) $('#toast').classList.remove('on'); if (step === 'done'){ step = 'cart' } if (step === 'cart') renderCart(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#drawer').inert = false }
-function closeAll(){ if (PHONE.matches) $('#drawer').inert = true; $('#drawer').classList.remove('on'); $('#trackModal').classList.remove('on'); $('#scrim').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); if (step === 'form') { step = 'cart'; renderCart() } }
+function openDrawer(){ if (PHONE.matches) $('#toast').classList.remove('on'); if (step === 'done'){ step = 'cart' } if (step === 'cart') renderCart(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#drawer').inert = false; lockPage(true) }
+function closeAll(){ lockPage(false); if (PHONE.matches) $('#drawer').inert = true; $('#drawer').classList.remove('on'); $('#trackModal').classList.remove('on'); $('#scrim').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); if (step === 'form') { step = 'cart'; renderCart() } }
 $('#cartBtn').onclick = openDrawer;
 document.addEventListener('click', e => { if (e.target.closest('[data-open-cart]')) openDrawer() }); $('#scrim').onclick = closeAll;
 document.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeAll();
   const o = e.target.closest('[data-open="track"]'); if (o){ e.preventDefault(); const last = store.get('capshit_orders', [])[0]; if (last) $('#tRef').value = last.ref;
-    const me = store.get('capshit_me', {}); if (me.phone) $('#tPhone').value = me.phone; $('#trackModal').classList.add('on'); $('#scrim').classList.add('on') } });
+    const me = store.get('capshit_me', {}); if (me.phone) $('#tPhone').value = me.phone; $('#trackModal').classList.add('on'); $('#scrim').classList.add('on'); lockPage(true) } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeAll(); setMenu(false) } });
 // phones: promo codes in caps, and keep the focused field above the keyboard
 document.addEventListener('input', e => { if (PHONE.matches && e.target.id === 'promoIn'){ const i = e.target, at = i.selectionStart; i.value = i.value.toUpperCase(); i.setSelectionRange(at, at) } });
@@ -495,10 +495,10 @@ $('#tGo').onclick = async () => {
       out.innerHTML = (['returned', 'cancelled'].includes(d.status)
           ? `<p class="t-end">${d.status === 'returned' ? 'this one came back to us. DM us and we\'ll sort it out.' : 'cancelled. DM us if that\'s a mistake.'}</p>`
           : bar([['received', placed], ['confirmed', at('confirmed')], ['packing', at('processing')], ['on the way', at('out_for_delivery')], ['delivered', at('delivered')]], reached))
-        + (fails.length ? `<p class="t-fail">${fails.map(x => `<span class="dot"></span>we tried on ${shortDate(x.at)} and couldn't reach you.`).join('<br>')}${d.status === 'failed' ? ' we\'ll try again.' : ''}</p>` : '')
+        + (fails.length ? `<p class="t-fail">${fails.map(x => `<span class="dot"></span>We tried on ${shortDate(x.at)} and couldn't reach you.`).join('<br>')}${d.status === 'failed' ? ' We\'ll try again.' : ''}</p>` : '')
         + (d.status === 'out_for_delivery' ? '<p class="muted">the courier will call you before arriving.</p>' : '');
     }
-    if (r.state === 'fulfilled' && r.items) out.insertAdjacentHTML('beforeend', `<button class="btn small blue" id="rpOpen" type="button" style="margin-top:12px">report a problem</button>`);
+    if (r.state === 'fulfilled' && r.items) out.insertAdjacentHTML('beforeend', `<button class="btn small blue" id="rpOpen" type="button" style="margin-top:12px">Report a problem</button>`);
   }catch(e){ m.className = 'msg err'; m.textContent = 'connection problem, try again' }
 };
 // report a problem with a delivered / picked-up order (PO- code + phone already checked above)
@@ -507,12 +507,12 @@ document.addEventListener('click', async e => {
     const items = tracked.items || [];
     e.target.outerHTML = `<form id="rpForm" class="rp" novalidate>
       <label class="field"><span>what happened?</span><select name="reason">
-        <option value="production_defect">something's wrong with the cap (defect)</option><option value="wrong_item">I got the wrong cap</option>
-        <option value="damaged_in_delivery">it arrived damaged</option><option value="change_of_mind">I changed my mind (unworn)</option></select></label>
+        <option value="production_defect">Something's wrong with the cap (defect)</option><option value="wrong_item">I got the wrong cap</option>
+        <option value="damaged_in_delivery">It arrived damaged</option><option value="change_of_mind">I changed my mind (unworn)</option></select></label>
       ${items.length > 1 ? `<label class="field"><span>which cap?</span><select name="item">${items.map(i => `<option value="${i.item_id}">${esc(i.name)}</option>`).join('')}</select></label>` : ''}
       <label class="field" id="rpDesc"><span>tell us more</span><textarea name="desc" rows="3" maxlength="1000" placeholder="what's wrong, and since when?"></textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn" type="submit" style="width:100%;justify-content:center">send</button><p class="msg" id="rpMsg"></p></form>`;
+      <button class="btn" type="submit" style="width:100%;justify-content:center">Send</button><p class="msg" id="rpMsg"></p></form>`;
     return;
   }
 });
@@ -526,8 +526,8 @@ document.addEventListener('submit', async e => {
     const r = await rpc('return_request_submit', { p_ref:tracked.ref, p_phone:tracked.phone, p_reason:f.reason.value, p_description:desc,
       p_item_id:f.item ? Number(f.item.value) : (items[0] ? items[0].item_id : null), p_qty:1, p_hp:f.website.value });
     if (r.status === 'ok'){
-      f.outerHTML = `<div class="rp-ok"><p>got it. your return code</p><div class="ref">${esc(r.ref)}</div>
-        <p class="muted">send 2–3 photos to <a href="${esc(C.IG_URL)}" target="_blank" rel="noopener">${esc(C.IG_HANDLE)}</a> on instagram<span class="wa-only"> or whatsapp</span> with your <span class="code">RT-</span> code. we'll get back to you.</p></div>`;
+      f.outerHTML = `<div class="rp-ok"><p>Got it. Your return code:</p><div class="ref">${esc(r.ref)}</div>
+        <p class="muted">send 2–3 photos to <a href="${esc(C.IG_URL)}" target="_blank" rel="noopener">${esc(C.IG_HANDLE)}</a> on instagram<span class="wa-only"> or whatsapp</span> with your <span class="code">RT-</span> code. We'll get back to you.</p></div>`;
       return }
     const msgs = { too_late:`sorry, it's been more than ${r.days} days, so this one is outside our return window. DM us anyway.`,
       not_received_yet:'this order hasn\'t been delivered yet. track it above.', too_many:'you sent a few reports today already. DM us on instagram.',
@@ -548,7 +548,7 @@ function renderCap(slug){
   const it = CAT.items.find(i => slugify(i.name) === slug);
   if (!it){
     document.title = "cap not found · cap'S,hit";
-    v.innerHTML = `<div class="wrap cap-missing"><div class="h">no cap here.</div><p class="muted" style="font-size:16px">That cap doesn't exist (or it sold out of existence).</p><br><a class="btn" href="shop">see the lineup →</a></div>`;
+    v.innerHTML = `<div class="wrap cap-missing"><div class="h">No cap here.</div><p class="muted" style="font-size:16px">That cap doesn't exist (or it sold out of existence).</p><br><a class="btn" href="shop">See the lineup →</a></div>`;
     return;
   }
   const soon = it.status === 'coming_soon', photos = photosOf(it), name = esc(it.name);
@@ -579,13 +579,13 @@ function renderCap(slug){
           ? "A limited cap we're keeping under wraps. Reserve one now and you're first in line when it drops; price confirmed at launch."
           : "One size, adjustable strap, zero seriousness. Built for people who'd rather have a good time than behave."))}</p>
         <div class="buy">
-          <button class="btn" data-add="${it.id}" ${closed ? 'disabled' : ''}>${closed ? 'pre-orders closed' : soon ? 'reserve it 🎁' : 'add to cart +'}</button>
-          <button class="btn blue" data-open-cart>view cart</button>
+          <button class="btn" data-add="${it.id}" ${closed ? 'disabled' : ''}>${closed ? 'Pre-orders closed' : soon ? 'Reserve it 🎁' : 'Add to cart +'}</button>
+          <button class="btn blue" data-open-cart>View cart</button>
         </div>
         <ul class="facts">
-          <li><b>fit</b><span>One size, adjustable strap.</span></li>
-          <li><b>pay</b><span><span class="d-only">Nothing online. We call to confirm, you pay on pickup or delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</span><span class="m-only">pay on pickup/delivery · cash, instapay, vodafone cash, orange cash, card</span></span></li>
-          <li><b>codes</b><span>Got a <b class="code" style="font-family:inherit">HIT-</b> code from the game? Add it in the cart.</span></li>
+          <li><b>Fit</b><span>One size, adjustable strap.</span></li>
+          <li><b>Pay</b><span><span class="d-only">Nothing online. We call to confirm, you pay on pickup or delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</span><span class="m-only">Pay on pickup or delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</span></span></li>
+          <li><b>Codes</b><span>Got a <b class="code" style="font-family:inherit">HIT-</b> code from the game? Add it in the cart.</span></li>
         </ul>
       </div>
     </div>
@@ -603,7 +603,7 @@ function setupBuyBar(it, closed, soon){
   const old = $('#buyBar'); if (old) old.remove(); if (buyObs) buyObs.disconnect();
   if (!PHONE.matches || !('IntersectionObserver' in window)) return;
   const bar = document.createElement('div'); bar.id = 'buyBar'; bar.className = 'buybar';
-  bar.innerHTML = `<div class="buybar-price">${priceHTML(it)}</div><button class="btn" data-add="${it.id}" ${closed ? 'disabled' : ''}>${closed ? 'closed' : soon ? 'reserve it 🎁' : 'add to cart +'}</button>`;
+  bar.innerHTML = `<div class="buybar-price">${priceHTML(it)}</div><button class="btn" data-add="${it.id}" ${closed ? 'disabled' : ''}>${closed ? 'Closed' : soon ? 'Reserve it 🎁' : 'Add to cart +'}</button>`;
   document.body.appendChild(bar);
   buyObs = new IntersectionObserver(([e]) => bar.classList.toggle('on', e.intersectionRatio < .98), { threshold:[0, .98] });
   buyObs.observe($('.cap-info .buy'));
@@ -810,4 +810,31 @@ if (PHONE.matches){
 
 if (DEMO) document.body.insertAdjacentHTML('beforeend', '<div class="demo">demo mode · nothing is saved</div>');
 loadCatalog();
+
+/* ---------------- phones: nicer scrolling ---------------- */
+// while the cart or the tracking popup is open, the page behind stays put
+function lockPage(on){ document.documentElement.classList.toggle('lock', !!on && PHONE.matches) }
+// the top bar slides away while you scroll down and comes back as soon as you scroll up
+(() => {
+  const nav = $('nav'); if (!nav) return;
+  let lastY = scrollY, ticking = false, pressing = false;
+  // a finger held on something (e.g. dragging a sticker on the tree) freezes the bar; scrolling releases the press
+  addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') pressing = true }, { passive:true });
+  ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => { pressing = false; lastY = scrollY }, { passive:true }));
+  const update = () => { ticking = false; const y = scrollY, dy = y - lastY;
+    if (pressing){ lastY = y; return }
+    if (!PHONE.matches || y < 140 || menuState || document.documentElement.classList.contains('lock')) nav.classList.remove('nav-hide');
+    else if (dy > 8) nav.classList.add('nav-hide');
+    else if (dy < -8) nav.classList.remove('nav-hide');
+    if (Math.abs(dy) > 8) lastY = y;
+    toTop && toTop.classList.toggle('on', PHONE.matches && y > innerHeight * 2) };
+  // a floating "back to top" button on long pages
+  const toTop = document.createElement('button');
+  toTop.type = 'button'; toTop.className = 'to-top'; toTop.setAttribute('aria-label', 'Back to top'); toTop.textContent = '↑';
+  toTop.onclick = () => scrollTo({ top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  document.body.appendChild(toTop);
+  addEventListener('scroll', () => { if (!ticking){ ticking = true; requestAnimationFrame(update) } }, { passive:true });
+  // jumping to a section (menu links, #faq…) shouldn't leave the bar hidden over the heading
+  addEventListener('hashchange', () => nav.classList.remove('nav-hide'));
+})();
 })();

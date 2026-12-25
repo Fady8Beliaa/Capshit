@@ -13,11 +13,11 @@ window.CAPSHIT_CONFIG = {
     "pre-orders are open",
     "50% off: 800 → 400 EGP",
     "xmas edition dropping soon", "tap the santa hat 🎅",
-    "head's up. standards down.",
+    "Head's up. Standards down.",
     "decorate our tree, post it, tag us",
     "wear your bad influence",
-    "got a HIT- code? use it at checkout",
-    "zero f*cks given. full caps worn.",
+    "Got a HIT- code? Use it at checkout",
+    "Zero f*cks given. Full caps worn.",
   ],
   // Photos for each cap's page (capshit.vercel.app/cap/<name>). Upload the pictures to
   // assets/caps/ on GitHub, then list them under the cap's name, written lowercase with
