@@ -101,3 +101,8 @@ numbers, so no verify run is needed. Safe to re-run.
 Run `26-hq-profile.sql`. It adds three optional profile fields (bio, phone, avatar colour)
 and two functions so each member can edit their own profile in HQ → My profile (tap your
 name). Changes no numbers. Safe to re-run.
+
+## Fix permissions (if the website shows the old checkout / one-line tracking)
+
+Run `27-fix-permissions.sql`. Only grants: gives the website and HQ back their access to the
+delivery, returns and profile functions. The last table should say `true` on every row.

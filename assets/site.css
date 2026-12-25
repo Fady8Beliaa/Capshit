@@ -371,7 +371,7 @@ body.on-cap .hero,body.on-cap .strip,body.on-cap section{display:none}
 /* tracking */
 .modal{max-height:90dvh;overflow-y:auto}
 .t-out{margin-top:6px}
-.t-steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 6px;padding:0;counter-reset:st}
+.t-steps{list-style:none;display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:4px;margin:14px 0 6px;padding:0;counter-reset:st}
 .t-steps li{position:relative;text-align:center;font-size:12px;line-height:1.25;padding-top:30px;color:#777}
 .t-steps li::before{counter-increment:st;content:counter(st);position:absolute;top:0;left:50%;translate:-50% 0;width:24px;height:24px;border:2.5px solid var(--black);border-radius:50%;background:#fff;font:800 12px/19px var(--body);color:var(--black)}
 .t-steps li::after{content:"";position:absolute;top:11px;left:calc(50% + 14px);right:calc(-50% + 14px);height:3px;background:#ddd}
@@ -745,3 +745,5 @@ html:not(.show-wa) .wa-only{display:none!important}
   .grid{gap:10px}
   .card .body{padding:6px 8px 10px}
 }
+/* FAQ questions keep their lowercase voice as written ("I", names and cap'S,hit keep their capitals) */
+.faq summary .q{text-transform:none}
