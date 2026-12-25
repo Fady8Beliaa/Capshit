@@ -145,7 +145,7 @@ function cardHTML(it, best){
 }
 async function loadCatalog(){
   try{ CAT = await rpc('shop_catalog'); }catch(e){ CAT = { items:DEMO_ITEMS, preorders_open:true, promo_pct:0, offline:true } }
-  if (!CAT.preorders_open && $('#statusPill')){ $('#statusPill').innerHTML = '<i class="dot" style="background:#ff8a8a"></i> pre-orders closed for now'; }
+  if (!CAT.preorders_open && $('#statusPill')){ $('#statusPill').textContent = 'Pre-orders closed for now'; }
   const g = $('#grid');
   if (g) g.innerHTML = CAT.items.map(it => cardHTML(it)).join('');
   // home page: the best sellers from config.js (falls back to the first two caps on sale if one is renamed)

@@ -78,8 +78,6 @@ nav{position:sticky;top:0;z-index:30;background:var(--blue);border-bottom:3px so
 .hero p.lead{font-size:clamp(17px,1.8vw,21px);line-height:1.5;max-width:520px;margin:26px 0 30px;color:#dfe9f5}
 .hero .ctas{display:flex;gap:14px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:8px;margin-bottom:20px;background:var(--black);color:var(--yellow);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
-.dot{width:9px;height:9px;border-radius:50%;background:#58e07e;box-shadow:0 0 0 0 rgba(88,224,126,.7);animation:pulse 1.8s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(88,224,126,0)}100%{box-shadow:0 0 0 0 rgba(88,224,126,0)}}
 .stage{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center}
 .stage .disc{position:absolute;inset:6%;border-radius:50%;background:var(--yellow);border:3px solid var(--black);box-shadow:10px 10px 0 var(--black)}
 .stage .mark{position:absolute;width:62%;left:19%;top:13%;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.25));animation:float 6s ease-in-out infinite}
@@ -541,7 +539,7 @@ html:not(.show-wa) .wa-only{display:none!important}
   .hero p.lead{margin:14px 0 18px;font-size:16px;max-width:30ch}
   .hero .ctas{display:grid;grid-template-columns:3fr 2fr;gap:10px}
   .hero .ctas .btn{min-height:50px;justify-content:center;padding:10px 8px;font-size:17px;white-space:nowrap}
-  .stage{max-width:min(272px,70vw);margin-top:2px}
+  .stage{max-width:min(272px,70vw);margin-top:56px}
   .stage .capA{left:0}
   .stage .capB{right:0}
   .stage .st{width:24%}
@@ -710,7 +708,11 @@ html:not(.show-wa) .wa-only{display:none!important}
   .site-foot .foot-top .big{font-size:clamp(48px,16vw,72px);padding:0}
   .foot-tag{font-size:15px;padding-bottom:0}
   .site-foot .foot-grid{grid-template-columns:1fr;gap:0;padding:6px 0 12px}
-  .foot-icon{width:44px;height:44px}
+  /* footer icons: centred in their squares, with room around them */
+  .foot-bottom{align-items:center;text-align:center;gap:14px;padding:18px 0 calc(84px + env(safe-area-inset-bottom))}
+  .foot-social{gap:16px;margin:2px 0}
+  .foot-bottom a.foot-icon{display:grid;place-items:center;width:48px;height:48px;min-height:0;padding:0}
+  .foot-icon svg{width:24px;height:24px;display:block}
   .foot-legal{gap:0 18px}
   .foot-ig-icon{width:44px;height:44px}
   .faq-all{display:inline-flex;align-items:center;min-height:44px}
@@ -775,3 +777,7 @@ nav{transition:transform .25s ease}
   #how, #faq, .site-foot{content-visibility:auto;contain-intrinsic-size:auto 900px}
 }
 @media (prefers-reduced-motion: reduce){ nav, .to-top{transition:none} }
+
+/* hero: the Santa hat (and its tap area) never sits over the buttons */
+.hero .ctas{position:relative;z-index:3}
+@media (max-width:860px) and (min-width:768px){ .stage{margin-top:64px} }
