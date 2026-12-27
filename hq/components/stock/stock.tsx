@@ -115,7 +115,7 @@ export function Stock() {
                       const h = held.get(c.id)!, r = h.reduce((a, o) => a + o.qty, 0);
                       return (
                         <div className="mt-1 font-body text-xs font-bold text-light" data-held={r}>
-                          🛵 {r} reserved · {Math.max(0, (x?.left ?? 0) - r)} free
+                          🛵 {r} reserved online · {Math.max(0, (x?.left ?? 0) - r)} free
                           <div className="mt-0.5 flex flex-wrap justify-end gap-1">
                             {h.map((o) => <Link key={o.id + "-" + o.ref} href={`/delivery?card=${o.id}`} className="rounded-md bg-panel-2 px-1.5 py-0.5 font-head text-[11px] text-yellow hover:underline" title={`${o.qty} for ${o.ref} (${o.status.replace(/_/g, " ")})`}>{o.ref}{o.qty > 1 ? ` ×${o.qty}` : ""}</Link>)}
                           </div>

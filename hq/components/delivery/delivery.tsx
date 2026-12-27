@@ -242,7 +242,7 @@ export function DCard({ d, onOpen, hi = false }: { d: Delivery; onOpen: () => vo
         {DONE.includes(d.status) && <Badge color={STATUS[d.status].color}>{STATUS[d.status].label}</Badge>}
         {d.status === "delivered" && (/courier/i.test(d.collected_method ?? "") && !d.settlement_id
           ? <Badge color="#FCFC62">Cash with courier</Badge>
-          : <Badge color="#86D97A">{d.payment_timing === "prepaid" ? "Paid" : "Money in"}</Badge>)}
+          : <Badge color="#86D97A">{d.payment_timing === "prepaid" ? "Paid" : "Money in"}{d.collected_method && !/courier/i.test(d.collected_method) ? ` · ${d.collected_method}` : ""}</Badge>)}
         <span className="ml-auto font-head text-yellow">{egp(d.payment_timing === "prepaid" ? 0 : d.to_collect)}</span>
       </div>
       <div className="mt-1.5 font-extrabold">{d.customer_name}</div>
