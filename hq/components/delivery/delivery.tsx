@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Minus, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -66,12 +66,22 @@ export function Toast({ text }: { text: string }) {
   return text ? <div role="status" className="fixed left-1/2 top-20 z-[60] -translate-x-1/2 -rotate-1 rounded-xl border-2 border-ink bg-yellow px-4 py-2.5 font-extrabold text-ink shadow-[4px_4px_0_#000]">{text}</div> : null;
 }
 
-export function DeliveryAdmin({ focusId, initialTab }: { focusId: number | null; initialTab: Tab }) {
+export function DeliveryAdmin({ focusId, initialTab, cardId = null }: { focusId: number | null; initialTab: Tab; cardId?: number | null }) {
   const { rows, refs, error, missing, load } = useDeliveries();
   const [tab, setTab] = useState<Tab>(initialTab);
   const [done, setDone] = useState(false);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<number | null>(focusId);
+  // coming from Online orders → Confirmed: show the new card in its column, highlighted for a few seconds
+  const [hi, setHi] = useState<number | null>(cardId);
+  const scrolled = useRef(false);
+  useEffect(() => {
+    if (!cardId || scrolled.current || !rows?.some((d) => d.id === cardId)) return;
+    scrolled.current = true;
+    requestAnimationFrame(() => document.querySelector(`[data-did="${cardId}"]`)?.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" }));
+    const t = setTimeout(() => setHi(null), 4000);
+    return () => clearTimeout(t);
+  }, [cardId, rows]);
   const [creating, setCreating] = useState(false);
   const [toast, setToast] = useState("");
   const [dash, setDash] = useState<Dash | null>(null);
@@ -118,7 +128,7 @@ export function DeliveryAdmin({ focusId, initialTab }: { focusId: number | null;
         </div>
         {done ? (
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.filter((d) => DONE.includes(d.status)).map((d) => <DCard key={d.id} d={d} onOpen={() => setOpen(d.id)} />)}
+            {shown.filter((d) => DONE.includes(d.status)).map((d) => <DCard key={d.id} d={d} hi={hi === d.id} onOpen={() => setOpen(d.id)} />)}
             {!shown.some((d) => DONE.includes(d.status)) && <p className="text-muted">Nothing done yet.</p>}
           </div>
         ) : (
@@ -129,7 +139,7 @@ export function DeliveryAdmin({ focusId, initialTab }: { focusId: number | null;
                 <div key={s} className="w-[82vw] max-w-[320px] shrink-0 lg:w-auto lg:max-w-none" data-col={s}>
                   <div className="mb-2 flex items-center gap-2 px-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS[s].color }} /><span className="font-extrabold">{STATUS[s].label}</span><span className="text-muted">{col.length}</span></div>
                   <div className="space-y-2">
-                    {col.map((d) => <DCard key={d.id} d={d} onOpen={() => setOpen(d.id)} />)}
+                    {col.map((d) => <DCard key={d.id} d={d} hi={hi === d.id} onOpen={() => setOpen(d.id)} />)}
                     {!col.length && <p className="rounded-2xl border-2 border-dashed border-line p-4 text-center text-sm text-muted">Empty</p>}
                   </div>
                 </div>
@@ -150,10 +160,11 @@ export function DeliveryAdmin({ focusId, initialTab }: { focusId: number | null;
   );
 }
 
-export function DCard({ d, onOpen }: { d: Delivery; onOpen: () => void }) {
+export function DCard({ d, onOpen, hi = false }: { d: Delivery; onOpen: () => void; hi?: boolean }) {
   const caps = (d.lines ?? []).reduce((a, l) => a + l.qty, 0);
   return (
-    <button onClick={onOpen} data-ref={d.ref} className={cn("block w-full rounded-2xl border-2 bg-panel p-3 text-left hover:border-light", d.status === "failed" ? "border-bad" : "border-line")}>
+    <button onClick={onOpen} data-ref={d.ref} data-did={d.id} aria-current={hi || undefined}
+      className={cn("block w-full rounded-2xl border-2 bg-panel p-3 text-left transition-shadow hover:border-light", hi ? "border-yellow shadow-[0_0_0_4px_rgba(252,252,98,.35)]" : d.status === "failed" ? "border-bad" : "border-line")}>
       <div className="flex items-center gap-2">
         <span className="rounded-lg bg-yellow px-2 py-0.5 font-head text-sm text-ink">{d.ref}</span>
         {d.status === "failed" && <Badge color="#FF6B6B">failed{d.attempts > 1 ? ` ×${d.attempts - (d.status === "failed" ? 0 : 1)}` : ""}</Badge>}
