@@ -265,8 +265,6 @@ function deliveryFee(zoneId){
   if (DLV.free_over_qty > 0 && cartQty() >= DLV.free_over_qty) return 0;
   if (DLV.fee_mode === 'flat') return DLV.flat_fee || 0;
   const z = zoneById(zoneId); return z ? z.fee : (DLV.flat_fee || 0) }
-const PAY_OPTS = [['cash_on_delivery', '💵 Cash on delivery'], ['instapay_on_delivery', '📲 InstaPay on delivery'],
-                  ['wallet_on_delivery', '👛 Wallet on delivery'], ['prepaid_instapay', '⚡ Pay now by InstaPay']];
 async function renderForm(){
   $('#drawerTitle').textContent = 'almost yours';
   $('#drawerBody').innerHTML = '<div class="loading-card" style="height:320px"></div>'; $('#drawerFoot').innerHTML = '';
@@ -306,9 +304,7 @@ async function renderForm(){
           <label class="field"><span>extra description (optional)</span><textarea name="extra" rows="2" maxlength="160" placeholder="e.g. next to the pharmacy, blue gate">${esc(addr.extra || '')}</textarea></label>
           ${V2 ? `<label class="field" id="fMaps"><span>google maps link (optional)</span><input name="maps" type="url" inputmode="url" maxlength="500" placeholder="https://maps.app.goo.gl/…" value="${esc(addr.maps || '')}"></label>
           <label class="field"><span>best time to deliver (optional)</span><input name="slot" maxlength="60" placeholder="e.g. after 6pm, weekends" value="${esc(addr.slot || '')}"></label>
-          <fieldset class="ship pay" id="fPay"><legend>how will you pay?</legend><div class="pay-pick">
-            ${PAY_OPTS.map(([v, l]) => `<label><input type="radio" name="pay" value="${v}" ${(addr.pay || 'cash_on_delivery') === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
-          </div><p class="muted ship-note" id="payNote"></p></fieldset>` : ''}
+          <div class="pay-cod" id="fPay"><b>💵 Cash on delivery</b><p class="muted ship-note">You pay when the courier arrives. Cash, InstaPay or a mobile wallet (Vodafone Cash, Orange Cash, Etisalat Cash) are all fine at the door.</p></div>` : ''}
           <label class="check"><input type="checkbox" name="saveAddr" ${addr.street || !store.get('capshit_addr_off', false) ? 'checked' : ''}><span>Save this address on this phone for next time</span></label>
         </div>
       </fieldset>
@@ -357,9 +353,6 @@ async function renderForm(){
     formTotal() };
   f.city.addEventListener('change', () => fillAreas('')); f.area.addEventListener('change', showOther);
   fillAreas(V2 ? (addr.zone || '') : (addr.area || ''));
-  const payNote = () => { if (!V2) return; const p = f.pay.value;
-    $('#payNote').textContent = p === 'prepaid_instapay' ? "we'll send you the instapay details when we call to confirm." : p === 'wallet_on_delivery' ? 'vodafone cash, orange cash or etisalat cash, paid when the courier arrives.' : 'paid when the courier arrives.' };
-  if (V2){ $$('#poForm [name=pay]').forEach(r => r.addEventListener('change', payNote)); payNote() }
   const showShip = () => { $('#shipAddr').hidden = false; formTotal() };
   $$('#poForm [name=ship]').forEach(r => r.addEventListener('change', showShip)); showShip();
   // the send button waits for the consent tick
@@ -393,7 +386,7 @@ async function submit(){
   if (!f.consent.checked){ $('#fConsent').classList.add('bad'); m.textContent = 'Tick the box to agree to the Terms & Conditions and the Privacy Policy.'; return }
   const V2 = !!DLV, ship = f.ship.value, val = k => f[k] ? f[k].value.trim().replace(/\s+/g, ' ') : '';
   const addr = { city:f.city.value, area:f.area.value, areaOther:val('areaOther'), street:val('street'), bldg:val('bldg'), floor:val('floor'), aptNo:val('aptNo'), extra:val('extra') };
-  if (V2){ Object.assign(addr, { zone:f.area.value, area:(zoneById(f.area.value) || {}).name || '', maps:val('maps'), slot:val('slot'), pay:f.pay ? f.pay.value : 'cash_on_delivery' }) }
+  if (V2){ Object.assign(addr, { zone:f.area.value, area:(zoneById(f.area.value) || {}).name || '', maps:val('maps'), slot:val('slot'), pay:'cash_on_delivery' }) }
   if (ship === 'delivery'){
     const miss = { fCity:!addr.city, fArea:!addr.area, fAreaOther:!V2 && addr.area === 'other' && addr.areaOther.length < 2, fStreet:addr.street.length < 3, fBldg:!addr.bldg };
     if (V2) miss.fMaps = !!addr.maps && !/^https:\/\/\S+$/i.test(addr.maps);
