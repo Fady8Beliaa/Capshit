@@ -126,7 +126,7 @@ Both change no numbers and are safe to re-run.
 
 Both change no data and no numbers.
 
-## Pickup has no delivery fee (run after 24)
+## No pickup (run after 24)
 
-`32-hq-pickup-no-fee.sql`: pickup runs never carry the delivery fee. Sets it to 0 on open pickup
-runs; the last table lists any delivered pickup run that already booked a fee (empty = all good).
+`32-hq-no-pickup.sql`: pickup isn't offered any more. Hides the Pickup method, sets the fee to 0 on
+any pickup run that is still open, and lists any delivered pickup run that booked a fee (empty = all good).

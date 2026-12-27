@@ -1,5 +1,8 @@
 -- =====================================================================
--- cap'S,hit HQ: 32 PICKUP HAS NO DELIVERY FEE  (run after 24; safe any time)
+-- cap'S,hit HQ: 32 NO PICKUP  (run after 24; safe any time)
+--
+-- Pickup isn't offered any more: every order is delivered. This script hides
+-- the Pickup method in HQ (archived, so old runs keep their history).
 --
 -- The flat delivery fee (80 EGP) was being added to pickup runs too. On a
 -- delivered pickup run that would book 80 EGP of delivery income that never
@@ -27,6 +30,9 @@ drop trigger if exists hq_pickup_no_fee on public.deliveries;
 create trigger hq_pickup_no_fee before insert or update of method_id, fee_charged on public.deliveries
   for each row execute function public.hq_pickup_no_fee();
 revoke all on function public.hq_pickup_no_fee() from public, anon;
+
+-- pickup is no longer offered: hide the method (old runs keep it in their history)
+update public.delivery_methods set archived_at = now() where kind = 'pickup' and archived_at is null;
 
 -- open pickup runs: drop the fee (nothing booked yet)
 update public.deliveries d set fee_charged = 0

@@ -31,8 +31,7 @@ export function DeliverSheet({ po, onClose, onDone }: { po: PO; onClose: () => v
       if (notInstalled(e)) return setError("Run 24-hq-delivery.sql in Supabase first.");
       if (data?.status !== "ok") return setError("Admins only.");
       const r = data as Refs; setRefs(r);
-      const want = po.fulfillment === "delivery" || po.address ? "in_house" : "pickup";
-      setMethod(String(r.methods.find((m) => !m.archived && m.kind === want)?.id ?? r.methods.find((m) => !m.archived && m.kind === "in_house")?.id ?? r.methods.find((m) => !m.archived)?.id ?? ""));
+      setMethod(String(r.methods.find((m) => !m.archived && m.kind === "in_house")?.id ?? r.methods.find((m) => !m.archived && m.kind !== "pickup")?.id ?? ""));
       if (po.pay_preference === "prepaid_instapay") setPayId(String(r.pay_methods.find((p) => /instapay/i.test(p.name))?.id ?? ""));
     });
   }, [po.pay_preference, po.fulfillment, po.address]);
@@ -82,7 +81,7 @@ export function DeliverSheet({ po, onClose, onDone }: { po: PO; onClose: () => v
       </div>
       {refs && (<>
         <Label>Method</Label>
-        <Chips size="sm" options={refs.methods.filter((m) => !m.archived).map((m) => ({ value: String(m.id), label: m.name }))} value={method} onChange={(v) => v && setMethod(v as string)} />
+        <Chips size="sm" options={refs.methods.filter((m) => !m.archived && m.kind !== "pickup").map((m) => ({ value: String(m.id), label: m.name }))} value={method} onChange={(v) => v && setMethod(v as string)} />
         {needAddress && !pickup && (<>
           {po.note && <p className="mt-3 rounded-lg border-l-4 border-yellow bg-panel-2 px-3 py-1.5 text-sm">{po.note}</p>}
           <div className="grid grid-cols-[auto_1fr] gap-2">

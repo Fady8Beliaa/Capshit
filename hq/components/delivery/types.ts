@@ -78,9 +78,8 @@ export function confirmedMessage(d: Delivery): string {
   const pay = d.payment_timing === "prepaid"
     ? `• Total: ${money(total)} EGP. Already paid${d.pay_method ? ` by ${d.pay_method}` : ""}, no funny business.`
     : `• Total: ${money(total)} EGP. Cash on delivery, no funny business.`;
-  const pickup = d.method_kind === "pickup" || !d.address;
-  const where = pickup
-    ? `You're picking it up:\n📍 We'll send you the place and time.`
+  const where = !d.address
+    ? `We're sending it to:\n📍 We'll confirm your address on the phone.`
     : `We're sending it to:\n📍 ${[[d.address, d.landmark ? `(${d.landmark})` : ""].filter(Boolean).join(" "), d.zone, d.governorate].filter(Boolean).join(", ")}`;
   return `Hey ${first} 👀
 
@@ -89,12 +88,12 @@ It's cap'S,hit. Your order is confirmed, and your bad influence is officially on
 Order #${d.ref}:
 
 ${caps}
-• ${pickup ? "Pickup" : "Delivery"}: ${fee === 0 ? "Free" : `${money(fee)} EGP`}
+• Delivery: ${fee === 0 ? "Free" : `${money(fee)} EGP`}
 ${pay}
 
 ${where}
 
-${pickup ? "Keep your phone close; we'll message you." : "Keep your phone close: the courier will call before he gets to you."}
+Keep your phone close: the courier will call before he gets to you.
 Something wrong? Tell us now, before your cap ends up on a stranger's head.
 
 Don't leave your bad influence hanging!`;
