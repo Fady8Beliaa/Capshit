@@ -84,9 +84,9 @@ export function confirmedMessage(d: Delivery): string {
     : `we're sending it to:\n📍 ${[[d.address, d.landmark ? `(${d.landmark})` : ""].filter(Boolean).join(" "), d.zone, d.governorate].filter(Boolean).join(", ")}`;
   return `hey ${first} 👀
 
-it's cap'S,hit. your bad influence is officially on its way. 🧢
+it's cap'S,hit. your order is confirmed and your bad influence is officially on its way. 🧢
 
-we got your order #${d.ref}:
+order #${d.ref}:
 
 ${caps}
 • delivery: ${pickup || fee === 0 ? "free" : `${money(fee)} EGP`}
@@ -94,8 +94,8 @@ ${pay}
 
 ${where}
 
-all good? reply "CONFIRM" and we'll send it out.
-something wrong? fix it now, before your cap ends up on a stranger's head.
+${pickup ? "keep your phone close, we'll message you." : "keep your phone close: the courier will call before he gets to you."}
+something wrong? tell us now, before your cap ends up on a stranger's head.
 
 don't leave your bad influence hanging`;
 }
