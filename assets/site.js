@@ -39,7 +39,7 @@ async function rpc(fn, body = {}){
   const headers = { 'Content-Type':'application/json', apikey:C.SUPABASE_ANON_KEY };
   if (!C.SUPABASE_ANON_KEY.startsWith('sb_')) headers.Authorization = 'Bearer ' + C.SUPABASE_ANON_KEY;
   const r = await fetch(C.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method:'POST', headers, body:JSON.stringify(body) });
-  if (!r.ok) throw new Error('rpc ' + r.status);
+  if (!r.ok){ let m = 'rpc ' + r.status; try{ m = (await r.json()).message || m }catch(e){} throw new Error(m) }
   return r.json();
 }
 const DEMO_ITEMS = [
@@ -145,6 +145,7 @@ function cardHTML(it, best){
 }
 async function loadCatalog(){
   try{ CAT = await rpc('shop_catalog'); }catch(e){ CAT = { items:DEMO_ITEMS, preorders_open:true, promo_pct:0, offline:true } }
+  if (!DEMO && !CAT.offline){ try{ const st = await rpc('shop_stock'); if (st && st.status === 'ok') FREE = new Map(st.items.map(x => [x.item_id, x.free])) }catch(e){} }
   if (!CAT.preorders_open && $('#statusPill')){ $('#statusPill').textContent = 'Orders are closed for now'; }
   const g = $('#grid');
   if (g) g.innerHTML = CAT.items.map(it => cardHTML(it)).join('');
@@ -159,6 +160,7 @@ async function loadCatalog(){
   if (CAT.xmas_drop_date && $('#countdown')) startCountdown(CAT.xmas_drop_date);
   renderCart();
   if ($('#capView') && capSlug()) renderCap(capSlug());
+  markSoldOut();
   // a cap renamed or removed in HQ: its spot on the group photo stops linking
   $$('#gangHot a').forEach(a => { a.hidden = !CAT.items.some(i => capHref(i) === a.getAttribute('href')) });
 }
@@ -181,8 +183,17 @@ let step = 'cart';
 const MAX_QTY = 20;
 function saveCart(){ store.set('capshit_cart', cart); store.set('capshit_promo', promo) }
 function cartQty(){ return cart.reduce((a, l) => a + l.qty, 0) }
+// free caps per cap from HQ (null = unknown, so nothing is limited)
+let FREE = null;
+const freeOf = id => (FREE && FREE.has(id) ? FREE.get(id) : Infinity);
+const inCart = id => (cart.find(l => l.id === id)?.qty || 0);
+function markSoldOut(){
+  if (!FREE) return;
+  document.querySelectorAll('[data-add]').forEach(b => { const id = +b.dataset.add; if (FREE.has(id) && FREE.get(id) <= 0){ b.disabled = true; b.textContent = 'Sold out'; b.classList.add('sold-out') } });
+}
 function add(id){
-  if (!CAT.preorders_open){ toast('orders are closed right now'); return }
+  if (!CAT.preorders_open){ toast('Orders are closed right now.'); return }
+  if (inCart(id) >= freeOf(id)){ const n = freeOf(id); toast(n <= 0 ? `Sorry, ${itemById(id)?.name || 'this cap'} is sold out.` : `Only ${n} ${itemById(id)?.name || 'caps'} left.`); return }
   if (cartQty() >= MAX_QTY){ toast('max ' + MAX_QTY + ' caps per order'); return }
   const l = cart.find(x => x.id === id); l ? l.qty++ : cart.push({ id, qty:1 });
   saveCart(); renderCart(); const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
@@ -226,7 +237,8 @@ function renderCart(){
 }
 $('#drawerBody').addEventListener('click', async e => {
   const t = e.target;
-  if (t.dataset.inc){ if (cartQty() >= MAX_QTY) return toast('max ' + MAX_QTY + ' caps'); cart.find(l => l.id == t.dataset.inc).qty++; }
+  if (t.dataset.inc){ if (cartQty() >= MAX_QTY) return toast('Max ' + MAX_QTY + ' caps per order.');
+    if (inCart(+t.dataset.inc) >= freeOf(+t.dataset.inc)) return toast(`Only ${freeOf(+t.dataset.inc)} ${itemById(+t.dataset.inc)?.name || 'caps'} left.`); cart.find(l => l.id == t.dataset.inc).qty++; }
   else if (t.dataset.dec){ const l = cart.find(l => l.id == t.dataset.dec); l.qty--; if (!l.qty) cart = cart.filter(x => x !== l); }
   else if (t.dataset.rm){ cart = cart.filter(l => l.id != t.dataset.rm); }
   else if (t.id === 'promoBtn'){
@@ -318,10 +330,10 @@ async function renderForm(){
     <button class="btn" id="sendBtn" style="flex:1;justify-content:center">Place order</button></div>`;
   const f = $('#poForm');
   const formTotal = () => { const t = totals(), n = cartQty(), caps = `${n} cap${n > 1 ? 's' : ''}${t.disc ? ` · −${egp(t.disc)}` : ''}`;
-    const del = V2 && f.ship.value === 'delivery', fee = del ? deliveryFee(f.area.value) : 0;
+    const del = V2 && f.ship.value === 'delivery', fee = del && !promo ? deliveryFee(f.area.value) : 0;   // a promo code means free delivery
     $('#formTotal').innerHTML = del
       ? `<div class="sum"><span>${caps}</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>
-         <div class="sum"><span>delivery${f.area.value ? '' : ' (pick your area)'}</span><span>${fee ? egp(fee) : 'free'}</span></div>
+         <div class="sum"><span>delivery${f.area.value ? '' : ' (pick your area)'}</span><span>${fee ? egp(fee) : promo ? 'Free with your code 🎉' : 'Free'}</span></div>
          <div class="sum total"><span>total</span><span>${egp(t.total + fee)}${t.tba ? ' +' : ''}</span></div>`
       : `<div class="sum total"><span>${caps}</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>` };
   // promo code: the one from the cart, or add one here
@@ -429,7 +441,11 @@ async function submit(){
       <a class="btn small blue" href="${esc(C.IG_URL)}" target="_blank" rel="noopener">Follow ${esc(C.IG_HANDLE)}</a></div>`;
     $('#drawerFoot').innerHTML = `<button class="btn" data-close style="width:100%;justify-content:center">Back to the site</button>`;
     confetti();
-  }catch(err){ m.textContent = 'connection problem, try again'; btn.disabled = false; btn.textContent = 'Place order' }
+  }catch(err){
+    const so = /sold_out: (.+) \((\d+) left\)/.exec(err.message || '');
+    m.textContent = so ? (+so[2] ? `Only ${so[2]} ${so[1]} left. Lower the number in your cart and try again.` : `Sorry, ${so[1]} just sold out. Remove it from your cart and try again.`) : 'Connection problem. Try again.';
+    if (so) loadCatalog();
+    btn.disabled = false; btn.textContent = 'Place order' }
 }
 
 /* drawer / modal open-close */
@@ -527,7 +543,8 @@ const HOME_TITLE = document.title;
 let homeY = 0;
 const capSlug = () => { const m = location.pathname.match(/^\/cap\/([^/]+)\/?$/); return m ? decodeURIComponent(m[1]).toLowerCase() : null };
 const priceHTML = it => it.price == null ? 'TBA' : (it.compare_at_price ? `<s class="was">${it.compare_at_price}</s> ` : '') + `${it.price} <small>EGP</small>`;
-function renderCap(slug){
+function renderCap(slug){ renderCapPage(slug); markSoldOut() }
+function renderCapPage(slug){
   const v = $('#capView');
   if (!CAT.items.length){ v.innerHTML = `<div class="wrap"><div class="loading-card" style="height:520px"></div></div>`; return }
   const it = CAT.items.find(i => slugify(i.name) === slug);

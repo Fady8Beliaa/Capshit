@@ -130,3 +130,9 @@ Both change no data and no numbers.
 
 `32-hq-no-pickup.sql`: pickup isn't offered any more. Hides the Pickup method, sets the fee to 0 on
 any pickup run that is still open, and lists any delivered pickup run that booked a fee (empty = all good).
+
+## Sold out + free delivery with a promo code (run after 24)
+
+`33-hq-stock-and-promo.sql`: the website can't take an order for more caps than are free (stock
+left − reserved − waiting orders), sold-out caps show "Sold out", and an order with a promo code gets
+free delivery. Last row: "sold out guard on" and how many caps are sold out right now.
