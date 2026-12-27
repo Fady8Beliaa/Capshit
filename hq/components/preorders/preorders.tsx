@@ -65,7 +65,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
     const riders = method?.kind === "in_house" ? refs.couriers.filter((c) => c.active !== false && (c.method_id == null || c.method_id === method.id)) : [];
     setBusyId(p.id);
     const { data: r, error: e } = await createClient().rpc("hq_delivery_from_preorder", {
-      p_preorder_id: p.id, p_method_id: method?.id ?? null, p_courier_id: riders.length === 1 ? riders[0].id : null, p_scheduled_for: cairoToday(), p_fee: null,
+      p_preorder_id: p.id, p_method_id: method?.id ?? null, p_courier_id: riders.length === 1 ? riders[0].id : null, p_scheduled_for: cairoToday(), p_fee: method?.kind === "pickup" ? 0 : null,
       p_payment_timing: prepaid ? "prepaid" : "cod", p_pay_method_id: prepaid?.id ?? null, p_lines: null, p_note: null, p_zone_id: null, p_address: null,
     });
     setBusyId(null);

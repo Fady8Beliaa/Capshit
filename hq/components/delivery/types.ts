@@ -89,7 +89,7 @@ It's cap'S,hit. Your order is confirmed, and your bad influence is officially on
 Order #${d.ref}:
 
 ${caps}
-• Delivery: ${pickup || fee === 0 ? "Free" : `${money(fee)} EGP`}
+• ${pickup ? "Pickup" : "Delivery"}: ${fee === 0 ? "Free" : `${money(fee)} EGP`}
 ${pay}
 
 ${where}

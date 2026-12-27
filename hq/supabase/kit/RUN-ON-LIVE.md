@@ -125,3 +125,8 @@ Both change no numbers and are safe to re-run.
    Returns), and admins can mark the cash as already handed over. Last row: "delivery numbers locked".
 
 Both change no data and no numbers.
+
+## Pickup has no delivery fee (run after 24)
+
+`32-hq-pickup-no-fee.sql`: pickup runs never carry the delivery fee. Sets it to 0 on open pickup
+runs; the last table lists any delivered pickup run that already booked a fee (empty = all good).

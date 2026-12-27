@@ -41,8 +41,10 @@ export function DeliverSheet({ po, onClose, onDone }: { po: PO; onClose: () => v
   const pickup = refs?.methods.find((m) => String(m.id) === method)?.kind === "pickup";
   const zones = useMemo(() => (refs?.zones ?? []).filter((z) => !z.archived && z.governorate === gov), [refs, gov]);
   const flat = refs?.settings?.delivery_fee_mode === "flat" ? Number(refs.settings.delivery_flat_fee) : null;
-  const suggested = refs?.settings?.delivery_fee_mode === "free" ? 0 : flat ?? (refs?.zones.find((z) => String(z.id) === zone)?.fee ?? 0);
-  const feeNum = fee === "" ? suggested : Number(fee) || 0;
+  const isPickup = refs?.methods.find((m) => String(m.id) === method)?.kind === "pickup";
+  const suggested = isPickup || refs?.settings?.delivery_fee_mode === "free" ? 0 : flat ?? (refs?.zones.find((z) => String(z.id) === zone)?.fee ?? 0);
+  // pickup: no fee unless one is typed in on purpose (the website order's delivery fee doesn't apply)
+  const feeNum = isPickup && (fee === "" || fee === String(po.delivery_fee ?? "")) ? 0 : fee === "" ? suggested : Number(fee) || 0;
   const caps = po.lines.reduce((a, l) => a + l.qty * (Number(prices[l.item_id]) || 0), 0);
 
   async function save() {
