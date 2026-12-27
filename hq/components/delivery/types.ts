@@ -56,13 +56,13 @@ export const mapsLink = (d: Pick<Delivery, "maps_url" | "address" | "zone" | "go
 
 /** Pre-written WhatsApp messages (lowercase voice). */
 export function waMessage(kind: "confirmed" | "out_for_delivery" | "failed" | "delivered", d: Delivery, site: string): string {
-  const name = d.customer_name.split(" ")[0].toLowerCase();
+  const name = d.customer_name.trim().split(/\s+/)[0] || d.customer_name;
   const total = Math.round(d.to_collect);
   switch (kind) {
     case "confirmed": return confirmedMessage(d);
-    case "out_for_delivery": return `${name}, your caps are out for delivery today 🛵 the courier will call you. total to pay: ${d.payment_timing === "prepaid" ? 0 : total} EGP.`;
-    case "failed": return `we tried to deliver ${d.ref} but couldn't reach you. when's a good time to try again?`;
-    case "delivered": return `delivered ✅ wear it badly. any problem with your cap? report it here: ${(site || "https://capshit.vercel.app").replace(/\/$/, "")}/track`;
+    case "out_for_delivery": return `Hey ${name}, your caps are out for delivery today. 🛵 The courier will call you before he arrives.${d.payment_timing === "prepaid" ? " It's already paid, so there's nothing to pay." : ` Total to pay: ${total} EGP.`}`;
+    case "failed": return `Hey ${name}, we tried to deliver your order #${d.ref}, but we couldn't reach you. When's a good time to try again?`;
+    case "delivered": return `Delivered! ✅ Wear it badly. Any problem with your cap? Report it here: ${(site || "https://capshit.vercel.app").replace(/\/$/, "")}/track`;
   }
 }
 
@@ -74,30 +74,30 @@ export function confirmedMessage(d: Delivery): string {
   const capsTotal = lines.reduce((a, l) => a + l.qty * l.price, 0);
   const fee = Number(d.fee_charged) || 0;
   const total = capsTotal + fee;
-  const caps = lines.length ? lines.map((l) => `• ${l.qty > 1 ? `${l.qty}× ` : ""}${l.item}: ${money(l.qty * l.price)} EGP`).join("\n") : `• your caps: ${money(capsTotal)} EGP`;
+  const caps = lines.length ? lines.map((l) => `• ${l.qty > 1 ? `${l.qty}× ` : ""}${l.item}: ${money(l.qty * l.price)} EGP`).join("\n") : `• Your caps: ${money(capsTotal)} EGP`;
   const pay = d.payment_timing === "prepaid"
-    ? `• total: ${money(total)} EGP. already paid${d.pay_method ? ` by ${d.pay_method}` : ""}, no funny business.`
-    : `• total: ${money(total)} EGP. cash on delivery, no funny business.`;
+    ? `• Total: ${money(total)} EGP. Already paid${d.pay_method ? ` by ${d.pay_method}` : ""}, no funny business.`
+    : `• Total: ${money(total)} EGP. Cash on delivery, no funny business.`;
   const pickup = d.method_kind === "pickup" || !d.address;
   const where = pickup
-    ? `you're picking it up:\n📍 we'll send you the place and time.`
-    : `we're sending it to:\n📍 ${[[d.address, d.landmark ? `(${d.landmark})` : ""].filter(Boolean).join(" "), d.zone, d.governorate].filter(Boolean).join(", ")}`;
-  return `hey ${first} 👀
+    ? `You're picking it up:\n📍 We'll send you the place and time.`
+    : `We're sending it to:\n📍 ${[[d.address, d.landmark ? `(${d.landmark})` : ""].filter(Boolean).join(" "), d.zone, d.governorate].filter(Boolean).join(", ")}`;
+  return `Hey ${first} 👀
 
-it's cap'S,hit. your order is confirmed and your bad influence is officially on its way. 🧢
+It's cap'S,hit. Your order is confirmed, and your bad influence is officially on its way. 🧢
 
-order #${d.ref}:
+Order #${d.ref}:
 
 ${caps}
-• delivery: ${pickup || fee === 0 ? "free" : `${money(fee)} EGP`}
+• Delivery: ${pickup || fee === 0 ? "Free" : `${money(fee)} EGP`}
 ${pay}
 
 ${where}
 
-${pickup ? "keep your phone close, we'll message you." : "keep your phone close: the courier will call before he gets to you."}
-something wrong? tell us now, before your cap ends up on a stranger's head.
+${pickup ? "Keep your phone close; we'll message you." : "Keep your phone close: the courier will call before he gets to you."}
+Something wrong? Tell us now, before your cap ends up on a stranger's head.
 
-don't leave your bad influence hanging`;
+Don't leave your bad influence hanging!`;
 }
 
 /** Turns an RPC answer into a sentence. */

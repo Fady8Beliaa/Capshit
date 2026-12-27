@@ -115,7 +115,7 @@ export function Money() {
           <p className="mb-3 font-extrabold text-light">{E.filter((x) => !x.voided_at).length} expenses · {egp(sum(E))} EGP</p>
           <div className="space-y-2">
             {E.map((x) => row(x.id, !!x.voided_at,
-              <>{nameOf(R.categories, x.category_id)}{x.restock_id && <Badge color="#23427D" className="ml-2">from restock</Badge>}{(tagMap.get(x.id) ?? []).map((t) => <Badge key={t} color={R.tags.find((g) => g.id === t)?.color ?? "#8A8D91"} className="ml-1">#{nameOf(R.tags, t)}</Badge>)}</>,
+              <>{nameOf(R.categories, x.category_id)}{x.restock_id && <Badge color="#23427D" className="ml-2">From restock</Badge>}{(tagMap.get(x.id) ?? []).map((t) => <Badge key={t} color={R.tags.find((g) => g.id === t)?.color ?? "#8A8D91"} className="ml-1">#{nameOf(R.tags, t)}</Badge>)}</>,
               x.amount, "−",
               <>{niceDay(x.expense_date)} · {nameOf(R.pays, x.pay_method_id)} · {x.paid_by ? `paid by ${nameOf(R.members, x.paid_by)} (own pocket)` : "business"}{x.event_id ? ` · ${nameOf(R.events, x.event_id)}` : ""}</>,
               <>{x.note && <p className="mt-1 text-sm">{x.note}</p>}{x.voided_at && <p className="mt-1 text-sm font-bold text-bad">Undone: {x.void_reason}</p>}
