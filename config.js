@@ -10,7 +10,7 @@ window.CAPSHIT_CONFIG = {
 
   // The scrolling yellow strip under the hero. Edit freely, keep them short.
   STRIP: [
-    "pre-orders are open",
+    "the drop is here",
     "50% off: 800 → 400 EGP",
     "xmas edition dropping soon", "tap the santa hat 🎅",
     "Head's up. Standards down.",
@@ -47,5 +47,5 @@ window.CAPSHIT_CONFIG = {
   HQ_URL: "https://capshit-hq.vercel.app",
   INVENTORY_PAGE: false,     // old PIN /inventory page. false = hidden (sales go through HQ). To bring it back: set true AND remove the two /inventory redirects in vercel.json.
 };
-// Prices, caps, the Xmas cap, the promo % and "pre-orders open/closed" come
+// Prices, caps, the Xmas cap, the promo % and "orders open/closed" come
 // from Supabase (shop_catalog), so you change them in HQ, not here.
