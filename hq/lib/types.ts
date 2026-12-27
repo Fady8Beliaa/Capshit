@@ -1,5 +1,5 @@
 // Shapes returned by the HQ database kit (hq/supabase/kit/10-hq-install.sql).
-export type Role = "admin" | "staff";
+export type Role = "admin" | "staff" | "courier";
 
 export type Me = {
   id: string;

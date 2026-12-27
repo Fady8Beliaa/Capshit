@@ -42,8 +42,9 @@ const CLOSED_KEY = "hq_nav_closed";
 export function Shell({ me, siteUrl, courier = false, avatarColor = null, children }: { me: Me; siteUrl: string; courier?: boolean; avatarColor?: string | null; children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const isCourier = me.role === "courier";
   const groups = NAV.map((g) => ({ ...g, items: g.items
-    .filter((n) => !n.admin || me.role === "admin" || (n.courier && courier))
+    .filter((n) => (isCourier ? n.href === "/delivery" : !n.admin || me.role === "admin" || (n.courier && courier)))
     .map((n) => (n.href === "/delivery" && me.role !== "admin" ? { ...n, label: "My runs" } : n)) }))
     .filter((g) => g.items.length);
   // staff see a short menu: no groups, just the links
@@ -98,7 +99,7 @@ export function Shell({ me, siteUrl, courier = false, avatarColor = null, childr
   const footer = (
     <div className="mt-auto shrink-0 space-y-1 border-t-2 border-line pt-3">
       <InstallApp />
-      {siteUrl && (
+      {siteUrl && !isCourier && (
         <a href={siteUrl + "/staff"} className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-bold text-light hover:bg-white/5">
           <Store size={17} /> Stand portal (/staff)
         </a>
@@ -120,7 +121,7 @@ export function Shell({ me, siteUrl, courier = false, avatarColor = null, childr
       <Avatar name={me.display_name} color={avatarColor} size={36} />
       <span className="min-w-0 leading-tight">
         <span className="block truncate font-extrabold">{me.display_name}</span>
-        <span className="block text-xs text-muted">{me.role === "admin" ? "Admin" : "Staff"}{me.titles.length ? " · " + me.titles.join(", ") : ""}</span>
+        <span className="block text-xs text-muted">{me.role === "admin" ? "Admin" : me.role === "courier" ? "Courier" : "Staff"}{me.titles.length ? " · " + me.titles.join(", ") : ""}</span>
       </span>
     </Link>
   );
@@ -129,14 +130,14 @@ export function Shell({ me, siteUrl, courier = false, avatarColor = null, childr
     <div className="min-h-dvh lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
       {/* desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r-2 border-line bg-panel p-4 lg:flex">
-        <Link href="/"><Brand small /></Link>
+        <Link href={isCourier ? "/delivery" : "/"}><Brand small /></Link>
         {nav}
         {footer}
       </aside>
 
       {/* phone top bar + menu */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b-2 border-line bg-ink/95 px-4 py-3 backdrop-blur lg:hidden">
-        <Link href="/"><Brand small /></Link>
+        <Link href={isCourier ? "/delivery" : "/"}><Brand small /></Link>
         <div className="flex items-center gap-2"><Bell /><button onClick={() => setOpen(true)} className="rounded-xl border-2 border-line p-2" aria-label="Open menu"><Menu size={20} /></button></div>
       </header>
       {open && (

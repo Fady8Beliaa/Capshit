@@ -11,7 +11,7 @@ import { Input, Label, Textarea } from "@/components/ui/field";
 import { useMe } from "@/components/me";
 
 type Profile = {
-  status: "ok"; id: string; username: string; display_name: string; role: "admin" | "staff"; titles: string[];
+  status: "ok"; id: string; username: string; display_name: string; role: "admin" | "staff" | "courier"; titles: string[];
   bio: string | null; phone: string | null; avatar_color: string | null; member_since: string;
   stats: { caps_today: number; caps_month: number; egp_month: number; caps_all: number; kept_all: number; orders_all: number };
 };
@@ -80,7 +80,7 @@ export function MyProfile() {
           <Avatar name={name || me.display_name} color={color} size={72} />
           <div className="min-w-0">
             <div className="truncate font-head text-2xl">{name || me.display_name}</div>
-            <div className="text-sm text-muted">@{me.username} · {me.role === "admin" ? "Admin" : "Staff"}{me.titles.length ? ` · ${me.titles.join(", ")}` : ""}</div>
+            <div className="text-sm text-muted">@{me.username} · {me.role === "admin" ? "Admin" : me.role === "courier" ? "Courier" : "Staff"}{me.titles.length ? ` · ${me.titles.join(", ")}` : ""}</div>
             {p && <div className="text-xs text-muted">In HQ since {niceDay(cairoDay(p.member_since))}</div>}
           </div>
         </div>

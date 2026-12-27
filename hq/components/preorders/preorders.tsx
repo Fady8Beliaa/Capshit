@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AtSign, Copy, MessageCircle, ShoppingBag, Truck } from "lucide-react";
+import { AtSign, Copy, MessageCircle, Pencil, ShoppingBag, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cairoDay, cairoTime, cn, downloadCsv, egp, niceDay } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { CapIcon } from "@/components/cap-icon";
 import { PAY_PREF, STATUS, igLink, waLink, type PO } from "./types";
 import { DeliverSheet } from "./deliver";
+import { EditOrderSheet } from "./edit";
 import { STATUS as DSTATUS, type DStatus } from "@/components/delivery/types";
 
 type Data = { counts: Record<string, number> | null; demand: { item: string; color: string; qty: number }[]; preorders: PO[] };
@@ -27,8 +28,11 @@ export function Preorders({ focusId }: { focusId: number | null }) {
   const [cancel, setCancel] = useState<PO | null>(null);
   const [deliver, setDeliver] = useState<PO | null>(null);
   const router = useRouter();
-  // a delivery order is confirmed by setting up its delivery (courier, date, fee); then HQ jumps to its card
-  const isDeliveryOrder = (p: PO) => p.fulfillment === "delivery" && !p.delivery_id;
+  const [edit, setEdit] = useState<PO | null>(null);
+  // confirming an order = setting up its delivery or pickup run (courier, date, fee); then HQ jumps to its card.
+  // (before 24-hq-delivery.sql is run, fulfillment is missing and Confirmed just changes the status)
+  const toDelivery = (p: PO) => p.fulfillment !== undefined && !p.delivery_id;
+  const editable = (p: PO) => p.fulfillment !== undefined && ["new", "contacted", "confirmed"].includes(p.status);
 
   const load = useCallback(async () => {
     const { data: d, error: e } = await createClient().rpc("hq_preorders", { p_status: null, p_limit: 2000 });
@@ -106,7 +110,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
             <div key={p.id} id={`po-${p.id}`} className={cn("rounded-2xl border-2 bg-panel p-4", p.id === focusId ? "border-yellow" : "border-line")}>
               <div className="flex flex-wrap items-center gap-2">
                 <button onClick={() => copy(p.ref)} className="flex items-center gap-1.5 rounded-lg bg-yellow px-2 py-1 font-head text-sm text-ink" title="Copy code">{p.ref} <Copy size={13} /></button>
-                <span className="font-extrabold">{p.name}</span>
+                {editable(p) ? <button onClick={() => setEdit(p)} className="font-extrabold hover:underline" title="Edit details">{p.name}</button> : <span className="font-extrabold">{p.name}</span>}
                 <Badge color={STATUS[p.status].color}>{STATUS[p.status].label}</Badge>
                 {p.promo_code && <Badge color="#FCFC62">🎟 {p.promo_code}</Badge>}
                 <span className="ml-auto font-head text-yellow">{p.total != null ? `${egp(p.total)} EGP${tba ? " +" : ""}` : "price TBA"}</span>
@@ -118,9 +122,10 @@ export function Preorders({ focusId }: { focusId: number | null }) {
                 ))}
               </div>
               {p.fulfillment === "delivery" && (
-                <div className="mt-2 rounded-lg border-l-4 border-light bg-panel-2 px-3 py-1.5 text-sm">
+                <div className={cn("mt-2 rounded-lg border-l-4 border-light bg-panel-2 px-3 py-1.5 text-sm", editable(p) && "cursor-pointer hover:bg-white/5")}
+                  onClick={(e) => { if (editable(p) && !(e.target as HTMLElement).closest("a")) setEdit(p) }} title={editable(p) ? "Tap to edit the address" : undefined}>
                   <b>🛵 {[p.zone, p.governorate].filter(Boolean).join(", ")}</b>{p.delivery_fee != null ? <span className="text-muted"> · fee {egp(p.delivery_fee)}</span> : null}
-                  <div>{p.address}{p.landmark ? ` · ${p.landmark}` : ""}</div>
+                  <div>{p.address || <i className="text-yellow">No address yet: tap to add it</i>}{p.landmark ? ` · ${p.landmark}` : ""}</div>
                   <div className="text-xs text-muted">{[p.preferred_slot && `🕒 ${p.preferred_slot}`, p.pay_preference && PAY_PREF[p.pay_preference]].filter(Boolean).join(" · ")}
                     {p.maps_url && <> · <a href={p.maps_url} target="_blank" rel="noopener noreferrer" className="font-bold text-light underline">map</a></>}</div>
                 </div>)}
@@ -131,17 +136,17 @@ export function Preorders({ focusId }: { focusId: number | null }) {
                 {p.instagram && <a href={igLink(p.instagram)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border-2 border-line px-3 py-1 text-sm font-bold"><AtSign size={15} /> {p.instagram}</a>}
                 <span className="text-xs text-muted">{niceDay(cairoDay(p.created_at))}, {cairoTime(p.created_at)}{p.handled_by ? ` · ${p.handled_by}` : ""}</span>
                 <span className="ml-auto flex flex-wrap gap-1.5">
-                  {(NEXT[p.status] ?? []).map((to) => <Button key={to} size="sm" variant={to === "confirmed" ? "blue" : "outline"} onClick={() => (to === "confirmed" && isDeliveryOrder(p) ? setDeliver(p) : move(p, to))}>{to === "new" ? "Back to new" : STATUS[to].label}</Button>)}
+                  {(NEXT[p.status] ?? []).map((to) => <Button key={to} size="sm" variant={to === "confirmed" ? "blue" : "outline"} onClick={() => (to === "confirmed" && toDelivery(p) ? setDeliver(p) : move(p, to))}>{to === "new" ? "Back to new" : STATUS[to].label}</Button>)}
                   {p.delivery_id ? (
                     <Link href={`/delivery?id=${p.delivery_id}`} className="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-sm font-extrabold" style={{ borderColor: DSTATUS[p.delivery_status as DStatus]?.color }}>
                       <Truck size={15} /> {DSTATUS[p.delivery_status as DStatus]?.label ?? "Delivery"} →</Link>
                   ) : ["new", "contacted", "confirmed"].includes(p.status) && <>
-                    {p.fulfillment !== undefined && p.fulfillment !== "delivery" && <Button size="sm" variant="outline" onClick={() => setDeliver(p)}><Truck size={15} /> Deliver instead</Button>}
-                    {isDeliveryOrder(p) && p.status === "confirmed" && <Button size="sm" onClick={() => setDeliver(p)}><Truck size={15} /> Set up delivery</Button>}
+                    {toDelivery(p) && p.status === "confirmed" && <Button size="sm" variant="blue" onClick={() => setDeliver(p)}><Truck size={15} /> → Delivery</Button>}
                     <Link href={`/cashier?po=${p.ref}`} className={p.fulfillment === "delivery" ? "inline-flex items-center rounded-xl border-2 border-line px-3 py-1 text-sm font-bold" : "inline-flex items-center rounded-xl bg-yellow px-3 py-1.5 text-sm font-extrabold text-ink"}>{p.fulfillment === "delivery" ? "Pickup instead" : "Complete sale"}</Link>
                     <Button size="sm" variant="ghost" onClick={() => setCancel(p)}>Cancel</Button></>}
                   {p.delivery_id && ["confirmed"].includes(p.status) && p.delivery_status && ["confirmed", "processing"].includes(p.delivery_status) && <Button size="sm" variant="ghost" onClick={() => setCancel(p)}>Cancel</Button>}
                   {p.status === "fulfilled" && p.order_id && <span className="text-sm font-bold text-good">Sale #{p.order_id}</span>}
+                  {editable(p) && <Button size="sm" variant="ghost" onClick={() => setEdit(p)} aria-label={`Edit ${p.ref}`}><Pencil size={14} /> Edit</Button>}
                 </span>
               </div>
             </div>
@@ -152,6 +157,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
 
       {toast && <div role="status" className="fixed left-1/2 top-20 z-50 -translate-x-1/2 -rotate-1 rounded-xl border-2 border-ink bg-yellow px-4 py-2.5 font-extrabold text-ink shadow-[4px_4px_0_#000]">{toast}</div>}
       {deliver && <DeliverSheet key={deliver.id} po={deliver} onClose={() => setDeliver(null)} onDone={(m, did) => { setDeliver(null); flash(m); if (did) router.push(`/delivery?card=${did}`); else load() }} />}
+      {edit && <EditOrderSheet key={edit.id} po={edit} onClose={() => setEdit(null)} onDone={(m) => { setEdit(null); flash(m); load() }} />}
       {cancel && <CancelSheet key={cancel.id} po={cancel} onClose={() => setCancel(null)} onDone={async (reason) => { await move(cancel, "cancelled", reason); setCancel(null); }} />}
     </div>
   );

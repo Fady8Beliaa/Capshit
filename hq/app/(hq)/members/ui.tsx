@@ -7,7 +7,7 @@ import { Badge, Card } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
-type M = { id: string; username: string; display_name: string; role: "admin" | "staff"; titles: string[]; active: boolean; must_change_password: boolean };
+type M = { id: string; username: string; display_name: string; role: "admin" | "staff" | "courier"; titles: string[]; active: boolean; must_change_password: boolean };
 
 function TitlePicker({ titles, value = [], k = "" }: { titles: string[]; value?: string[]; k?: string }) {
   const all = [...new Set([...titles, ...value])];
@@ -37,7 +37,7 @@ export function AddMember({ titles }: { titles: string[] }) {
         <div className="grid gap-x-3 sm:grid-cols-2">
           <div><Label htmlFor="nu">Username</Label><Input id="nu" name="username" key={"u" + k} defaultValue={v.username as string} placeholder="e.g. sami" autoCapitalize="none" minLength={3} required /></div>
           <div><Label htmlFor="nd">Display name</Label><Input id="nd" name="display_name" key={"d" + k} defaultValue={v.display_name as string} placeholder="Sami" required /></div>
-          <div><Label htmlFor="nr">Role</Label><Select id="nr" name="role" key={"r" + k} defaultValue={(v.role as string) ?? "staff"}><option value="staff">Staff: Cashier + small dashboard</option><option value="admin">Admin: everything</option></Select></div>
+          <div><Label htmlFor="nr">Role</Label><Select id="nr" name="role" key={"r" + k} defaultValue={(v.role as string) ?? "staff"}><option value="staff">Staff: Cashier + small dashboard</option><option value="courier">Courier: only their delivery runs</option><option value="admin">Admin: everything</option></Select></div>
           <div><Label htmlFor="np">Temporary password (8+)</Label><Input id="np" name="password" type="text" minLength={8} autoComplete="off" required /></div>
         </div>
         <Label>Titles <span className="text-muted">(labels; &quot;Partner&quot; puts them in partner balances)</span></Label>
@@ -61,7 +61,7 @@ export function MemberRow({ m, isMe, titles }: { m: M; isMe: boolean; titles: st
           <div className="text-sm text-muted">@{m.username}</div>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          <Badge color={m.role === "admin" ? "#FCFC62" : "#A6CFD5"}>{m.role === "admin" ? "Admin" : "Staff"}</Badge>
+          <Badge color={m.role === "admin" ? "#FCFC62" : m.role === "courier" ? "#338ced" : "#A6CFD5"}>{m.role === "admin" ? "Admin" : m.role === "courier" ? "Courier" : "Staff"}</Badge>
           {m.titles.map((t) => <Badge key={t} color={t === "Partner" ? "#2E8B57" : "#8A8D91"}>{t}</Badge>)}
           {!m.active && <Badge color="#FF6B6B">Deactivated</Badge>}
           {m.active && m.must_change_password && <Badge color="#FF7900">Temp password</Badge>}
@@ -87,7 +87,7 @@ export function MemberRow({ m, isMe, titles }: { m: M; isMe: boolean; titles: st
           <input type="hidden" name="id" value={m.id} /><input type="hidden" name="intent" value="save" />
           <div className="grid gap-x-3 sm:grid-cols-2">
             <div><Label>Display name</Label><Input name="display_name" defaultValue={m.display_name} required /></div>
-            <div><Label>Role</Label><Select name="role" defaultValue={m.role} disabled={isMe}><option value="staff">Staff</option><option value="admin">Admin</option></Select>
+            <div><Label>Role</Label><Select name="role" defaultValue={m.role} disabled={isMe}><option value="staff">Staff</option><option value="courier">Courier</option><option value="admin">Admin</option></Select>
               {isMe && <input type="hidden" name="role" value={m.role} />}</div>
           </div>
           <Label>Titles</Label>
