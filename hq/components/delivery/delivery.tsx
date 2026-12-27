@@ -13,8 +13,9 @@ import { Input, Label, Select, Textarea } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
 import { CapIcon } from "@/components/cap-icon";
 import type { CashierState } from "@/lib/types";
-import { DeliveryDrawer } from "./drawer";
-import { DONE, OPEN, STATUS, deliveryError, notInstalled, type Delivery, type Refs } from "./types";
+import { DeliveryDrawer, MoveSheet } from "./drawer";
+import { DndContext, DragOverlay, PointerSensor, TouchSensor, KeyboardSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
+import { ACTION, DONE, NEEDS_REASON, NEXT, OPEN, STATUS, deliveryError, notInstalled, type DStatus, type Delivery, type Refs } from "./types";
 
 type Dash = {
   status: "ok"; open: Record<string, number> | null; today: number;
@@ -85,6 +86,14 @@ export function DeliveryAdmin({ focusId, initialTab, cardId = null }: { focusId:
   const [creating, setCreating] = useState(false);
   const [toast, setToast] = useState("");
   const [dash, setDash] = useState<Dash | null>(null);
+  // drag a card to another column = move it to that status (only the valid next steps; reasons / amounts still asked)
+  const [dragging, setDragging] = useState<Delivery | null>(null);
+  const [pending, setPending] = useState<{ d: Delivery; to: DStatus } | null>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
+    useSensor(KeyboardSensor),
+  );
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 3000) };
 
   // the dashboard also fires the "courier holding cash" and "stuck delivery" alerts, so load it when the section opens
@@ -100,6 +109,19 @@ export function DeliveryAdmin({ focusId, initialTab, cardId = null }: { focusId:
   const shown = all.filter((d) => !q || [d.ref, d.customer_name, d.phone, d.zone, d.address, d.courier].join(" ").toLowerCase().includes(q.toLowerCase()));
   const current = all.find((d) => d.id === open) ?? null;
   const changed = (m: string) => { flash(m); load(); loadDash() };
+  const onDragStart = (e: DragStartEvent) => setDragging(all.find((d) => `d-${d.id}` === e.active.id) ?? null);
+  async function onDragEnd(e: DragEndEvent) {
+    const d = dragging; setDragging(null);
+    const to = typeof e.over?.id === "string" && e.over.id.startsWith("col-") ? (e.over.id.slice(4) as DStatus) : null;
+    if (!d || !to || to === d.status) return;
+    if (!NEXT[d.status].includes(to)) return flash(`${d.ref}: can't go from ${STATUS[d.status].label} to ${STATUS[to].label}`);
+    // a reason, the amount collected or a proof photo: same sheet as the drawer
+    if (NEEDS_REASON.includes(to) || to === "delivered") return setPending({ d, to });
+    const { data, error: er } = await createClient().rpc("hq_delivery_set_status", { p_id: d.id, p_status: to, p_note: null, p_proof_path: null, p_collected: null, p_collected_method: null });
+    if (er || data?.status !== "ok") return flash(er ? "Couldn't move it: " + er.message : deliveryError(data));
+    changed(`${d.ref} → ${STATUS[to].label}`);
+  }
+  const canDrop = (s: DStatus) => !dragging || s === dragging.status || NEXT[dragging.status].includes(s);
 
   return (
     <div>
@@ -132,20 +154,29 @@ export function DeliveryAdmin({ focusId, initialTab, cardId = null }: { focusId:
             {!shown.some((d) => DONE.includes(d.status)) && <p className="text-muted">Nothing done yet.</p>}
           </div>
         ) : (
-          <div className="board-scroll -mx-1 flex gap-3 overflow-x-auto px-1 pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
-            {OPEN.map((s) => {
-              const col = shown.filter((d) => d.status === s);
-              return (
-                <div key={s} className="w-[82vw] max-w-[320px] shrink-0 lg:w-auto lg:max-w-none" data-col={s}>
-                  <div className="mb-2 flex items-center gap-2 px-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS[s].color }} /><span className="font-extrabold">{STATUS[s].label}</span><span className="text-muted">{col.length}</span></div>
-                  <div className="space-y-2">
-                    {col.map((d) => <DCard key={d.id} d={d} hi={hi === d.id} onOpen={() => setOpen(d.id)} />)}
-                    {!col.length && <p className="rounded-2xl border-2 border-dashed border-line p-4 text-center text-sm text-muted">Empty</p>}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
+            <p className="mb-2 hidden text-xs text-muted sm:block">Drag a card to another column to move it. Tap it for details.</p>
+            <div className="board-scroll -mx-1 flex gap-3 overflow-x-auto px-1 pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
+              {OPEN.map((s) => {
+                const col = shown.filter((d) => d.status === s);
+                return (
+                  <Column key={s} s={s} ok={canDrop(s)} dragging={!!dragging}>
+                    <div className="mb-2 flex items-center gap-2 px-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS[s].color }} /><span className="font-extrabold">{STATUS[s].label}</span><span className="text-muted">{col.length}</span></div>
+                    <div className="min-h-16 space-y-2">
+                      {col.map((d) => <DragCard key={d.id} d={d} hi={hi === d.id} onOpen={() => setOpen(d.id)} />)}
+                      {!col.length && <p className="rounded-2xl border-2 border-dashed border-line p-4 text-center text-sm text-muted">Empty</p>}
+                    </div>
+                  </Column>
+                );
+              })}
+            </div>
+            {dragging && (
+              <div className="sticky bottom-3 z-30 mt-2 grid grid-cols-3 gap-2">
+                {(["delivered", "returned", "cancelled"] as DStatus[]).map((s) => <EndZone key={s} s={s} ok={NEXT[dragging.status].includes(s)} />)}
+              </div>
+            )}
+            <DragOverlay dropAnimation={null}>{dragging && <div className="w-[300px] rotate-2 opacity-90"><DCard d={dragging} onOpen={() => {}} /></div>}</DragOverlay>
+          </DndContext>
         )}
         {rows && !all.length && <p className="py-6 text-center text-muted">No deliveries yet. Confirm a website order from Online orders, or add a phone / Instagram order.</p>}
       </>)}
@@ -153,11 +184,36 @@ export function DeliveryAdmin({ focusId, initialTab, cardId = null }: { focusId:
       {tab === "cash" && refs && <CashTab dash={dash} refs={refs} onDone={(m) => changed(m)} />}
       {tab === "dashboard" && <DashTab dash={dash} />}
 
+      {pending && refs && <MoveSheet key={pending.d.id + pending.to} d={pending.d} to={pending.to} refs={refs} names={new Map((pending.d.lines ?? []).map((l) => [l.item_id, l.item]))}
+        onClose={() => setPending(null)} onDone={(m) => { setPending(null); changed(m) }} />}
       {current && refs && <DeliveryDrawer key={current.id + current.status} d={current} refs={refs} admin onClose={() => setOpen(null)} onChanged={(m) => changed(m)} />}
       {creating && refs && <NewOrderSheet refs={refs} onClose={() => setCreating(false)} onDone={(m, id) => { setCreating(false); changed(m); setOpen(id) }} />}
       <Toast text={toast} />
     </div>
   );
+}
+
+/** A status column you can drop a card on (dimmed when the move isn't allowed). */
+function Column({ s, ok, dragging, children }: { s: DStatus; ok: boolean; dragging: boolean; children: React.ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({ id: `col-${s}`, disabled: !ok });
+  return (
+    <div ref={setNodeRef} data-col={s} className={cn("w-[82vw] max-w-[320px] shrink-0 rounded-2xl p-1 transition lg:w-auto lg:max-w-none",
+      dragging && !ok && "opacity-40", isOver && ok && "bg-yellow/10 ring-2 ring-yellow")}>{children}</div>
+  );
+}
+/** Drop targets for the end of the road, shown while dragging. */
+function EndZone({ s, ok }: { s: DStatus; ok: boolean }) {
+  const { setNodeRef, isOver } = useDroppable({ id: `col-${s}`, disabled: !ok });
+  return (
+    <div ref={setNodeRef} data-zone={s} className={cn("grid h-14 place-items-center rounded-2xl border-2 border-dashed text-sm font-extrabold backdrop-blur",
+      ok ? "border-light bg-panel/90" : "border-line bg-panel/60 opacity-40", isOver && ok && "border-yellow bg-yellow/20")} style={ok ? { color: STATUS[s].color } : undefined}>
+      {ACTION[s] ?? STATUS[s].label}
+    </div>
+  );
+}
+function DragCard({ d, onOpen, hi }: { d: Delivery; onOpen: () => void; hi: boolean }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `d-${d.id}` });
+  return <div ref={setNodeRef} {...attributes} {...listeners} className={cn("touch-manipulation", isDragging && "opacity-30")}><DCard d={d} hi={hi} onOpen={onOpen} /></div>;
 }
 
 export function DCard({ d, onOpen, hi = false }: { d: Delivery; onOpen: () => void; hi?: boolean }) {

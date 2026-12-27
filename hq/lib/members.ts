@@ -24,7 +24,7 @@ export async function createMember(m: {
   if (!USERNAME_RE.test(m.username)) return { error: "Username: 3–30 lowercase letters, numbers, dot, dash or underscore." };
   const display = m.display_name.trim();
   if (!display || display.length > 60) return { error: "Display name is required (max 60)." };
-  if (m.role !== "admin" && m.role !== "staff") return { error: "Pick a role." };
+  if (m.role !== "admin" && m.role !== "staff" && m.role !== "courier") return { error: "Pick a role." };
   if (m.password.length < 8) return { error: "Temporary password: at least 8 characters." };
 
   const admin = createAdminClient();

@@ -34,6 +34,13 @@ export async function requireMember(): Promise<Me> {
   return me;
 }
 
+/** Pages couriers don't use (Dashboard, Cashier): they go to their runs instead. */
+export async function requireDesk(): Promise<Me> {
+  const me = await requireMember();
+  if (me.role === "courier") redirect("/delivery");
+  return me;
+}
+
 export async function requireAdmin(): Promise<Me> {
   const me = await requireMember();
   if (me.role !== "admin") redirect("/");

@@ -31,10 +31,11 @@ export function DeliverSheet({ po, onClose, onDone }: { po: PO; onClose: () => v
       if (notInstalled(e)) return setError("Run 24-hq-delivery.sql in Supabase first.");
       if (data?.status !== "ok") return setError("Admins only.");
       const r = data as Refs; setRefs(r);
-      setMethod(String(r.methods.find((m) => !m.archived && m.kind === "in_house")?.id ?? r.methods.find((m) => !m.archived)?.id ?? ""));
+      const want = po.fulfillment === "delivery" || po.address ? "in_house" : "pickup";
+      setMethod(String(r.methods.find((m) => !m.archived && m.kind === want)?.id ?? r.methods.find((m) => !m.archived && m.kind === "in_house")?.id ?? r.methods.find((m) => !m.archived)?.id ?? ""));
       if (po.pay_preference === "prepaid_instapay") setPayId(String(r.pay_methods.find((p) => /instapay/i.test(p.name))?.id ?? ""));
     });
-  }, [po.pay_preference]);
+  }, [po.pay_preference, po.fulfillment, po.address]);
 
   const tba = po.lines.some((l) => l.unit_price == null);
   const pickup = refs?.methods.find((m) => String(m.id) === method)?.kind === "pickup";

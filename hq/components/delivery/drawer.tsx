@@ -39,6 +39,8 @@ export function DeliveryDrawer({ d, refs, admin, onClose, onChanged }: {
 }) {
   const [move, setMove] = useState<DStatus | null>(null);
   const [edit, setEdit] = useState(false);
+  const [details, setDetails] = useState(false);
+  const openRun = ["confirmed", "processing", "out_for_delivery", "failed"].includes(d.status);
   const names = useMemo(() => new Map((d.lines ?? []).map((l) => [l.item_id, l.item])), [d]);
   const next = NEXT[d.status].filter((s) => admin || COURIER_MOVES.includes(s));
   const editable = admin && ["confirmed", "processing", "failed"].includes(d.status);
@@ -55,7 +57,8 @@ export function DeliveryDrawer({ d, refs, admin, onClose, onChanged }: {
         {d.landmark && <div className="text-sm">📍 {d.landmark}</div>}
         {d.preferred_slot && <div className="text-sm">🕒 {d.preferred_slot}</div>}
         {d.note && <p className="rounded-lg border-l-4 border-yellow bg-panel-2 px-3 py-1.5 text-sm">{d.note}</p>}
-        <div className="pt-1.5"><ContactButtons d={d} /></div>
+        <div className="flex flex-wrap items-center gap-2 pt-1.5"><ContactButtons d={d} />
+          {openRun && admin && <button onClick={() => setDetails(true)} className="text-sm font-bold text-light hover:underline">✎ Edit details</button>}</div>
         {msgKind && (
           <a href={waLink(d.phone, waMessage(msgKind, d, SITE_URL))} target="_blank" rel="noopener noreferrer"
             className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-[#25D366] hover:underline">
@@ -109,13 +112,14 @@ export function DeliveryDrawer({ d, refs, admin, onClose, onChanged }: {
       </section>
 
       {move && <MoveSheet key={move} d={d} to={move} refs={refs} names={names} onClose={() => setMove(null)} onDone={(m) => { setMove(null); onChanged(m) }} />}
+      {details && <DetailsSheet d={d} refs={refs} admin={admin} onClose={() => setDetails(false)} onDone={(m) => { setDetails(false); onChanged(m) }} />}
       {edit && <EditSheet d={d} refs={refs} onClose={() => setEdit(false)} onDone={(m) => { setEdit(false); onChanged(m) }} />}
     </Sheet>
   );
 }
 
 /** Reason for failed / returned / cancelled; "collected how much, how?" + proof photo for delivered. */
-function MoveSheet({ d, to, refs, names, onClose, onDone }: {
+export function MoveSheet({ d, to, refs, names, onClose, onDone }: {
   d: Delivery; to: DStatus; refs: Refs; names: Map<number, string>; onClose: () => void; onDone: (m: string) => void;
 }) {
   const due = d.payment_timing === "prepaid" ? 0 : d.to_collect;
@@ -222,3 +226,51 @@ function EditSheet({ d, refs, onClose, onDone }: { d: Delivery; refs: Refs; onCl
     </Sheet>
   );
 }
+
+/** Name, phone, area, address, landmark, maps link, best time, note. Couriers: only how to find the place. */
+function DetailsSheet({ d, refs, admin, onClose, onDone }: { d: Delivery; refs: Refs; admin: boolean; onClose: () => void; onDone: (m: string) => void }) {
+  const [name, setName] = useState(d.customer_name); const [phone, setPhone] = useState(d.phone);
+  const [gov, setGov] = useState<"Cairo" | "Giza">(d.governorate === "Giza" ? "Giza" : "Cairo");
+  const [zone, setZone] = useState(String(refs.zones.find((z) => z.name === d.zone && z.governorate === d.governorate)?.id ?? ""));
+  const [address, setAddress] = useState(d.address ?? ""); const [landmark, setLandmark] = useState(d.landmark ?? "");
+  const [maps, setMaps] = useState(d.maps_url ?? ""); const [slot, setSlot] = useState(d.preferred_slot ?? ""); const [note, setNote] = useState(d.note ?? "");
+  const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  const zones = refs.zones.filter((z) => !z.archived && z.governorate === gov);
+  async function save() {
+    setError("");
+    if (maps.trim() && !/^https:\/\//i.test(maps.trim())) return setError("The maps link must start with https://");
+    const patch: Record<string, unknown> = { address: address.trim(), landmark: landmark.trim(), maps_url: maps.trim(), preferred_slot: slot.trim(), note: note.trim() };
+    if (admin) Object.assign(patch, { name: name.trim(), phone, zone_id: zone ? Number(zone) : "" });
+    setBusy(true);
+    const { data, error: e } = await createClient().rpc("hq_delivery_update", { p_id: d.id, p_patch: patch });
+    setBusy(false);
+    if (e) return setError(/Could not find the function/i.test(e.message) ? "Run 28-hq-edit-orders.sql in Supabase to switch on editing." : "Couldn't save: " + e.message);
+    if (data?.status !== "ok") return setError(({ name: "Name: 2 to 80 characters.", phone: "Check the phone number.", maps_url: "The maps link must start with https://", zone: "Pick the area again." } as Record<string, string>)[data?.field] ?? deliveryError(data));
+    onDone(`${d.ref} details saved`);
+  }
+  return (
+    <Sheet open onClose={onClose} title={`✎ ${d.ref}`}>
+      {admin && (<>
+        <div className="grid grid-cols-2 gap-2">
+          <div><Label htmlFor="dn2">Name</Label><Input id="dn2" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></div>
+          <div><Label htmlFor="dp2">Phone</Label><Input id="dp2" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
+        </div>
+        <div className="grid grid-cols-[auto_1fr] gap-2">
+          <div><Label>City</Label><Chips size="sm" options={[{ value: "Cairo", label: "Cairo" }, { value: "Giza", label: "Giza" }]} value={gov} onChange={(v) => { if (v) { setGov(v as "Cairo" | "Giza"); setZone("") } }} /></div>
+          <div><Label htmlFor="dz2">Area</Label><Select id="dz2" value={zone} onChange={(e) => setZone(e.target.value)}><option value="">Pick…</option>{zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}</Select></div>
+        </div>
+      </>)}
+      <Label htmlFor="da2">Address</Label><Input id="da2" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} />
+      <Label htmlFor="dl2">Landmark / how to find it</Label><Input id="dl2" value={landmark} onChange={(e) => setLandmark(e.target.value)} maxLength={150} placeholder="e.g. blue gate, next to the pharmacy" />
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label htmlFor="dm2">Google Maps link</Label><Input id="dm2" value={maps} onChange={(e) => setMaps(e.target.value)} placeholder="https://…" /></div>
+        <div><Label htmlFor="ds2">Best time</Label><Input id="ds2" value={slot} onChange={(e) => setSlot(e.target.value)} maxLength={60} /></div>
+      </div>
+      <Label htmlFor="dt2">Note</Label><Textarea id="dt2" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
+      {d.ref.startsWith("PO-") && <p className="mt-2 text-xs text-muted">The website order gets the same details.</p>}
+      {error && <p role="alert" className="mt-3 font-bold text-bad">{error}</p>}
+      <Button size="lg" className="mt-5 w-full" onClick={save} disabled={busy}>{busy ? "Saving…" : "SAVE"}</Button>
+    </Sheet>
+  );
+}
+

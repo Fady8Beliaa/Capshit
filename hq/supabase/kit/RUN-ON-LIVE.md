@@ -106,3 +106,12 @@ name). Changes no numbers. Safe to re-run.
 
 Run `27-fix-permissions.sql`. Only grants: gives the website and HQ back their access to the
 delivery, returns and profile functions. The last table should say `true` on every row.
+
+## Edit orders + courier role (run after 24, in this order)
+
+1. `28-hq-edit-orders.sql`: lets admins edit an order's name, phone, area, address, landmark,
+   maps link, best time and note (Online orders → ✎ Edit, or the delivery drawer).
+2. `29-hq-courier-role.sql`: adds the Courier role (Members → Edit → Role). Couriers only see
+   "My runs" and can't use the Cashier; link their login in Settings → Delivery → Couriers.
+
+Both change no numbers and are safe to re-run.
