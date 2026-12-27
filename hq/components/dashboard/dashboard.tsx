@@ -221,8 +221,8 @@ export function Dashboard() {
           <Card>
             <CardTitle>Promo game</CardTitle>
             <div className="grid grid-cols-2 gap-2 text-sm">
-              <div><div className="font-head text-2xl">{sum.promo.codes_won}</div><div className="text-xs text-muted">codes won</div></div>
-              <div><div className="font-head text-2xl">{sum.promo.codes_used}</div><div className="text-xs text-muted">used at the stand</div></div>
+              <div><div className="font-head text-2xl">{sum.promo.codes_won}</div><div className="text-xs text-muted">Codes won</div></div>
+              <div><div className="font-head text-2xl">{sum.promo.codes_used}</div><div className="text-xs text-muted">Used at the stand</div></div>
             </div>
             <p className="mt-2 text-sm">Discounts given with game codes: <b>{egp(sum.promo.discounts_given)} EGP</b></p>
             <p className="text-xs text-muted">Already inside net sales, not subtracted again.</p>
@@ -237,10 +237,10 @@ export function Dashboard() {
           <Card>
             <CardTitle>Special orders</CardTitle>
             <div className="grid grid-cols-2 gap-2 text-sm">
-              <div><div className="font-head text-2xl">{sum.pipeline.open_leads}</div><div className="text-xs text-muted">open leads</div></div>
-              <div><div className="font-head text-2xl">{egp(sum.pipeline.open_value)}</div><div className="text-xs text-muted">open value (EGP)</div></div>
-              <div><div className="font-head text-2xl">{sum.pipeline.win_rate_pct != null ? sum.pipeline.win_rate_pct + "%" : "—"}</div><div className="text-xs text-muted">win rate</div></div>
-              <div><div className={cn("font-head text-2xl", sum.pipeline.overdue_follow_ups > 0 && "text-bad")}>{sum.pipeline.overdue_follow_ups}</div><div className="text-xs text-muted">overdue follow-ups</div></div>
+              <div><div className="font-head text-2xl">{sum.pipeline.open_leads}</div><div className="text-xs text-muted">Open leads</div></div>
+              <div><div className="font-head text-2xl">{egp(sum.pipeline.open_value)}</div><div className="text-xs text-muted">Open value (EGP)</div></div>
+              <div><div className="font-head text-2xl">{sum.pipeline.win_rate_pct != null ? sum.pipeline.win_rate_pct + "%" : "—"}</div><div className="text-xs text-muted">Win rate</div></div>
+              <div><div className={cn("font-head text-2xl", sum.pipeline.overdue_follow_ups > 0 && "text-bad")}>{sum.pipeline.overdue_follow_ups}</div><div className="text-xs text-muted">Overdue follow-ups</div></div>
             </div>
             <Link href="/pipeline" className="mt-2 inline-block text-sm font-bold text-light">Pipeline →</Link>
           </Card>

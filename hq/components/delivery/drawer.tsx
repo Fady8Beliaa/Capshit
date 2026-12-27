@@ -132,7 +132,8 @@ export function MoveSheet({ d, to, refs, admin = false, names, onClose, onDone }
   const [handed, setHanded] = useState(admin);
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   const needReason = NEEDS_REASON.includes(to);
-  const COLLECT = refs.pay_methods.filter((p) => /cash|instapay|vodafone|orange|etisalat|we pay/i.test(p.name));
+  // any of the shop's saved payment methods can be taken at the door (not the internal "with couriers" bucket)
+  const COLLECT = refs.pay_methods.filter((p) => p.id !== refs.cod_method_id && !/courier cash/i.test(p.name));
 
   async function save() {
     setError("");

@@ -238,15 +238,15 @@ export function DCard({ d, onOpen, hi = false }: { d: Delivery; onOpen: () => vo
       className={cn("block w-full rounded-2xl border-2 bg-panel p-3 text-left transition-shadow hover:border-light", hi ? "border-yellow shadow-[0_0_0_4px_rgba(252,252,98,.35)]" : d.status === "failed" ? "border-bad" : "border-line")}>
       <div className="flex items-center gap-2">
         <span className="rounded-lg bg-yellow px-2 py-0.5 font-head text-sm text-ink">{d.ref}</span>
-        {d.status === "failed" && <Badge color="#FF6B6B">failed{d.attempts > 1 ? ` ×${d.attempts - (d.status === "failed" ? 0 : 1)}` : ""}</Badge>}
+        {d.status === "failed" && <Badge color="#FF6B6B">Failed{d.attempts > 1 ? ` ×${d.attempts - (d.status === "failed" ? 0 : 1)}` : ""}</Badge>}
         {DONE.includes(d.status) && <Badge color={STATUS[d.status].color}>{STATUS[d.status].label}</Badge>}
         {d.status === "delivered" && (/courier/i.test(d.collected_method ?? "") && !d.settlement_id
-          ? <Badge color="#FCFC62">cash with courier</Badge>
-          : <Badge color="#86D97A">{d.payment_timing === "prepaid" ? "paid" : "money in"}</Badge>)}
+          ? <Badge color="#FCFC62">Cash with courier</Badge>
+          : <Badge color="#86D97A">{d.payment_timing === "prepaid" ? "Paid" : "Money in"}{d.collected_method && !/courier/i.test(d.collected_method) ? ` · ${d.collected_method}` : ""}</Badge>)}
         <span className="ml-auto font-head text-yellow">{egp(d.payment_timing === "prepaid" ? 0 : d.to_collect)}</span>
       </div>
       <div className="mt-1.5 font-extrabold">{d.customer_name}</div>
-      <div className="text-sm text-light">{d.zone ?? "no area"}</div>
+      <div className="text-sm text-light">{d.zone ?? "No area"}</div>
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
         {(d.lines ?? []).map((l) => <span key={l.item_id} className="flex items-center gap-1 rounded-md bg-panel-2 px-1.5 py-0.5 text-xs"><CapIcon color={l.color} size={16} />{l.qty}× {l.item}</span>)}
       </div>

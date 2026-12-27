@@ -63,7 +63,7 @@ function RunCard({ d, onOpen }: { d: Delivery; onOpen: () => void }) {
         {d.landmark && <div className="text-sm">📍 {d.landmark}</div>}
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {(d.lines ?? []).map((l) => <span key={l.item_id} className="flex items-center gap-1 rounded-md bg-panel-2 px-1.5 py-0.5 text-xs"><CapIcon color={l.color} size={16} />{l.qty}× {l.item}</span>)}
-          {d.payment_timing === "prepaid" && <Badge color="#4ade80">prepaid</Badge>}
+          {d.payment_timing === "prepaid" && <Badge color="#4ade80">Prepaid</Badge>}
           {d.scheduled_for && <span className="text-xs text-muted">{niceDay(d.scheduled_for)}</span>}
         </div>
       </button>

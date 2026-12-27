@@ -67,7 +67,7 @@ export function Cashier({ leadId = null, po = null }: { leadId?: number | null; 
     const inBasket = basket.find((l) => l.item === it.id);
     const free = it.free ?? it.left;
     if (inBasket) {
-      if (inBasket.qty >= free) return flash(free < it.left ? `Only ${free} ${it.name} free, the rest are reserved for deliveries` : `Only ${it.left} ${it.name} left`);
+      if (inBasket.qty >= free) return flash(free < it.left ? `Only ${free} ${it.name} free, the rest are reserved online` : `Only ${it.left} ${it.name} left`);
       setBasket(basket.map((l) => (l.item === it.id ? { ...l, qty: l.qty + 1 } : l)));
     } else setBasket([...basket, { item: it.id, qty: 1, price: it.price }]);
   }
@@ -115,7 +115,7 @@ export function Cashier({ leadId = null, po = null }: { leadId?: number | null; 
                   </div>
                   <div className="text-sm text-muted">{egp(it.price)} EGP{admin ? ` · ${it.sold} sold · ${it.kept} kept · ${egp(revenue.get(it.id) ?? 0)} EGP` : ""}</div>
                   {admin && !it.cost_per_piece && <div className="text-xs font-bold text-yellow">No cost set yet: tap ✎ to add it</div>}
-                  {!!it.reserved && <div className="text-xs font-bold text-light" data-reserved={it.reserved}>🛵 {it.reserved} reserved for deliveries · {it.free} free</div>}
+                  {!!it.reserved && <div className="text-xs font-bold text-light" data-reserved={it.reserved}>🛵 {it.reserved} reserved online · {it.free} free</div>}
                 </div>
                 <div className="text-right">
                   {it.left <= 0 ? <span className="font-head text-bad">SOLD OUT</span>

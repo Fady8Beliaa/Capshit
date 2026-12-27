@@ -11,13 +11,13 @@ import type { PO } from "./types";
 
 const FIELD_ERR: Record<string, string> = {
   name: "Name: 2 to 80 characters.", phone: "Check the phone number.", maps_url: "The maps link must start with https://",
-  zone: "Pick the area again.", fulfillment: "Pick delivery or pickup.",
+  zone: "Pick the area again.", fulfillment: "Check the delivery details.",
 };
 
 /** Fix an order's details (name, phone, area, address, landmark…). If it already has a delivery, the courier's card follows. */
 export function EditOrderSheet({ po, onClose, onDone }: { po: PO; onClose: () => void; onDone: (m: string) => void }) {
   const [refs, setRefs] = useState<Refs | null>(null);
-  const [ship, setShip] = useState<"delivery" | "pickup">(po.fulfillment === "delivery" || po.address ? "delivery" : "pickup");
+  const ship = "delivery";   // no pickup: every order is delivered
   const [name, setName] = useState(po.name); const [phone, setPhone] = useState(po.phone); const [ig, setIg] = useState(po.instagram ?? "");
   const [gov, setGov] = useState<"Cairo" | "Giza">(po.governorate === "Giza" ? "Giza" : "Cairo");
   const [zone, setZone] = useState(po.zone_id ? String(po.zone_id) : "");
@@ -57,8 +57,6 @@ export function EditOrderSheet({ po, onClose, onDone }: { po: PO; onClose: () =>
         <div><Label htmlFor="ep">Phone *</Label><Input id="ep" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
       </div>
       <Label htmlFor="ei">Instagram</Label><Input id="ei" value={ig} onChange={(e) => setIg(e.target.value)} placeholder="@handle" maxLength={60} />
-      <Label>How do they get it?</Label>
-      <Chips options={[{ value: "delivery", label: "🛵 Delivery" }, { value: "pickup", label: "🤝 Pickup" }]} value={ship} onChange={(v) => v && setShip(v as "delivery" | "pickup")} />
       {ship === "delivery" && (<>
         <div className="grid grid-cols-[auto_1fr] gap-2">
           <div><Label>City</Label><Chips size="sm" options={[{ value: "Cairo", label: "Cairo" }, { value: "Giza", label: "Giza" }]} value={gov} onChange={(v) => { if (v) { setGov(v as "Cairo" | "Giza"); setZone("") } }} /></div>

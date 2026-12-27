@@ -96,7 +96,7 @@ export function Checkout({
               <div className="flex items-center gap-2.5">
                 <CapIcon color={it.color} size={30} />
                 <span className="font-extrabold">{it.name}</span>
-                <span className="text-xs text-muted">{it.free ?? it.left} free{it.reserved ? ` · ${it.reserved} reserved` : ""}</span>
+                <span className="text-xs text-muted">{it.free ?? it.left} free{it.reserved ? ` · ${it.reserved} reserved online` : ""}</span>
                 <button type="button" onClick={() => setLines(lines.filter((_, j) => j !== i))} className="ml-auto p-1.5 text-muted hover:text-bad" aria-label={`Remove ${it.name}`}><Trash2 size={18} /></button>
               </div>
               <div className="mt-2.5 flex items-center gap-2">

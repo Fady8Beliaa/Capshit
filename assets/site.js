@@ -39,7 +39,7 @@ async function rpc(fn, body = {}){
   const headers = { 'Content-Type':'application/json', apikey:C.SUPABASE_ANON_KEY };
   if (!C.SUPABASE_ANON_KEY.startsWith('sb_')) headers.Authorization = 'Bearer ' + C.SUPABASE_ANON_KEY;
   const r = await fetch(C.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method:'POST', headers, body:JSON.stringify(body) });
-  if (!r.ok) throw new Error('rpc ' + r.status);
+  if (!r.ok){ let m = 'rpc ' + r.status; try{ m = (await r.json()).message || m }catch(e){} throw new Error(m) }
   return r.json();
 }
 const DEMO_ITEMS = [
@@ -145,6 +145,7 @@ function cardHTML(it, best){
 }
 async function loadCatalog(){
   try{ CAT = await rpc('shop_catalog'); }catch(e){ CAT = { items:DEMO_ITEMS, preorders_open:true, promo_pct:0, offline:true } }
+  if (!DEMO && !CAT.offline){ try{ const st = await rpc('shop_stock'); if (st && st.status === 'ok') FREE = new Map(st.items.map(x => [x.item_id, x.free])) }catch(e){} }
   if (!CAT.preorders_open && $('#statusPill')){ $('#statusPill').textContent = 'Orders are closed for now'; }
   const g = $('#grid');
   if (g) g.innerHTML = CAT.items.map(it => cardHTML(it)).join('');
@@ -159,6 +160,7 @@ async function loadCatalog(){
   if (CAT.xmas_drop_date && $('#countdown')) startCountdown(CAT.xmas_drop_date);
   renderCart();
   if ($('#capView') && capSlug()) renderCap(capSlug());
+  markSoldOut();
   // a cap renamed or removed in HQ: its spot on the group photo stops linking
   $$('#gangHot a').forEach(a => { a.hidden = !CAT.items.some(i => capHref(i) === a.getAttribute('href')) });
 }
@@ -181,8 +183,17 @@ let step = 'cart';
 const MAX_QTY = 20;
 function saveCart(){ store.set('capshit_cart', cart); store.set('capshit_promo', promo) }
 function cartQty(){ return cart.reduce((a, l) => a + l.qty, 0) }
+// free caps per cap from HQ (null = unknown, so nothing is limited)
+let FREE = null;
+const freeOf = id => (FREE && FREE.has(id) ? FREE.get(id) : Infinity);
+const inCart = id => (cart.find(l => l.id === id)?.qty || 0);
+function markSoldOut(){
+  if (!FREE) return;
+  document.querySelectorAll('[data-add]').forEach(b => { const id = +b.dataset.add; if (FREE.has(id) && FREE.get(id) <= 0){ b.disabled = true; b.textContent = 'Sold out'; b.classList.add('sold-out') } });
+}
 function add(id){
-  if (!CAT.preorders_open){ toast('orders are closed right now'); return }
+  if (!CAT.preorders_open){ toast('Orders are closed right now.'); return }
+  if (inCart(id) >= freeOf(id)){ const n = freeOf(id); toast(n <= 0 ? `Sorry, ${itemById(id)?.name || 'this cap'} is sold out.` : `Only ${n} ${itemById(id)?.name || 'caps'} left.`); return }
   if (cartQty() >= MAX_QTY){ toast('max ' + MAX_QTY + ' caps per order'); return }
   const l = cart.find(x => x.id === id); l ? l.qty++ : cart.push({ id, qty:1 });
   saveCart(); renderCart(); const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
@@ -221,12 +232,13 @@ function renderCart(){
     ${t.tba ? `<div class="sum"><span>xmas edition</span><span>price TBA</span></div>` : ''}
     <div class="sum total"><span>total</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>
     ${t.saved > 0 ? `<p class="saved">you're saving ${egp(t.saved)} 🔥</p>` : ''}
-    <p class="muted" style="margin:8px 0 14px">Nothing to pay now. We confirm by phone, then you pay on pickup or delivery.</p>
+    <p class="muted" style="margin:8px 0 14px">Nothing to pay now. We confirm by phone, then you pay on delivery.</p>
     <button class="btn" id="toCheckout" style="width:100%;justify-content:center">Checkout →</button>`;
 }
 $('#drawerBody').addEventListener('click', async e => {
   const t = e.target;
-  if (t.dataset.inc){ if (cartQty() >= MAX_QTY) return toast('max ' + MAX_QTY + ' caps'); cart.find(l => l.id == t.dataset.inc).qty++; }
+  if (t.dataset.inc){ if (cartQty() >= MAX_QTY) return toast('Max ' + MAX_QTY + ' caps per order.');
+    if (inCart(+t.dataset.inc) >= freeOf(+t.dataset.inc)) return toast(`Only ${freeOf(+t.dataset.inc)} ${itemById(+t.dataset.inc)?.name || 'caps'} left.`); cart.find(l => l.id == t.dataset.inc).qty++; }
   else if (t.dataset.dec){ const l = cart.find(l => l.id == t.dataset.dec); l.qty--; if (!l.qty) cart = cart.filter(x => x !== l); }
   else if (t.dataset.rm){ cart = cart.filter(l => l.id != t.dataset.rm); }
   else if (t.id === 'promoBtn'){
@@ -265,8 +277,6 @@ function deliveryFee(zoneId){
   if (DLV.free_over_qty > 0 && cartQty() >= DLV.free_over_qty) return 0;
   if (DLV.fee_mode === 'flat') return DLV.flat_fee || 0;
   const z = zoneById(zoneId); return z ? z.fee : (DLV.flat_fee || 0) }
-const PAY_OPTS = [['cash_on_delivery', '💵 Cash on delivery'], ['instapay_on_delivery', '📲 InstaPay on delivery'],
-                  ['wallet_on_delivery', '👛 Wallet on delivery'], ['prepaid_instapay', '⚡ Pay now by InstaPay']];
 async function renderForm(){
   $('#drawerTitle').textContent = 'almost yours';
   $('#drawerBody').innerHTML = '<div class="loading-card" style="height:320px"></div>'; $('#drawerFoot').innerHTML = '';
@@ -276,7 +286,6 @@ async function renderForm(){
   // a saved address from before HQ had areas: match its area name to an HQ area
   if (V2 && !addr.zone && addr.area){ const a = addr.area.toLowerCase(), g = CITY_NAME[addr.city];
     const z = D.zones.find(z => z.governorate === g && z.name.toLowerCase().includes(a)) || D.zones.find(z => z.governorate === g && /^other/i.test(z.name)); if (z) addr.zone = String(z.id) }
-  const shipDefault = !canDeliver ? 'pickup' : saved.ship === 'pickup' ? 'pickup' : 'delivery';
   const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
   $('#drawerTitle').textContent = 'almost yours';
   $('#drawerBody').innerHTML = `
@@ -286,12 +295,9 @@ async function renderForm(){
       <div class="field" id="fPromo"><span>promo code (optional)</span><div id="formPromo"></div></div>
       <label class="field"><span>instagram (optional)</span><input name="ig" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@yourhandle" maxlength="60" value="${esc(saved.ig || '')}"></label>
       <fieldset class="ship" id="fShip">
-        <legend>how do you want it?</legend>
-        <div class="ship-pick">
-          <label${canDeliver ? '' : ' hidden'}><input type="radio" name="ship" value="delivery" ${shipDefault === 'delivery' ? 'checked' : ''}><span>🛵 Delivery</span></label>
-          <label><input type="radio" name="ship" value="pickup" ${shipDefault === 'pickup' ? 'checked' : ''}><span>🤝 Pickup</span></label>
-        </div>
-        ${canDeliver ? '' : '<p class="muted ship-note">Delivery is paused right now. Pickup only.</p>'}
+        <legend>Where should we deliver it? 🛵</legend>
+        <input type="hidden" name="ship" value="delivery">
+        ${canDeliver ? '' : '<p class="muted ship-note">Delivery is paused right now, so we can\'t take orders. Try again soon.</p>'}
         <div class="ship-addr" id="shipAddr">
           ${addr.street ? '<p class="addr-saved">✓ using your saved address. change anything below.</p>' : ''}
           <div class="field-row">
@@ -310,14 +316,8 @@ async function renderForm(){
           <label class="field"><span>extra description (optional)</span><textarea name="extra" rows="2" maxlength="160" placeholder="e.g. next to the pharmacy, blue gate">${esc(addr.extra || '')}</textarea></label>
           ${V2 ? `<label class="field" id="fMaps"><span>google maps link (optional)</span><input name="maps" type="url" inputmode="url" maxlength="500" placeholder="https://maps.app.goo.gl/…" value="${esc(addr.maps || '')}"></label>
           <label class="field"><span>best time to deliver (optional)</span><input name="slot" maxlength="60" placeholder="e.g. after 6pm, weekends" value="${esc(addr.slot || '')}"></label>
-          <fieldset class="ship pay" id="fPay"><legend>how will you pay?</legend><div class="pay-pick">
-            ${PAY_OPTS.map(([v, l]) => `<label><input type="radio" name="pay" value="${v}" ${(addr.pay || 'cash_on_delivery') === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
-          </div><p class="muted ship-note" id="payNote"></p></fieldset>` : ''}
+          <div class="pay-cod" id="fPay"><b>💵 Cash on delivery</b><p class="muted ship-note">You pay when the courier arrives. Cash, InstaPay or a mobile wallet (Vodafone Cash, Orange Cash, Etisalat Cash) are all fine at the door.</p></div>` : ''}
           <label class="check"><input type="checkbox" name="saveAddr" ${addr.street || !store.get('capshit_addr_off', false) ? 'checked' : ''}><span>Save this address on this phone for next time</span></label>
-        </div>
-        <div class="ship-pickup" id="shipPickup">
-          <p class="muted">We'll agree on the place and time when we call you.</p>
-          <label class="field"><span>anything we should know? (optional)</span><textarea name="note" rows="2" maxlength="160" placeholder="e.g. call me after 6pm"></textarea></label>
         </div>
       </fieldset>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -330,10 +330,10 @@ async function renderForm(){
     <button class="btn" id="sendBtn" style="flex:1;justify-content:center">Place order</button></div>`;
   const f = $('#poForm');
   const formTotal = () => { const t = totals(), n = cartQty(), caps = `${n} cap${n > 1 ? 's' : ''}${t.disc ? ` · −${egp(t.disc)}` : ''}`;
-    const del = V2 && f.ship.value === 'delivery', fee = del ? deliveryFee(f.area.value) : 0;
+    const del = V2 && f.ship.value === 'delivery', fee = del && !promo ? deliveryFee(f.area.value) : 0;   // a promo code means free delivery
     $('#formTotal').innerHTML = del
       ? `<div class="sum"><span>${caps}</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>
-         <div class="sum"><span>delivery${f.area.value ? '' : ' (pick your area)'}</span><span>${fee ? egp(fee) : 'free'}</span></div>
+         <div class="sum"><span>delivery${f.area.value ? '' : ' (pick your area)'}</span><span>${fee ? egp(fee) : promo ? 'Free with your code 🎉' : 'Free'}</span></div>
          <div class="sum total"><span>total</span><span>${egp(t.total + fee)}${t.tba ? ' +' : ''}</span></div>`
       : `<div class="sum total"><span>${caps}</span><span>${egp(t.total)}${t.tba ? ' +' : ''}</span></div>` };
   // promo code: the one from the cart, or add one here
@@ -365,13 +365,10 @@ async function renderForm(){
     formTotal() };
   f.city.addEventListener('change', () => fillAreas('')); f.area.addEventListener('change', showOther);
   fillAreas(V2 ? (addr.zone || '') : (addr.area || ''));
-  const payNote = () => { if (!V2) return; const p = f.pay.value;
-    $('#payNote').textContent = p === 'prepaid_instapay' ? "we'll send you the instapay details when we call to confirm." : p === 'wallet_on_delivery' ? 'vodafone cash, orange cash or etisalat cash, paid when the courier arrives.' : 'paid when the courier arrives.' };
-  if (V2){ $$('#poForm [name=pay]').forEach(r => r.addEventListener('change', payNote)); payNote() }
-  const showShip = () => { const del = f.ship.value === 'delivery'; $('#shipAddr').hidden = !del; $('#shipPickup').hidden = del; formTotal() };
+  const showShip = () => { $('#shipAddr').hidden = false; formTotal() };
   $$('#poForm [name=ship]').forEach(r => r.addEventListener('change', showShip)); showShip();
   // the send button waits for the consent tick
-  const syncSend = () => { $('#sendBtn').disabled = !f.consent.checked; $('#fConsent').classList.remove('bad') };
+  const syncSend = () => { $('#sendBtn').disabled = !f.consent.checked || (V2 && !canDeliver); $('#fConsent').classList.remove('bad') };
   f.consent.addEventListener('change', syncSend);
   f.addEventListener('input', e => { const l = e.target.closest('.field'); if (l) l.classList.remove('bad') });
   f.addEventListener('change', e => { const l = e.target.closest('.field'); if (l) l.classList.remove('bad') });
@@ -398,23 +395,23 @@ async function submit(){
   const phoneOk = eg ? /^01[0125]\d{8}$/.test(pd) : phone.replace(/\D/g, '').length >= 10;
   $('#fName').classList.toggle('bad', name.length < 2); $('#fPhone').classList.toggle('bad', !phoneOk);
   if (name.length < 2 || !phoneOk){ m.textContent = eg && name.length >= 2 ? 'use an egyptian mobile number, like 010 1234 5678' : 'add your name and a real phone number'; return }
-  if (!f.consent.checked){ $('#fConsent').classList.add('bad'); m.textContent = 'tick the box to agree to the Terms & Conditions and the Privacy Policy'; return }
+  if (!f.consent.checked){ $('#fConsent').classList.add('bad'); m.textContent = 'Tick the box to agree to the Terms & Conditions and the Privacy Policy.'; return }
   const V2 = !!DLV, ship = f.ship.value, val = k => f[k] ? f[k].value.trim().replace(/\s+/g, ' ') : '';
   const addr = { city:f.city.value, area:f.area.value, areaOther:val('areaOther'), street:val('street'), bldg:val('bldg'), floor:val('floor'), aptNo:val('aptNo'), extra:val('extra') };
-  if (V2){ Object.assign(addr, { zone:f.area.value, area:(zoneById(f.area.value) || {}).name || '', maps:val('maps'), slot:val('slot'), pay:f.pay ? f.pay.value : 'cash_on_delivery' }) }
+  if (V2){ Object.assign(addr, { zone:f.area.value, area:(zoneById(f.area.value) || {}).name || '', maps:val('maps'), slot:val('slot'), pay:'cash_on_delivery' }) }
   if (ship === 'delivery'){
     const miss = { fCity:!addr.city, fArea:!addr.area, fAreaOther:!V2 && addr.area === 'other' && addr.areaOther.length < 2, fStreet:addr.street.length < 3, fBldg:!addr.bldg };
     if (V2) miss.fMaps = !!addr.maps && !/^https:\/\/\S+$/i.test(addr.maps);
     Object.entries(miss).forEach(([id, bad]) => $('#' + id).classList.toggle('bad', bad));
     if (miss.fMaps && Object.values(miss).filter(Boolean).length === 1){ m.textContent = 'the maps link should start with https:// (or leave it empty)'; return }
-    if (Object.values(miss).some(Boolean)){ m.textContent = 'add your city, area, street and building number so we can deliver'; return }
+    if (Object.values(miss).some(Boolean)){ m.textContent = 'Add your city, area, street and building number so we can deliver.'; return }
   }
   // HQ shows this note on each order (and in the CSV)
   const areaName = addr.area === 'other' ? addr.areaOther : addr.area;
   const where = ship === 'delivery'
     ? 'DELIVERY: ' + [CITY_NAME[addr.city] + ' · ' + areaName, addr.street, 'bldg ' + addr.bldg, addr.floor && 'floor ' + addr.floor, addr.aptNo && 'apt ' + addr.aptNo].filter(Boolean).join(', ')
       + (addr.extra ? ' · ' + addr.extra : '')
-    : 'PICKUP' + (val('note') ? ' · ' + val('note') : '');
+    : '';
   const note = where.slice(0, 500);
   const street = [addr.street, 'bldg ' + addr.bldg, addr.floor && 'floor ' + addr.floor, addr.aptNo && 'apt ' + addr.aptNo].filter(Boolean).join(', ');
   const btn = $('#sendBtn'); btn.disabled = true; btn.textContent = 'Sending…'; m.textContent = '';
@@ -427,13 +424,13 @@ async function submit(){
       : await rpc('preorder_submit_v2', ship === 'delivery'
           ? { ...base, p_note:null, p_fulfillment:'delivery', p_zone_id:Number(addr.zone), p_address:street.slice(0, 300), p_landmark:addr.extra || null,
               p_maps_url:addr.maps || null, p_slot:addr.slot || null, p_pay:addr.pay }
-          : { ...base, p_note:val('note') ? val('note').slice(0, 500) : null, p_fulfillment:'pickup' });
-    const errs = { invalid:'check your details', too_many:'you already sent a few orders today. DM us on Instagram.', busy:'we\'re swamped, try again in a minute',
-      closed:'orders just closed. follow us for the next drop.', promo_used:'your code was already used, remove it and try again',
-      promo_reserved:'your code is already on another order, remove it and try again', promo_not_found:'your code is not valid, remove it and try again',
-      delivery_off:'delivery is paused right now. pick pickup, or try again later.' };
-    const fields = { phone:'that phone number looks off', zone:'pick your area again', address:'add your street and building number', pay:'pick how you\'ll pay' };
-    if (r.status !== 'ok'){ m.textContent = fields[r.field] || errs[r.status] || 'something went wrong, try again'; btn.disabled = false; btn.textContent = 'Place order'; return }
+          : { ...base, p_note:null, p_fulfillment:'delivery' });
+    const errs = { invalid:'Check your details.', too_many:'You already sent a few orders today. DM us on Instagram.', busy:'We\'re swamped. Try again in a minute.',
+      closed:'Orders just closed. Follow us for the next drop.', promo_used:'Your code was already used. Remove it and try again.',
+      promo_reserved:'Your code is already on another order. Remove it and try again.', promo_not_found:'Your code isn\'t valid. Remove it and try again.',
+      delivery_off:'Delivery is paused right now. Try again later.' };
+    const fields = { phone:'That phone number looks off.', zone:'Pick your area again.', address:'Add your street and building number.', pay:'Pick how you\'ll pay.' };
+    if (r.status !== 'ok'){ m.textContent = fields[r.field] || errs[r.status] || 'Something went wrong. Try again.'; btn.disabled = false; btn.textContent = 'Place order'; return }
     const mine = store.get('capshit_orders', []); mine.unshift({ ref:r.ref, at:Date.now() }); store.set('capshit_orders', mine.slice(0, 5));
     cart = []; promo = null; saveCart(); renderCart(); step = 'done';
     $('#drawerTitle').textContent = 'locked in';
@@ -444,7 +441,11 @@ async function submit(){
       <a class="btn small blue" href="${esc(C.IG_URL)}" target="_blank" rel="noopener">Follow ${esc(C.IG_HANDLE)}</a></div>`;
     $('#drawerFoot').innerHTML = `<button class="btn" data-close style="width:100%;justify-content:center">Back to the site</button>`;
     confetti();
-  }catch(err){ m.textContent = 'connection problem, try again'; btn.disabled = false; btn.textContent = 'Place order' }
+  }catch(err){
+    const so = /sold_out: (.+) \((\d+) left\)/.exec(err.message || '');
+    m.textContent = so ? (+so[2] ? `Only ${so[2]} ${so[1]} left. Lower the number in your cart and try again.` : `Sorry, ${so[1]} just sold out. Remove it from your cart and try again.`) : 'Connection problem. Try again.';
+    if (so) loadCatalog();
+    btn.disabled = false; btn.textContent = 'Place order' }
 }
 
 /* drawer / modal open-close */
@@ -542,7 +543,8 @@ const HOME_TITLE = document.title;
 let homeY = 0;
 const capSlug = () => { const m = location.pathname.match(/^\/cap\/([^/]+)\/?$/); return m ? decodeURIComponent(m[1]).toLowerCase() : null };
 const priceHTML = it => it.price == null ? 'TBA' : (it.compare_at_price ? `<s class="was">${it.compare_at_price}</s> ` : '') + `${it.price} <small>EGP</small>`;
-function renderCap(slug){
+function renderCap(slug){ renderCapPage(slug); markSoldOut() }
+function renderCapPage(slug){
   const v = $('#capView');
   if (!CAT.items.length){ v.innerHTML = `<div class="wrap"><div class="loading-card" style="height:520px"></div></div>`; return }
   const it = CAT.items.find(i => slugify(i.name) === slug);
@@ -584,7 +586,7 @@ function renderCap(slug){
         </div>
         <ul class="facts">
           <li><b>Fit</b><span>One size, adjustable strap.</span></li>
-          <li><b>Pay</b><span><span class="d-only">Nothing online. We call to confirm, you pay on pickup or delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</span><span class="m-only">Pay on pickup or delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</span></span></li>
+          <li><b>Pay</b><span><span class="d-only">Nothing online. We call to confirm, you pay on delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</span><span class="m-only">Pay on pickup or delivery: cash, InstaPay, Vodafone Cash, Orange Cash or card.</span></span></li>
           <li><b>Codes</b><span>Got a <b class="code" style="font-family:inherit">HIT-</b> code from the game? Add it in the cart.</span></li>
         </ul>
       </div>

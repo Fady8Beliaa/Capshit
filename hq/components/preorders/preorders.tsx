@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AtSign, Copy, MessageCircle, Pencil, ShoppingBag, Truck } from "lucide-react";
+import { AtSign, Copy, MessageCircle, Pencil, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cairoDay, cairoTime, cn, downloadCsv, egp, niceDay } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
   const [cancel, setCancel] = useState<PO | null>(null);
   const [deliver, setDeliver] = useState<PO | null>(null);
   const [edit, setEdit] = useState<PO | null>(null);
-  // confirming an order = setting up its delivery or pickup run (courier, date, fee); then HQ jumps to its card.
+  // confirming an order = setting up its delivery run (courier, date, fee).
   // (before 24-hq-delivery.sql is run, fulfillment is missing and Confirmed just changes the status)
   // the Delivery board, read directly: which orders already have a delivery (works with any version of the orders list)
   const [dl, setDl] = useState<Map<string, { id: number; status: string }> | null>(null);
@@ -53,13 +53,14 @@ export function Preorders({ focusId }: { focusId: number | null }) {
   async function confirm(p: PO) {
     if (!installed || !refs) return move(p, "confirmed");
     if (p.lines.some((l) => l.unit_price == null)) return setDeliver(p);
-    let fulfillment = p.fulfillment;
-    if (fulfillment === undefined) {   // older orders list: look it up
+    // everything is delivered (no pickup): an order needs its address first
+    let address = p.address;
+    if (p.fulfillment === undefined && !address) {   // older orders list: look it up
       const { data: t } = await createClient().rpc("preorder_track_v2", { p_ref: p.ref, p_phone: p.phone });
-      fulfillment = t?.fulfillment;
+      address = t?.address ?? t?.delivery?.address ?? null;
     }
-    const kind = p.address || fulfillment === "delivery" ? "in_house" : "pickup";
-    const method = refs.methods.find((m) => !m.archived && m.kind === kind) ?? refs.methods.find((m) => !m.archived);
+    if (!address) { setEdit(p); return setError(`${p.ref} has no address yet. Add it here, save, then press Confirmed again.`) }
+    const method = refs.methods.find((m) => !m.archived && m.kind === "in_house") ?? refs.methods.find((m) => !m.archived && m.kind !== "pickup");
     const prepaid = p.pay_preference === "prepaid_instapay" ? refs.pay_methods.find((m) => /instapay/i.test(m.name)) : undefined;
     // one courier for this method → he gets the run; more than one → pick on the delivery card
     const riders = method?.kind === "in_house" ? refs.couriers.filter((c) => c.active !== false && (c.method_id == null || c.method_id === method.id)) : [];
@@ -120,11 +121,6 @@ export function Preorders({ focusId }: { focusId: number | null }) {
             </div>)}
           <p className="mt-2 text-xs text-muted">New + contacted + confirmed. Check it before restocking.</p>
         </Card>
-        <Card>
-          <CardTitle>At pickup</CardTitle>
-          <p className="text-sm text-muted">Open the Cashier, search the <b className="text-white">PO-</b> code or phone under “Online order pickup”, and complete the sale there.</p>
-          <Link href="/cashier" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-yellow px-4 py-2.5 font-extrabold text-ink shadow-[3px_3px_0_#000]"><ShoppingBag size={17} /> Open Cashier</Link>
-        </Card>
       </div>
 
       <div className="no-scrollbar -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1">
@@ -178,7 +174,6 @@ export function Preorders({ focusId }: { focusId: number | null }) {
                       <Truck size={15} /> Delivery: {DSTATUS[deliveryOf(p)!.status as DStatus]?.label ?? "open"} →</Link>
                   ) : ["new", "contacted", "confirmed"].includes(p.status) && <>
                     {toDelivery(p) && p.status === "confirmed" && <Button size="sm" variant="blue" disabled={busyId === p.id} onClick={() => confirm(p)}><Truck size={15} /> → Delivery</Button>}
-                    <Link href={`/cashier?po=${p.ref}`} className={p.fulfillment === "delivery" ? "inline-flex items-center rounded-xl border-2 border-line px-3 py-1 text-sm font-bold" : "inline-flex items-center rounded-xl bg-yellow px-3 py-1.5 text-sm font-extrabold text-ink"}>{p.fulfillment === "delivery" ? "Pickup instead" : "Complete sale"}</Link>
                     <Button size="sm" variant="ghost" onClick={() => setCancel(p)}>Cancel</Button></>}
                   {deliveryOf(p) && ["confirmed"].includes(p.status) && ["confirmed", "processing"].includes(deliveryOf(p)!.status) && <Button size="sm" variant="ghost" onClick={() => setCancel(p)}>Cancel</Button>}
                   {p.status === "fulfilled" && p.order_id && <span className="text-sm font-bold text-good">Sale #{p.order_id}</span>}

@@ -9,6 +9,7 @@ import { Card, CardTitle, Badge } from "@/components/ui/card";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
 import { Chips } from "@/components/ui/chips";
+import Link from "next/link";
 import { CapIcon } from "@/components/cap-icon";
 
 type Cap = { id: number; name: string; color: string; price: number; start_qty: number; low_stock_at: number; cost_per_piece: number; archived_at: string | null; sort: number;
@@ -34,6 +35,8 @@ export function Stock() {
   const [showArchived, setShowArchived] = useState(false);
   const [sheet, setSheet] = useState<{ kind: "new" | "edit" | "restock" | "adjust" | "void"; cap?: Cap; target?: { table: "restock" | "adjust"; id: number; label: string } } | null>(null);
   const [n, setN] = useState(0);
+  // caps held for confirmed deliveries: which orders, how many (they can't be sold at the Cashier)
+  const [held, setHeld] = useState<Map<number, { id: number; ref: string; qty: number; status: string }[]>>(new Map());
 
   const load = useCallback(async () => {
     try {
@@ -45,6 +48,13 @@ export function Stock() {
         sb.from("stock_adjustments").select("*").order("created_at", { ascending: false }).limit(500),
         loadRefs(),
       ]);
+      const ds = await sb.rpc("hq_deliveries", { p_status: null, p_from: null, p_to: null, p_limit: 2000 });
+      const hold = new Map<number, { id: number; ref: string; qty: number; status: string }[]>();
+      if (!ds.error && ds.data?.status === "ok")
+        for (const d of ds.data.deliveries as { id: number; ref: string; status: string; lines: { item_id: number; qty: number }[] | null }[])
+          if (["confirmed", "processing", "out_for_delivery", "failed"].includes(d.status))
+            for (const l of d.lines ?? []) hold.set(l.item_id, [...(hold.get(l.item_id) ?? []), { id: d.id, ref: d.ref, qty: l.qty, status: d.status }]);
+      setHeld(hold);
       const err = c.error || s.error || r.error || a.error;
       if (err) throw new Error(err.message);
       setCaps(c.data as Cap[]); setRestocks(r.data as Restock[]); setAdjusts(a.data as Adjust[]); setRefs(rf);
@@ -100,7 +110,19 @@ export function Stock() {
                     {c.archived_at ? <Badge color="#8A8D91">Archived</Badge> : <Badge color={SHOP[c.shop_status]?.color}>{SHOP[c.shop_status]?.label}</Badge>}{!c.archived_at && low && <Badge color="#FF6B6B">Low stock</Badge>}</span></td>
                   <td className="p-3 text-right">{c.compare_at_price && c.compare_at_price > c.price ? <s className="mr-1 text-muted">{egp(c.compare_at_price)}</s> : null}{egp(c.price)}</td>
                   <td className={cn("p-3 text-right", !Number(c.cost_per_piece) && "font-bold text-yellow")}>{Number(c.cost_per_piece) ? egp(c.cost_per_piece) : "not set"}</td>
-                  <td className="p-3 text-right font-head text-lg">{x ? `${x.left} / ${x.total}` : "—"}</td>
+                  <td className="p-3 text-right font-head text-lg">{x ? `${x.left} / ${x.total}` : "—"}
+                    {!!held.get(c.id)?.length && (() => {
+                      const h = held.get(c.id)!, r = h.reduce((a, o) => a + o.qty, 0);
+                      return (
+                        <div className="mt-1 font-body text-xs font-bold text-light" data-held={r}>
+                          🛵 {r} reserved online · {Math.max(0, (x?.left ?? 0) - r)} free
+                          <div className="mt-0.5 flex flex-wrap justify-end gap-1">
+                            {h.map((o) => <Link key={o.id + "-" + o.ref} href={`/delivery?card=${o.id}`} className="rounded-md bg-panel-2 px-1.5 py-0.5 font-head text-[11px] text-yellow hover:underline" title={`${o.qty} for ${o.ref} (${o.status.replace(/_/g, " ")})`}>{o.ref}{o.qty > 1 ? ` ×${o.qty}` : ""}</Link>)}
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </td>
                   <td className="p-3 text-right">{x?.units_sold ?? "—"}</td>
                   <td className="p-3 text-right">{x ? egp(x.net_sales) : "—"}</td>
                   <td className="p-3 text-right">{x ? egp(x.margin) : "—"}</td>
