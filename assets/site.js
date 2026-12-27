@@ -87,7 +87,7 @@ function capSVG(color, opts = {}){
 }
 
 /* ---------------- strip ---------------- */
-const STRIP = C.STRIP || ['pre-orders are open', '50% off: 800 → 400 EGP', 'xmas edition dropping soon', "Head's up. Standards down.", 'decorate our tree, post it, tag us',
+const STRIP = C.STRIP || ['the drop is here', '50% off: 800 → 400 EGP', 'xmas edition dropping soon', "Head's up. Standards down.", 'decorate our tree, post it, tag us',
   'wear your bad influence', 'Got a HIT- code? Use it at checkout', C.CLEAN_MODE ? 'sorry, we don\'t do serious' : 'Zero f*cks given. Full caps worn.'];
 const setText = (sel, v) => { const el = $(sel); if (el) el.textContent = v };
 // tapes: four copies so the loop never runs short on wide screens (the animation moves by half)
@@ -145,7 +145,7 @@ function cardHTML(it, best){
 }
 async function loadCatalog(){
   try{ CAT = await rpc('shop_catalog'); }catch(e){ CAT = { items:DEMO_ITEMS, preorders_open:true, promo_pct:0, offline:true } }
-  if (!CAT.preorders_open && $('#statusPill')){ $('#statusPill').textContent = 'Pre-orders closed for now'; }
+  if (!CAT.preorders_open && $('#statusPill')){ $('#statusPill').textContent = 'Orders are closed for now'; }
   const g = $('#grid');
   if (g) g.innerHTML = CAT.items.map(it => cardHTML(it)).join('');
   // home page: the best sellers from config.js (falls back to the first two caps on sale if one is renamed)
@@ -182,8 +182,8 @@ const MAX_QTY = 20;
 function saveCart(){ store.set('capshit_cart', cart); store.set('capshit_promo', promo) }
 function cartQty(){ return cart.reduce((a, l) => a + l.qty, 0) }
 function add(id){
-  if (!CAT.preorders_open){ toast('pre-orders are closed right now'); return }
-  if (cartQty() >= MAX_QTY){ toast('max ' + MAX_QTY + ' caps per pre-order'); return }
+  if (!CAT.preorders_open){ toast('orders are closed right now'); return }
+  if (cartQty() >= MAX_QTY){ toast('max ' + MAX_QTY + ' caps per order'); return }
   const l = cart.find(x => x.id === id); l ? l.qty++ : cart.push({ id, qty:1 });
   saveCart(); renderCart(); const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
   const bd = $('#cartCount'); bd.classList.remove('pop'); void bd.offsetWidth; bd.classList.add('pop');
@@ -234,7 +234,7 @@ $('#drawerBody').addEventListener('click', async e => {
     const code = $('#promoIn').value.trim(); if (!code) return;
     t.disabled = true; const m = $('#promoMsg');
     try{ const r = await rpc('shop_check_promo', { p_code:code });
-      const msgs = { not_found:"that code doesn't exist. typo?", used:'that code was already used at the stand', reserved:'that code is already on another pre-order' };
+      const msgs = { not_found:"that code doesn't exist. typo?", used:'that code was already used at the stand', reserved:'that code is already on another order' };
       if (r.status === 'valid'){ promo = { code:(r.code || code).toUpperCase(), pct:r.promo_pct || 0 }; saveCart(); renderCart(); toast('code applied ✓'); return }
       m.className = 'msg err'; m.textContent = msgs[r.status] || 'could not check the code';
     }catch(err){ m.className = 'msg err'; m.textContent = 'connection problem, try again' }
@@ -327,7 +327,7 @@ async function renderForm(){
     </form>`;
   $('#drawerFoot').innerHTML = `<div id="formTotal"></div>
     <div style="display:flex;gap:10px;margin-top:14px"><button class="btn small blue" id="backBtn">← Cart</button>
-    <button class="btn" id="sendBtn" style="flex:1;justify-content:center">Send pre-order</button></div>`;
+    <button class="btn" id="sendBtn" style="flex:1;justify-content:center">Place order</button></div>`;
   const f = $('#poForm');
   const formTotal = () => { const t = totals(), n = cartQty(), caps = `${n} cap${n > 1 ? 's' : ''}${t.disc ? ` · −${egp(t.disc)}` : ''}`;
     const del = V2 && f.ship.value === 'delivery', fee = del ? deliveryFee(f.area.value) : 0;
@@ -346,7 +346,7 @@ async function renderForm(){
       const code = $('#formPromoIn').value.trim(), m = $('#formPromoMsg'); if (!code) return;
       const b = $('#formPromoBtn'); b.disabled = true; m.className = 'msg'; m.textContent = 'checking…';
       try{ const r = await rpc('shop_check_promo', { p_code:code });
-        const msgs = { not_found:"that code doesn't exist. typo?", used:'that code was already used at the stand', reserved:'that code is already on another pre-order' };
+        const msgs = { not_found:"that code doesn't exist. typo?", used:'that code was already used at the stand', reserved:'that code is already on another order' };
         if (r.status === 'valid'){ promo = { code:(r.code || code).toUpperCase(), pct:r.promo_pct || 0 }; saveCart(); promoUI(); formTotal(); toast('code applied ✓'); return }
         m.className = 'msg err'; m.textContent = msgs[r.status] || 'could not check the code';
       }catch(err){ m.className = 'msg err'; m.textContent = 'connection problem, try again' }
@@ -409,7 +409,7 @@ async function submit(){
     if (miss.fMaps && Object.values(miss).filter(Boolean).length === 1){ m.textContent = 'the maps link should start with https:// (or leave it empty)'; return }
     if (Object.values(miss).some(Boolean)){ m.textContent = 'add your city, area, street and building number so we can deliver'; return }
   }
-  // HQ shows this note on each pre-order (and in the CSV)
+  // HQ shows this note on each order (and in the CSV)
   const areaName = addr.area === 'other' ? addr.areaOther : addr.area;
   const where = ship === 'delivery'
     ? 'DELIVERY: ' + [CITY_NAME[addr.city] + ' · ' + areaName, addr.street, 'bldg ' + addr.bldg, addr.floor && 'floor ' + addr.floor, addr.aptNo && 'apt ' + addr.aptNo].filter(Boolean).join(', ')
@@ -428,23 +428,23 @@ async function submit(){
           ? { ...base, p_note:null, p_fulfillment:'delivery', p_zone_id:Number(addr.zone), p_address:street.slice(0, 300), p_landmark:addr.extra || null,
               p_maps_url:addr.maps || null, p_slot:addr.slot || null, p_pay:addr.pay }
           : { ...base, p_note:val('note') ? val('note').slice(0, 500) : null, p_fulfillment:'pickup' });
-    const errs = { invalid:'check your details', too_many:'you already sent a few pre-orders today. DM us on Instagram.', busy:'we\'re swamped, try again in a minute',
-      closed:'pre-orders just closed. follow us for the next drop.', promo_used:'your code was already used, remove it and try again',
-      promo_reserved:'your code is already on another pre-order, remove it and try again', promo_not_found:'your code is not valid, remove it and try again',
+    const errs = { invalid:'check your details', too_many:'you already sent a few orders today. DM us on Instagram.', busy:'we\'re swamped, try again in a minute',
+      closed:'orders just closed. follow us for the next drop.', promo_used:'your code was already used, remove it and try again',
+      promo_reserved:'your code is already on another order, remove it and try again', promo_not_found:'your code is not valid, remove it and try again',
       delivery_off:'delivery is paused right now. pick pickup, or try again later.' };
     const fields = { phone:'that phone number looks off', zone:'pick your area again', address:'add your street and building number', pay:'pick how you\'ll pay' };
-    if (r.status !== 'ok'){ m.textContent = fields[r.field] || errs[r.status] || 'something went wrong, try again'; btn.disabled = false; btn.textContent = 'Send pre-order'; return }
+    if (r.status !== 'ok'){ m.textContent = fields[r.field] || errs[r.status] || 'something went wrong, try again'; btn.disabled = false; btn.textContent = 'Place order'; return }
     const mine = store.get('capshit_orders', []); mine.unshift({ ref:r.ref, at:Date.now() }); store.set('capshit_orders', mine.slice(0, 5));
     cart = []; promo = null; saveCart(); renderCart(); step = 'done';
     $('#drawerTitle').textContent = 'locked in';
     $('#drawerBody').innerHTML = `<div class="success"><div style="font-size:54px">🧢</div><div class="h">that's a hit.</div>
-      <p>your pre-order code</p><div class="ref">${esc(r.ref)}</div>
+      <p>your order code</p><div class="ref">${esc(r.ref)}</div>
       ${r.grand_total != null ? `<p class="grand">total <b>${egp(r.grand_total)}</b>${r.delivery_fee ? ` <span class="muted">(incl. ${egp(r.delivery_fee)} delivery)</span>` : ''}${r.has_tba ? ' + the xmas cap' : ''}</p>` : ''}
       <p class="muted">Screenshot this. We'll call you on <b>${esc(phone)}</b> to confirm. Nothing to pay yet.</p><br>
       <a class="btn small blue" href="${esc(C.IG_URL)}" target="_blank" rel="noopener">Follow ${esc(C.IG_HANDLE)}</a></div>`;
     $('#drawerFoot').innerHTML = `<button class="btn" data-close style="width:100%;justify-content:center">Back to the site</button>`;
     confetti();
-  }catch(err){ m.textContent = 'connection problem, try again'; btn.disabled = false; btn.textContent = 'Send pre-order' }
+  }catch(err){ m.textContent = 'connection problem, try again'; btn.disabled = false; btn.textContent = 'Place order' }
 }
 
 /* drawer / modal open-close */
@@ -579,7 +579,7 @@ function renderCap(slug){
           ? "A limited cap we're keeping under wraps. Reserve one now and you're first in line when it drops; price confirmed at launch."
           : "One size, adjustable strap, zero seriousness. Built for people who'd rather have a good time than behave."))}</p>
         <div class="buy">
-          <button class="btn" data-add="${it.id}" ${closed ? 'disabled' : ''}>${closed ? 'Pre-orders closed' : soon ? 'Reserve it 🎁' : 'Add to cart +'}</button>
+          <button class="btn" data-add="${it.id}" ${closed ? 'disabled' : ''}>${closed ? 'Orders closed' : soon ? 'Reserve it 🎁' : 'Add to cart +'}</button>
           <button class="btn blue" data-open-cart>View cart</button>
         </div>
         <ul class="facts">
