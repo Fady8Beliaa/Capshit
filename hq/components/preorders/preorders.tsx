@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AtSign, Copy, MessageCircle, ShoppingBag, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cairoDay, cairoTime, cn, downloadCsv, egp, niceDay } from "@/lib/utils";
@@ -25,6 +26,9 @@ export function Preorders({ focusId }: { focusId: number | null }) {
   const [error, setError] = useState(""); const [toast, setToast] = useState("");
   const [cancel, setCancel] = useState<PO | null>(null);
   const [deliver, setDeliver] = useState<PO | null>(null);
+  const router = useRouter();
+  // a delivery order is confirmed by setting up its delivery (courier, date, fee); then HQ jumps to its card
+  const isDeliveryOrder = (p: PO) => p.fulfillment === "delivery" && !p.delivery_id;
 
   const load = useCallback(async () => {
     const { data: d, error: e } = await createClient().rpc("hq_preorders", { p_status: null, p_limit: 2000 });
@@ -127,12 +131,13 @@ export function Preorders({ focusId }: { focusId: number | null }) {
                 {p.instagram && <a href={igLink(p.instagram)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border-2 border-line px-3 py-1 text-sm font-bold"><AtSign size={15} /> {p.instagram}</a>}
                 <span className="text-xs text-muted">{niceDay(cairoDay(p.created_at))}, {cairoTime(p.created_at)}{p.handled_by ? ` · ${p.handled_by}` : ""}</span>
                 <span className="ml-auto flex flex-wrap gap-1.5">
-                  {(NEXT[p.status] ?? []).map((to) => <Button key={to} size="sm" variant={to === "confirmed" ? "blue" : "outline"} onClick={() => move(p, to)}>{to === "new" ? "Back to new" : STATUS[to].label}</Button>)}
+                  {(NEXT[p.status] ?? []).map((to) => <Button key={to} size="sm" variant={to === "confirmed" ? "blue" : "outline"} onClick={() => (to === "confirmed" && isDeliveryOrder(p) ? setDeliver(p) : move(p, to))}>{to === "new" ? "Back to new" : STATUS[to].label}</Button>)}
                   {p.delivery_id ? (
                     <Link href={`/delivery?id=${p.delivery_id}`} className="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-sm font-extrabold" style={{ borderColor: DSTATUS[p.delivery_status as DStatus]?.color }}>
                       <Truck size={15} /> {DSTATUS[p.delivery_status as DStatus]?.label ?? "Delivery"} →</Link>
                   ) : ["new", "contacted", "confirmed"].includes(p.status) && <>
-                    {p.fulfillment !== undefined && <Button size="sm" variant={p.fulfillment === "delivery" ? "primary" : "outline"} onClick={() => setDeliver(p)}><Truck size={15} /> Deliver this</Button>}
+                    {p.fulfillment !== undefined && p.fulfillment !== "delivery" && <Button size="sm" variant="outline" onClick={() => setDeliver(p)}><Truck size={15} /> Deliver instead</Button>}
+                    {isDeliveryOrder(p) && p.status === "confirmed" && <Button size="sm" onClick={() => setDeliver(p)}><Truck size={15} /> Set up delivery</Button>}
                     <Link href={`/cashier?po=${p.ref}`} className={p.fulfillment === "delivery" ? "inline-flex items-center rounded-xl border-2 border-line px-3 py-1 text-sm font-bold" : "inline-flex items-center rounded-xl bg-yellow px-3 py-1.5 text-sm font-extrabold text-ink"}>{p.fulfillment === "delivery" ? "Pickup instead" : "Complete sale"}</Link>
                     <Button size="sm" variant="ghost" onClick={() => setCancel(p)}>Cancel</Button></>}
                   {p.delivery_id && ["confirmed"].includes(p.status) && p.delivery_status && ["confirmed", "processing"].includes(p.delivery_status) && <Button size="sm" variant="ghost" onClick={() => setCancel(p)}>Cancel</Button>}
@@ -146,7 +151,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
       </div>
 
       {toast && <div role="status" className="fixed left-1/2 top-20 z-50 -translate-x-1/2 -rotate-1 rounded-xl border-2 border-ink bg-yellow px-4 py-2.5 font-extrabold text-ink shadow-[4px_4px_0_#000]">{toast}</div>}
-      {deliver && <DeliverSheet key={deliver.id} po={deliver} onClose={() => setDeliver(null)} onDone={(m) => { setDeliver(null); flash(m); load() }} />}
+      {deliver && <DeliverSheet key={deliver.id} po={deliver} onClose={() => setDeliver(null)} onDone={(m, did) => { setDeliver(null); flash(m); if (did) router.push(`/delivery?card=${did}`); else load() }} />}
       {cancel && <CancelSheet key={cancel.id} po={cancel} onClose={() => setCancel(null)} onDone={async (reason) => { await move(cancel, "cancelled", reason); setCancel(null); }} />}
     </div>
   );

@@ -11,7 +11,7 @@ import { deliveryError, notInstalled, type Refs } from "@/components/delivery/ty
 import { PAY_PREF, type PO } from "./types";
 
 /** Online order → delivery: method, courier, date, fee, COD or prepaid. Reserves the caps. */
-export function DeliverSheet({ po, onClose, onDone }: { po: PO; onClose: () => void; onDone: (m: string) => void }) {
+export function DeliverSheet({ po, onClose, onDone }: { po: PO; onClose: () => void; onDone: (m: string, deliveryId?: number) => void }) {
   const [refs, setRefs] = useState<Refs | null>(null);
   const [method, setMethod] = useState(""); const [courier, setCourier] = useState(""); const [date, setDate] = useState(cairoDay());
   const [fee, setFee] = useState(po.delivery_fee != null ? String(po.delivery_fee) : "");
@@ -61,7 +61,7 @@ export function DeliverSheet({ po, onClose, onDone }: { po: PO; onClose: () => v
     setBusy(false);
     if (e) return setError("Couldn't save: " + e.message);
     if (data?.status !== "ok") return setError(deliveryError(data, new Map(po.lines.map((l) => [l.item_id, l.item]))));
-    onDone(`${po.ref} → delivery · caps reserved`);
+    onDone(`${po.ref} → delivery · caps reserved`, Number(data.delivery_id) || undefined);
   }
 
   return (
