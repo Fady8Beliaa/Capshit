@@ -35,8 +35,13 @@ export function EditOrderSheet({ po, onClose, onDone }: { po: PO; onClose: () =>
     if (name.trim().length < 2) return setError(FIELD_ERR.name);
     if (maps.trim() && !/^https:\/\//i.test(maps.trim())) return setError(FIELD_ERR.maps_url);
     setBusy(true);
-    const patch: Record<string, unknown> = { name: name.trim(), phone, instagram: ig.trim(), note: note.trim(), fulfillment: ship };
-    if (ship === "delivery") Object.assign(patch, { zone_id: zone ? Number(zone) : "", address: address.trim(), landmark: landmark.trim(), maps_url: maps.trim(), preferred_slot: slot.trim() });
+    // only what changed: details this screen didn't load are never blanked out
+    const now: Record<string, unknown> = { name: name.trim(), phone: phone.trim(), instagram: ig.trim(), note: note.trim(), fulfillment: ship,
+      zone_id: zone ? Number(zone) : "", address: address.trim(), landmark: landmark.trim(), maps_url: maps.trim(), preferred_slot: slot.trim() };
+    const was: Record<string, unknown> = { name: po.name, phone: po.phone, instagram: po.instagram ?? "", note: po.note ?? "", fulfillment: po.fulfillment ?? (po.address ? "delivery" : "pickup"),
+      zone_id: po.zone_id ?? "", address: po.address ?? "", landmark: po.landmark ?? "", maps_url: po.maps_url ?? "", preferred_slot: po.preferred_slot ?? "" };
+    const patch = Object.fromEntries(Object.entries(now).filter(([k, v]) => v !== was[k] && (ship === "delivery" || !["zone_id", "address", "landmark", "maps_url", "preferred_slot"].includes(k))));
+    if (!Object.keys(patch).length) { setBusy(false); return onDone(`${po.ref}: nothing changed`) }
     const { data, error: e } = await createClient().rpc("hq_preorder_update", { p_id: po.id, p_patch: patch });
     setBusy(false);
     if (notInstalled(e)) return setError("Run 28-hq-edit-orders.sql in Supabase to switch on editing.");

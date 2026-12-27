@@ -26,6 +26,7 @@ begin
     ('public.hq_delivery_create(text, text, int, text, jsonb, int, int, text, text, text, int, date, int, text, int, text)', 'authenticated'),
     ('public.hq_delivery_assign(bigint, int, int, date, int, int, text)', 'authenticated'),
     ('public.hq_delivery_set_status(bigint, text, text, text, numeric, int)', 'authenticated'),
+    ('public.hq_delivery_set_status(bigint, text, text, text, numeric, int, boolean)', 'authenticated'),
     ('public.hq_courier_settle(int, numeric, int, numeric, text)', 'authenticated'),
     ('public.hq_deliveries(text, date, date, int)', 'authenticated'),
     ('public.hq_delivery_dashboard(date, date)', 'authenticated'),

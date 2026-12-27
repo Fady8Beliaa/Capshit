@@ -115,3 +115,13 @@ delivery, returns and profile functions. The last table should say `true` on eve
    "My runs" and can't use the Cashier; link their login in Settings → Delivery → Couriers.
 
 Both change no numbers and are safe to re-run.
+
+## Refresh + delivery numbers (run after 29, in this order)
+
+1. `30-hq-refresh.sql`: puts back the newest version of everything older files (20–23) can
+   overwrite if they are run again. Safe any time; run it whenever Online orders loses its
+   ✎ Edit / → Delivery buttons. Last row should say **true**.
+2. `31-hq-delivery-numbers.sql`: a delivered order's sale can't be voided in the Cashier (use
+   Returns), and admins can mark the cash as already handed over. Last row: "delivery numbers locked".
+
+Both change no data and no numbers.

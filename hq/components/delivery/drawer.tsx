@@ -13,7 +13,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { CapIcon } from "@/components/cap-icon";
 import {
   ACTION, COURIER_MOVES, NEEDS_REASON, NEXT, STATUS, deliveryError, mapsLink, telLink, waLink, waMessage,
-  type DStatus, type Delivery, type Refs,
+  notInstalled, type DStatus, type Delivery, type Refs,
 } from "./types";
 
 const REASONS: Partial<Record<DStatus, string[]>> = {
@@ -111,7 +111,7 @@ export function DeliveryDrawer({ d, refs, admin, onClose, onChanged }: {
         </ol>
       </section>
 
-      {move && <MoveSheet key={move} d={d} to={move} refs={refs} names={names} onClose={() => setMove(null)} onDone={(m) => { setMove(null); onChanged(m) }} />}
+      {move && <MoveSheet key={move} d={d} to={move} refs={refs} admin={admin} names={names} onClose={() => setMove(null)} onDone={(m) => { setMove(null); onChanged(m) }} />}
       {details && <DetailsSheet d={d} refs={refs} admin={admin} onClose={() => setDetails(false)} onDone={(m) => { setDetails(false); onChanged(m) }} />}
       {edit && <EditSheet d={d} refs={refs} onClose={() => setEdit(false)} onDone={(m) => { setEdit(false); onChanged(m) }} />}
     </Sheet>
@@ -119,8 +119,8 @@ export function DeliveryDrawer({ d, refs, admin, onClose, onChanged }: {
 }
 
 /** Reason for failed / returned / cancelled; "collected how much, how?" + proof photo for delivered. */
-export function MoveSheet({ d, to, refs, names, onClose, onDone }: {
-  d: Delivery; to: DStatus; refs: Refs; names: Map<number, string>; onClose: () => void; onDone: (m: string) => void;
+export function MoveSheet({ d, to, refs, admin = false, names, onClose, onDone }: {
+  d: Delivery; to: DStatus; refs: Refs; admin?: boolean; names: Map<number, string>; onClose: () => void; onDone: (m: string) => void;
 }) {
   const due = d.payment_timing === "prepaid" ? 0 : d.to_collect;
   const cash = refs.pay_methods.find((p) => p.name.toLowerCase() === "cash");
@@ -128,6 +128,8 @@ export function MoveSheet({ d, to, refs, names, onClose, onDone }: {
   const [collected, setCollected] = useState(String(Math.round(due)));
   const [method, setMethod] = useState(cash ? String(cash.id) : "");
   const [file, setFile] = useState<File | null>(null);
+  // admins: the courier already gave me the cash → it goes straight to Cash (needs 31-hq-delivery-numbers.sql)
+  const [handed, setHanded] = useState(admin);
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   const needReason = NEEDS_REASON.includes(to);
   const COLLECT = refs.pay_methods.filter((p) => /cash|instapay|vodafone|orange|etisalat|we pay/i.test(p.name));
@@ -140,11 +142,16 @@ export function MoveSheet({ d, to, refs, names, onClose, onDone }: {
     setBusy(true);
     let proof: string | null = null;
     if (file) { try { proof = await uploadFile(file, `deliveries/${d.id}`) } catch (e) { setBusy(false); return setError(e instanceof Error ? e.message : "Upload failed.") } }
-    const { data, error: e } = await createClient().rpc("hq_delivery_set_status", {
+    const args: Record<string, unknown> = {
       p_id: d.id, p_status: to, p_note: reason.trim() || null, p_proof_path: proof,
       p_collected: to === "delivered" ? (d.payment_timing === "prepaid" ? 0 : amount) : null,
       p_collected_method: to === "delivered" && d.payment_timing === "cod" && method ? Number(method) : null,
-    });
+    };
+    const cashHanded = admin && handed && to === "delivered" && d.payment_timing === "cod" && method === String(cash?.id);
+    let { data, error: e } = await createClient().rpc("hq_delivery_set_status", cashHanded ? { ...args, p_handed: true } : args);
+    if (cashHanded && e && notInstalled(e)) {   // 31 not run yet: save it the old way (cash stays with the courier)
+      ({ data, error: e } = await createClient().rpc("hq_delivery_set_status", args));
+    }
     setBusy(false);
     if (e) return setError(/reserved_for_delivery/.test(e.message) ? e.message.replace(/^.*reserved_for_delivery: /, "") : "Couldn't save: " + e.message);
     if (data?.status !== "ok") return setError(deliveryError(data, names));
@@ -167,7 +174,13 @@ export function MoveSheet({ d, to, refs, names, onClose, onDone }: {
           {Number(collected) !== Math.round(due) && <p className="mt-1 text-xs font-bold text-yellow">Expected {egp(due)}. The difference shows when the cash is handed over.</p>}
           <Label>How? *</Label>
           <Chips options={COLLECT.map((p) => ({ value: String(p.id), label: p.name }))} value={method} onChange={(v) => setMethod(v as string)} />
-          <p className="mt-1 text-xs text-muted">Cash stays “with the courier” until it&apos;s handed over (Delivery → Cash).</p>
+          {admin && method === String(cash?.id) ? (
+            <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border-2 border-line bg-panel-2 px-3 py-2 text-sm font-bold">
+              <input type="checkbox" checked={handed} onChange={(e) => setHanded(e.target.checked)} className="h-5 w-5 accent-yellow" />
+              The courier already handed me the cash (it goes straight to Cash)
+            </label>
+          ) : null}
+          {!(admin && handed && method === String(cash?.id)) && <p className="mt-1 text-xs text-muted">Cash stays “with the courier” until it&apos;s handed over (Delivery → Cash).</p>}
         </>) : <p className="text-sm text-muted">Prepaid: nothing to collect.</p>}
         <Label htmlFor="proof">Proof photo (optional)</Label>
         <Input id="proof" type="file" accept="image/*" capture="environment" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="pt-2" />

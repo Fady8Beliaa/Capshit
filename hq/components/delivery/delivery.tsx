@@ -89,6 +89,7 @@ export function DeliveryAdmin({ focusId, initialTab, cardId = null }: { focusId:
   // drag a card to another column = move it to that status (only the valid next steps; reasons / amounts still asked)
   const [dragging, setDragging] = useState<Delivery | null>(null);
   const [pending, setPending] = useState<{ d: Delivery; to: DStatus } | null>(null);
+  const [weekAgo] = useState(() => Date.now() - 7 * 864e5);   // the Delivered column shows the last 7 days
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
@@ -156,7 +157,7 @@ export function DeliveryAdmin({ focusId, initialTab, cardId = null }: { focusId:
         ) : (
           <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
             <p className="mb-2 hidden text-xs text-muted sm:block">Drag a card to another column to move it. Tap it for details.</p>
-            <div className="board-scroll -mx-1 flex gap-3 overflow-x-auto px-1 pb-3 lg:grid lg:grid-cols-4 lg:overflow-visible">
+            <div className="board-scroll -mx-1 flex gap-3 overflow-x-auto px-1 pb-3 lg:grid lg:grid-cols-5 lg:overflow-visible">
               {OPEN.map((s) => {
                 const col = shown.filter((d) => d.status === s);
                 return (
@@ -169,10 +170,24 @@ export function DeliveryAdmin({ focusId, initialTab, cardId = null }: { focusId:
                   </Column>
                 );
               })}
+              {/* Delivered: the last 7 days, newest first. Each one is a booked sale; the tag says where its money is. */}
+              {(() => {
+                const col = shown.filter((d) => d.status === "delivered" && (!d.delivered_at || Date.parse(d.delivered_at) >= weekAgo))
+                  .sort((a, b) => (b.delivered_at ?? "").localeCompare(a.delivered_at ?? ""));
+                return (
+                  <Column s="delivered" ok={canDrop("delivered")} dragging={!!dragging}>
+                    <div className="mb-2 flex items-center gap-2 px-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS.delivered.color }} /><span className="font-extrabold">{STATUS.delivered.label}</span><span className="text-muted">{col.length}</span><span className="ml-auto text-xs text-muted">7 days</span></div>
+                    <div className="min-h-16 space-y-2">
+                      {col.map((d) => <DCard key={d.id} d={d} hi={hi === d.id} onOpen={() => setOpen(d.id)} />)}
+                      {!col.length && <p className="rounded-2xl border-2 border-dashed border-line p-4 text-center text-sm text-muted">{dragging ? "Drop here" : "None this week"}</p>}
+                    </div>
+                  </Column>
+                );
+              })()}
             </div>
             {dragging && (
-              <div className="sticky bottom-3 z-30 mt-2 grid grid-cols-3 gap-2">
-                {(["delivered", "returned", "cancelled"] as DStatus[]).map((s) => <EndZone key={s} s={s} ok={NEXT[dragging.status].includes(s)} />)}
+              <div className="sticky bottom-3 z-30 mt-2 grid grid-cols-2 gap-2">
+                {(["returned", "cancelled"] as DStatus[]).map((s) => <EndZone key={s} s={s} ok={NEXT[dragging.status].includes(s)} />)}
               </div>
             )}
             <DragOverlay dropAnimation={null}>{dragging && <div className="w-[300px] rotate-2 opacity-90"><DCard d={dragging} onOpen={() => {}} /></div>}</DragOverlay>
@@ -184,7 +199,7 @@ export function DeliveryAdmin({ focusId, initialTab, cardId = null }: { focusId:
       {tab === "cash" && refs && <CashTab dash={dash} refs={refs} onDone={(m) => changed(m)} />}
       {tab === "dashboard" && <DashTab dash={dash} />}
 
-      {pending && refs && <MoveSheet key={pending.d.id + pending.to} d={pending.d} to={pending.to} refs={refs} names={new Map((pending.d.lines ?? []).map((l) => [l.item_id, l.item]))}
+      {pending && refs && <MoveSheet key={pending.d.id + pending.to} d={pending.d} to={pending.to} refs={refs} admin names={new Map((pending.d.lines ?? []).map((l) => [l.item_id, l.item]))}
         onClose={() => setPending(null)} onDone={(m) => { setPending(null); changed(m) }} />}
       {current && refs && <DeliveryDrawer key={current.id + current.status} d={current} refs={refs} admin onClose={() => setOpen(null)} onChanged={(m) => changed(m)} />}
       {creating && refs && <NewOrderSheet refs={refs} onClose={() => setCreating(false)} onDone={(m, id) => { setCreating(false); changed(m); setOpen(id) }} />}
@@ -225,6 +240,9 @@ export function DCard({ d, onOpen, hi = false }: { d: Delivery; onOpen: () => vo
         <span className="rounded-lg bg-yellow px-2 py-0.5 font-head text-sm text-ink">{d.ref}</span>
         {d.status === "failed" && <Badge color="#FF6B6B">failed{d.attempts > 1 ? ` ×${d.attempts - (d.status === "failed" ? 0 : 1)}` : ""}</Badge>}
         {DONE.includes(d.status) && <Badge color={STATUS[d.status].color}>{STATUS[d.status].label}</Badge>}
+        {d.status === "delivered" && (/courier/i.test(d.collected_method ?? "") && !d.settlement_id
+          ? <Badge color="#FCFC62">cash with courier</Badge>
+          : <Badge color="#86D97A">{d.payment_timing === "prepaid" ? "paid" : "money in"}</Badge>)}
         <span className="ml-auto font-head text-yellow">{egp(d.payment_timing === "prepaid" ? 0 : d.to_collect)}</span>
       </div>
       <div className="mt-1.5 font-extrabold">{d.customer_name}</div>
