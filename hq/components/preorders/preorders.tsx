@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AtSign, Copy, MessageCircle, Pencil, ShoppingBag, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cairoDay, cairoTime, cn, downloadCsv, egp, niceDay } from "@/lib/utils";
@@ -14,7 +13,7 @@ import { CapIcon } from "@/components/cap-icon";
 import { PAY_PREF, STATUS, igLink, waLink, type PO } from "./types";
 import { DeliverSheet } from "./deliver";
 import { EditOrderSheet } from "./edit";
-import { STATUS as DSTATUS, type DStatus } from "@/components/delivery/types";
+import { STATUS as DSTATUS, cairoToday, notInstalled, type DStatus, type Refs } from "@/components/delivery/types";
 
 type Data = { counts: Record<string, number> | null; demand: { item: string; color: string; qty: number }[]; preorders: PO[] };
 const TABS: (PO["status"] | "open")[] = ["open", "new", "contacted", "confirmed", "fulfilled", "cancelled"];
@@ -27,19 +26,56 @@ export function Preorders({ focusId }: { focusId: number | null }) {
   const [error, setError] = useState(""); const [toast, setToast] = useState("");
   const [cancel, setCancel] = useState<PO | null>(null);
   const [deliver, setDeliver] = useState<PO | null>(null);
-  const router = useRouter();
   const [edit, setEdit] = useState<PO | null>(null);
   // confirming an order = setting up its delivery or pickup run (courier, date, fee); then HQ jumps to its card.
   // (before 24-hq-delivery.sql is run, fulfillment is missing and Confirmed just changes the status)
-  const toDelivery = (p: PO) => p.fulfillment !== undefined && !p.delivery_id;
-  const editable = (p: PO) => p.fulfillment !== undefined && ["new", "contacted", "confirmed"].includes(p.status);
+  // the Delivery board, read directly: which orders already have a delivery (works with any version of the orders list)
+  const [dl, setDl] = useState<Map<string, { id: number; status: string }> | null>(null);
+  const [refs, setRefs] = useState<Refs | null>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const installed = dl !== null;
+  const deliveryOf = (p: PO) => (p.delivery_id ? { id: p.delivery_id, status: p.delivery_status ?? "confirmed" } : dl?.get(p.ref) ?? null);
+  const toDelivery = (p: PO) => installed && !deliveryOf(p);
+  const editable = (p: PO) => installed && ["new", "contacted", "confirmed"].includes(p.status);
 
   const load = useCallback(async () => {
-    const { data: d, error: e } = await createClient().rpc("hq_preorders", { p_status: null, p_limit: 2000 });
-    if (e) return setError(e.message);
-    if (d?.status !== "ok") return setError("Admins only.");
-    setData(d as Data); setError("");
+    const sb = createClient();
+    const [o, ds, r] = await Promise.all([sb.rpc("hq_preorders", { p_status: null, p_limit: 2000 }), sb.rpc("hq_deliveries", { p_status: null, p_from: null, p_to: null, p_limit: 2000 }), sb.rpc("hq_delivery_refs")]);
+    if (o.error) return setError(o.error.message);
+    if (o.data?.status !== "ok") return setError("Admins only.");
+    setData(o.data as Data); setError("");
+    if (!notInstalled(ds.error) && ds.data?.status === "ok") setDl(new Map((ds.data.deliveries as { id: number; ref: string; status: string }[]).map((x) => [x.ref, { id: x.id, status: x.status }])));
+    if (r.data?.status === "ok") setRefs(r.data as Refs);
   }, []);
+
+  /** Confirmed = the order is confirmed AND lands on the Delivery board under Confirmed, in one click.
+   *  Courier, date and fee are set later on the delivery card. Only a cap without a price (the Xmas cap) asks first. */
+  async function confirm(p: PO) {
+    if (!installed || !refs) return move(p, "confirmed");
+    if (p.lines.some((l) => l.unit_price == null)) return setDeliver(p);
+    let fulfillment = p.fulfillment;
+    if (fulfillment === undefined) {   // older orders list: look it up
+      const { data: t } = await createClient().rpc("preorder_track_v2", { p_ref: p.ref, p_phone: p.phone });
+      fulfillment = t?.fulfillment;
+    }
+    const kind = p.address || fulfillment === "delivery" ? "in_house" : "pickup";
+    const method = refs.methods.find((m) => !m.archived && m.kind === kind) ?? refs.methods.find((m) => !m.archived);
+    const prepaid = p.pay_preference === "prepaid_instapay" ? refs.pay_methods.find((m) => /instapay/i.test(m.name)) : undefined;
+    // one courier for this method → he gets the run; more than one → pick on the delivery card
+    const riders = method?.kind === "in_house" ? refs.couriers.filter((c) => c.active !== false && (c.method_id == null || c.method_id === method.id)) : [];
+    setBusyId(p.id);
+    const { data: r, error: e } = await createClient().rpc("hq_delivery_from_preorder", {
+      p_preorder_id: p.id, p_method_id: method?.id ?? null, p_courier_id: riders.length === 1 ? riders[0].id : null, p_scheduled_for: cairoToday(), p_fee: null,
+      p_payment_timing: prepaid ? "prepaid" : "cod", p_pay_method_id: prepaid?.id ?? null, p_lines: null, p_note: null, p_zone_id: null, p_address: null,
+    });
+    setBusyId(null);
+    if (e) return setError("Couldn't confirm: " + e.message);
+    if (r?.status === "ok") { flash(`${p.ref} confirmed ✓ · now in Delivery → Confirmed`); return load() }
+    if (r?.status === "already_has_delivery") return move(p, "confirmed");
+    if (r?.status === "not_enough") return setError(`${p.ref}: only ${r.available} of that cap free (the rest are sold or reserved).`);
+    if (r?.status === "invalid" && r.field === "address") { setEdit(p); return setError(`${p.ref}: add the address first (✎ Edit), then Confirmed.`) }
+    setError(`${p.ref}: couldn't confirm (${r?.status ?? "error"}${r?.field ? ", " + r.field : ""}).`);
+  }
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, [load]);
   // a notification pointed at one pre-order: show its tab
@@ -136,15 +172,15 @@ export function Preorders({ focusId }: { focusId: number | null }) {
                 {p.instagram && <a href={igLink(p.instagram)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border-2 border-line px-3 py-1 text-sm font-bold"><AtSign size={15} /> {p.instagram}</a>}
                 <span className="text-xs text-muted">{niceDay(cairoDay(p.created_at))}, {cairoTime(p.created_at)}{p.handled_by ? ` · ${p.handled_by}` : ""}</span>
                 <span className="ml-auto flex flex-wrap gap-1.5">
-                  {(NEXT[p.status] ?? []).map((to) => <Button key={to} size="sm" variant={to === "confirmed" ? "blue" : "outline"} onClick={() => (to === "confirmed" && toDelivery(p) ? setDeliver(p) : move(p, to))}>{to === "new" ? "Back to new" : STATUS[to].label}</Button>)}
-                  {p.delivery_id ? (
-                    <Link href={`/delivery?id=${p.delivery_id}`} className="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-sm font-extrabold" style={{ borderColor: DSTATUS[p.delivery_status as DStatus]?.color }}>
-                      <Truck size={15} /> {DSTATUS[p.delivery_status as DStatus]?.label ?? "Delivery"} →</Link>
+                  {(NEXT[p.status] ?? []).map((to) => <Button key={to} size="sm" variant={to === "confirmed" ? "blue" : "outline"} disabled={busyId === p.id} onClick={() => (to === "confirmed" && toDelivery(p) ? confirm(p) : move(p, to))}>{to === "new" ? "Back to new" : STATUS[to].label}</Button>)}
+                  {deliveryOf(p) ? (
+                    <Link href={`/delivery?card=${deliveryOf(p)!.id}`} className="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-sm font-extrabold" style={{ borderColor: DSTATUS[deliveryOf(p)!.status as DStatus]?.color }}>
+                      <Truck size={15} /> Delivery: {DSTATUS[deliveryOf(p)!.status as DStatus]?.label ?? "open"} →</Link>
                   ) : ["new", "contacted", "confirmed"].includes(p.status) && <>
-                    {toDelivery(p) && p.status === "confirmed" && <Button size="sm" variant="blue" onClick={() => setDeliver(p)}><Truck size={15} /> → Delivery</Button>}
+                    {toDelivery(p) && p.status === "confirmed" && <Button size="sm" variant="blue" disabled={busyId === p.id} onClick={() => confirm(p)}><Truck size={15} /> → Delivery</Button>}
                     <Link href={`/cashier?po=${p.ref}`} className={p.fulfillment === "delivery" ? "inline-flex items-center rounded-xl border-2 border-line px-3 py-1 text-sm font-bold" : "inline-flex items-center rounded-xl bg-yellow px-3 py-1.5 text-sm font-extrabold text-ink"}>{p.fulfillment === "delivery" ? "Pickup instead" : "Complete sale"}</Link>
                     <Button size="sm" variant="ghost" onClick={() => setCancel(p)}>Cancel</Button></>}
-                  {p.delivery_id && ["confirmed"].includes(p.status) && p.delivery_status && ["confirmed", "processing"].includes(p.delivery_status) && <Button size="sm" variant="ghost" onClick={() => setCancel(p)}>Cancel</Button>}
+                  {deliveryOf(p) && ["confirmed"].includes(p.status) && ["confirmed", "processing"].includes(deliveryOf(p)!.status) && <Button size="sm" variant="ghost" onClick={() => setCancel(p)}>Cancel</Button>}
                   {p.status === "fulfilled" && p.order_id && <span className="text-sm font-bold text-good">Sale #{p.order_id}</span>}
                   {editable(p) && <Button size="sm" variant="ghost" onClick={() => setEdit(p)} aria-label={`Edit ${p.ref}`}><Pencil size={14} /> Edit</Button>}
                 </span>
@@ -156,7 +192,7 @@ export function Preorders({ focusId }: { focusId: number | null }) {
       </div>
 
       {toast && <div role="status" className="fixed left-1/2 top-20 z-50 -translate-x-1/2 -rotate-1 rounded-xl border-2 border-ink bg-yellow px-4 py-2.5 font-extrabold text-ink shadow-[4px_4px_0_#000]">{toast}</div>}
-      {deliver && <DeliverSheet key={deliver.id} po={deliver} onClose={() => setDeliver(null)} onDone={(m, did) => { setDeliver(null); flash(m); if (did) router.push(`/delivery?card=${did}`); else load() }} />}
+      {deliver && <DeliverSheet key={deliver.id} po={deliver} onClose={() => setDeliver(null)} onDone={(m) => { setDeliver(null); flash(m); load() }} />}
       {edit && <EditOrderSheet key={edit.id} po={edit} onClose={() => setEdit(null)} onDone={(m) => { setEdit(null); flash(m); load() }} />}
       {cancel && <CancelSheet key={cancel.id} po={cancel} onClose={() => setCancel(null)} onDone={async (reason) => { await move(cancel, "cancelled", reason); setCancel(null); }} />}
     </div>

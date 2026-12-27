@@ -93,3 +93,6 @@ export function deliveryError(d: { status?: string; field?: string; available?: 
 /** The delivery RPCs don't exist until 24-hq-delivery.sql is run. */
 export const notInstalled = (e: { code?: string; message?: string } | null) =>
   !!e && (e.code === "PGRST202" || /Could not find the function/i.test(e.message ?? ""));
+
+/** Today's date in Cairo, YYYY-MM-DD. */
+export const cairoToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });

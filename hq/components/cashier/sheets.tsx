@@ -147,6 +147,7 @@ export function VoidSheet({ target, onClose, onSaved }: { target: VoidTarget; on
       ? await sb.rpc("hq_void_order", { p_order_id: target!.order, p_reason: reason.trim() })
       : await sb.rpc("hq_void_move", { p_move_id: target!.move, p_reason: reason.trim() });
     setBusy(false);
+    if (e && /delivery_sale/.test(e.message)) return setError("This sale came from a delivered order, so it can't be voided here. Use Returns (refund, replacement or repair) so the delivery, the fee and the cash stay right.");
     if (e) return setError("Couldn't void: " + e.message);
     if (data?.status === "ok") return onSaved("Voided ✓ pieces are back in stock");
     if (data?.status === "forbidden") return setError("Staff can only void their own sales from today. Ask an admin.");
