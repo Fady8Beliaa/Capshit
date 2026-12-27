@@ -59,11 +59,45 @@ export function waMessage(kind: "confirmed" | "out_for_delivery" | "failed" | "d
   const name = d.customer_name.split(" ")[0].toLowerCase();
   const total = Math.round(d.to_collect);
   switch (kind) {
-    case "confirmed": return `hey ${name}, your cap'S,hit order ${d.ref} is confirmed 🧢 total ${total} EGP. we'll message you when it's on the way.`;
+    case "confirmed": return confirmedMessage(d);
     case "out_for_delivery": return `${name}, your caps are out for delivery today 🛵 the courier will call you. total to pay: ${d.payment_timing === "prepaid" ? 0 : total} EGP.`;
     case "failed": return `we tried to deliver ${d.ref} but couldn't reach you. when's a good time to try again?`;
     case "delivered": return `delivered ✅ wear it badly. any problem with your cap? report it here: ${(site || "https://capshit.vercel.app").replace(/\/$/, "")}/track`;
   }
+}
+
+/** The "confirmed" WhatsApp message: one bullet per cap, the fee, the total, where it's going. */
+export function confirmedMessage(d: Delivery): string {
+  const first = d.customer_name.trim().split(/\s+/)[0] || d.customer_name;
+  const money = (n: number) => Math.round(n).toLocaleString("en-US");
+  const lines = d.lines ?? [];
+  const capsTotal = lines.reduce((a, l) => a + l.qty * l.price, 0);
+  const fee = Number(d.fee_charged) || 0;
+  const total = capsTotal + fee;
+  const caps = lines.length ? lines.map((l) => `• ${l.qty > 1 ? `${l.qty}× ` : ""}${l.item}: ${money(l.qty * l.price)} EGP`).join("\n") : `• your caps: ${money(capsTotal)} EGP`;
+  const pay = d.payment_timing === "prepaid"
+    ? `• total: ${money(total)} EGP. already paid${d.pay_method ? ` by ${d.pay_method}` : ""}, no funny business.`
+    : `• total: ${money(total)} EGP. cash on delivery, no funny business.`;
+  const pickup = d.method_kind === "pickup" || !d.address;
+  const where = pickup
+    ? `you're picking it up:\n📍 we'll send you the place and time.`
+    : `we're sending it to:\n📍 ${[[d.address, d.landmark ? `(${d.landmark})` : ""].filter(Boolean).join(" "), d.zone, d.governorate].filter(Boolean).join(", ")}`;
+  return `hey ${first} 👀
+
+it's cap'S,hit. your bad influence is officially on its way. 🧢
+
+we got your order #${d.ref}:
+
+${caps}
+• delivery: ${pickup || fee === 0 ? "free" : `${money(fee)} EGP`}
+${pay}
+
+${where}
+
+all good? reply "CONFIRM" and we'll send it out.
+something wrong? fix it now, before your cap ends up on a stranger's head.
+
+don't leave your bad influence hanging`;
 }
 
 /** Turns an RPC answer into a sentence. */
